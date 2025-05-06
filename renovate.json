@@ -1,1 +1,51 @@
-{}
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "local>platform-one/big-bang/pipeline-templates/renovate-runner"
+  ],
+  "regexManagers": [
+    {
+      "fileMatch": [
+        "^chart/files/standard-install\\.yaml$",
+        "^chart/files/experimental-install\\.yaml$"
+      ],
+      "matchStrings": [
+        "gateway\\.networking\\.k8s\\.io/bundle-version:\\s*v(?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "kubernetes-sigs/gateway-api",
+      "packageNameTemplate": "kubernetes-sigs/gateway-api",
+      "extractVersionTemplate": "^v(?<version>.*)$"
+    },
+    {
+      "fileMatch": [
+        "^chart/Chart\\.yaml$"
+      ],
+      "matchStrings": [
+        "version:\\s*(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:-bb\\.\\d+)?\\s+appVersion:\\s*(?<currentDigest>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "kubernetes-sigs/gateway-api",
+      "packageNameTemplate": "kubernetes-sigs/gateway-api",
+      "extractVersionTemplate": "^v(?<version>.*)$",
+      "versioningTemplate": "semver"
+    }
+  ],
+  "packageRules": [
+    {
+      "matchPackageNames": [
+        "kubernetes-sigs/gateway-api"
+      ],
+      "prBodyNotes": [
+        "This update changes the Gateway API CRDs. To update, you'll need to fetch the new CRD files from https://github.com/kubernetes-sigs/gateway-api/releases/tag/v{{newVersion}}"
+      ],
+      "postUpgradeTasks": {
+        "commands": [
+          "curl -sL 'https://github.com/kubernetes-sigs/gateway-api/releases/download/v{{newVersion}}/standard-install.yaml' -o chart/files/standard-install.yaml",
+          "curl -sL 'https://github.com/kubernetes-sigs/gateway-api/releases/download/v{{newVersion}}/experimental-install.yaml' -o chart/files/experimental-install.yaml"
+        ],
+        "executionMode": "update"
+      }
+    }
+  ]
+}

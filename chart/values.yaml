@@ -1,0 +1,3 @@
+unstableAPI:
+  # -- Enables or disables the unstable API
+  enabled: false

@@ -1,0 +1,14 @@
+{{- $crdFilename := "files/standard-install.yaml" }}
+
+{{- if .Values.unstableAPI.enabled }}
+{{- $crdFilename = "files/experimental-install.yaml" }}
+{{- end }}
+
+{{- range $crd := .Files.Get $crdFilename | splitList "\n---\n" }}
+
+{{- if ($crd | fromYaml).apiVersion }}
+{{- $crd }}
+---
+{{- end }}
+
+{{- end }}

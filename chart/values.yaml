@@ -1,0 +1,13 @@
+# -- Values to pass to [the upstream ztunnel chart](https://github.com/istio/istio/blob/master/manifests/charts/ztunnel/values.yaml)
+# @default -- Upstream chart values
+upstream:
+  variant: ""
+  global:
+
+    # ImagePullSecrets for control plane ServiceAccount, list of secrets in the same namespace
+    # to use for pulling any images in pods that reference this ServiceAccount.
+    # Must be set for any cluster configured with private docker registry.
+    imagePullSecrets: []
+
+    # Used to locate istiod.
+    istioNamespace: istio-system

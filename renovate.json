@@ -3,8 +3,9 @@
   "extends": [
     "local>platform-one/big-bang/pipeline-templates/renovate-runner"
   ],
-  "regexManagers": [
+  "customManagers": [
     {
+      "customType": "regex",
       "fileMatch": [
         "^chart/files/standard-install\\.yaml$",
         "^chart/files/experimental-install\\.yaml$"
@@ -18,6 +19,7 @@
       "extractVersionTemplate": "^v(?<version>.*)$"
     },
     {
+      "customType": "regex",
       "fileMatch": [
         "^chart/Chart\\.yaml$"
       ],

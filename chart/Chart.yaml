@@ -1,7 +1,7 @@
 apiVersion: v2
 name: ztunnel
-version: 1.26.1-bb.1
-appVersion: 1.26.1
+version: 1.27.0-bb.0
+appVersion: 1.27.0
 description: Helm chart for ztunnel components
 icon: https://istio.io/latest/favicons/android-192x192.png
 keywords:
@@ -12,16 +12,16 @@ sources:
 dependencies:
   - name: ztunnel
     repository: https://istio-release.storage.googleapis.com/charts
-    version: 1.26.1
+    version: 1.27.0
     alias: upstream
 annotations:
   bigbang.dev/passthrough: "true"
   bigbang.dev/passthrough-toplevel-key: upstream
   bigbang.dev/maintenanceTrack: bb_integrated
   bigbang.dev/applicationVersions: |
-    - Istio: 1.26.1
+    - Istio: 1.27.0
   helm.sh/images: |
     - name: ztunnel
-      image: registry1.dso.mil/ironbank/opensource/istio/ztunnel:1.26.1
+      image: registry1.dso.mil/ironbank/opensource/istio/ztunnel:1.27.0
   bigbang.dev/upstreamReleaseNotesMarkdown: |
     - [Find upstream chart's release notes and CHANGELOG here](https://istio.io/latest/news/releases)

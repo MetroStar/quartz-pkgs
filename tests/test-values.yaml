@@ -82,30 +82,16 @@ istiod:
       env:
         # Enable ambient mode in pilot
         PILOT_ENABLE_AMBIENT: "true"
+istioCNI:
+  enabled: true
+  values:
+    upstream:
+      # Enable ambient mode
+      ambient:
+        enabled: true
+      global:
+        platform: k3s
 packages:
-  # istio-cni is a dependency
-  istio-cni:
-    namespace:
-      create: false
-      name: kube-system
-    helmRelease:
-      namespace: bigbang
-    dependsOn:
-      - name: istiod
-        namespace: bigbang
-    enabled: true
-    sourceType: "git"
-    git:
-      repo: https://repo1.dso.mil/big-bang/apps/sandbox/istio-cni.git
-      path: "./chart"
-      tag: 1.27.0-bb.0
-    values:
-      upstream:
-        # Enable ambient mode
-        ambient:
-          enabled: true
-        global:
-          platform: k3s
   ztunnel:
     namespace:
       create: false

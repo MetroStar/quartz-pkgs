@@ -6,9 +6,9 @@
   "customManagers": [
     {
       "customType": "regex",
-      "fileMatch": [
-        "^chart/files/standard-install\\.yaml$",
-        "^chart/files/experimental-install\\.yaml$"
+      "managerFilePatterns": [
+        "/^chart/files/standard-install\\.yaml$/",
+        "/^chart/files/experimental-install\\.yaml$/"
       ],
       "matchStrings": [
         "gateway\\.networking\\.k8s\\.io/bundle-version:\\s*v(?<currentValue>\\d+\\.\\d+\\.\\d+)"
@@ -20,8 +20,8 @@
     },
     {
       "customType": "regex",
-      "fileMatch": [
-        "^chart/Chart\\.yaml$"
+      "managerFilePatterns": [
+        "/^chart/Chart\\.yaml$/"
       ],
       "matchStrings": [
         "version:\\s*(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:-bb\\.\\d+)?\\s+appVersion:\\s*(?<currentDigest>\\d+\\.\\d+\\.\\d+)"

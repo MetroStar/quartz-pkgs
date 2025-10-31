@@ -1,8 +1,11 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "local>platform-one/big-bang/pipeline-templates/renovate-runner"
-  ],
+  "extends": ["local>platform-one/big-bang/pipeline-templates/renovate-runner"],
+  "baseBranchPatterns": ["main"],
+  "dependencyDashboard": true,
+  "dependencyDashboardTitle": "Renovate: Kubernetes Gateway API Dependencies",
+  "draftPR": true,
+  "enabledManagers": ["custom.regex"],
   "customManagers": [
     {
       "customType": "regex",
@@ -17,37 +20,24 @@
       "depNameTemplate": "kubernetes-sigs/gateway-api",
       "packageNameTemplate": "kubernetes-sigs/gateway-api",
       "extractVersionTemplate": "^v(?<version>.*)$"
-    },
-    {
-      "customType": "regex",
-      "managerFilePatterns": [
-        "/^chart/Chart\\.yaml$/"
-      ],
-      "matchStrings": [
-        "version:\\s*(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:-bb\\.\\d+)?\\s+appVersion:\\s*(?<currentDigest>\\d+\\.\\d+\\.\\d+)"
-      ],
-      "datasourceTemplate": "github-releases",
-      "depNameTemplate": "kubernetes-sigs/gateway-api",
-      "packageNameTemplate": "kubernetes-sigs/gateway-api",
-      "extractVersionTemplate": "^v(?<version>.*)$",
-      "versioningTemplate": "semver"
     }
   ],
-  "packageRules": [
-    {
-      "matchPackageNames": [
-        "kubernetes-sigs/gateway-api"
-      ],
-      "prBodyNotes": [
-        "This update changes the Gateway API CRDs. To update, you'll need to fetch the new CRD files from https://github.com/kubernetes-sigs/gateway-api/releases/tag/v{{newVersion}}"
-      ],
-      "postUpgradeTasks": {
-        "commands": [
-          "curl -sL 'https://github.com/kubernetes-sigs/gateway-api/releases/download/v{{newVersion}}/standard-install.yaml' -o chart/files/standard-install.yaml",
-          "curl -sL 'https://github.com/kubernetes-sigs/gateway-api/releases/download/v{{newVersion}}/experimental-install.yaml' -o chart/files/experimental-install.yaml"
-        ],
-        "executionMode": "update"
-      }
-    }
-  ]
+  "postUpgradeTasks": {
+    "commands": [
+      "curl -sL 'https://github.com/kubernetes-sigs/gateway-api/releases/download/v{{newVersion}}/standard-install.yaml' -o chart/files/standard-install.yaml",
+      "curl -sL 'https://github.com/kubernetes-sigs/gateway-api/releases/download/v{{newVersion}}/experimental-install.yaml' -o chart/files/experimental-install.yaml",
+      "sed -i -e 's/appVersion: {{{currentVersion}}}/appVersion: {{{newVersion}}}/g' chart/Chart.yaml",
+      "bump-chart-yaml",
+      "bump-changelog '- {{{replace 'registry1.dso.mil/' '' depName}}} updated from {{{currentVersion}}} to {{{newVersion}}}'",
+      "regenerate-helm-docs"
+    ],
+    "executionMode": "update",
+    "fileFilters": [
+      "chart/Chart.yaml",
+      "chart/files/experimental-install.yaml",
+      "chart/files/standard-install.yaml",
+      "CHANGELOG.md",
+      "README.md"
+    ]
+  }
 }

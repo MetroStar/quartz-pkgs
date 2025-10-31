@@ -1,7 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["local>platform-one/big-bang/pipeline-templates/renovate-runner"],
-  "baseBranchPatterns": ["main"],
+  "baseBranches": ["main"],
   "dependencyDashboard": true,
   "dependencyDashboardTitle": "Renovate: Kubernetes Gateway API Dependencies",
   "draftPR": true,

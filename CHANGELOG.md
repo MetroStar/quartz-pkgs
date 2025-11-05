@@ -6,6 +6,10 @@ and this project adheres to
 
 ---
 
+## [1.4.0-bb.0] (2025-11-04)
+### Changed
+- kubernetes-sigs/gateway-api updated from 1.3.0 to 1.4.0
+
 ## [1.3.0-bb.0] - 2025-05-05
 
 ### Added

@@ -90,6 +90,12 @@
   ],
   "postUpgradeTasks": {
     "commands": [
+      // Use match-chart-yaml-appversion (NOT bump-chart-yaml) because ztunnel's
+      // chart version stays in sync with appVersion (e.g., both are 1.28.x).
+      // - appVersion change → sets chart version to match (1.28.0 → 1.28.0-bb.0)
+      // - deps-only change  → increments -bb.N suffix
+      // See: https://repo1.dso.mil/big-bang/bigbang/-/issues/3123
+      "match-chart-yaml-appversion",
       "regenerate-helm-docs",
       "bump-changelog '- {{{replace 'registry1.dso.mil/' '' depName}}} updated from {{{currentVersion}}} to {{{newVersion}}}'"
     ],

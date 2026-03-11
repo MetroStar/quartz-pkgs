@@ -2,7 +2,7 @@
 # @default -- Upstream chart values
 upstream:
   hub: registry1.dso.mil/ironbank/opensource/istio
-  tag: 1.28.0
+  tag: 1.29.1
   imagePullPolicy: "Always"
   imagePullSecrets:
     - private-registry

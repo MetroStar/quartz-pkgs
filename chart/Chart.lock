@@ -1,6 +1,6 @@
 dependencies:
 - name: ztunnel
   repository: https://istio-release.storage.googleapis.com/charts
-  version: 1.28.0
-digest: sha256:4cec01b29710a1b0832202b4fdbc10083cd0e0c5897b539dbffb1b3e6fb7dacb
-generated: "2025-11-06T07:07:12.182190685Z"
+  version: 1.29.1
+digest: sha256:70fe86a6358c5248b9e992129d1fa205facecb394f653429accc51f7e0acd280
+generated: "2026-03-11T06:07:52.434471868Z"

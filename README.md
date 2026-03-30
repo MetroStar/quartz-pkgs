@@ -1,7 +1,7 @@
 <!-- Warning: Do not manually edit this file. See notes on gluon + helm-docs at the end of this file for more information. -->
 # kyverno-policies
 
-![Version: 3.3.4-bb.24](https://img.shields.io/badge/Version-3.3.4--bb.24-informational?style=flat-square) ![AppVersion: v1.13.2](https://img.shields.io/badge/AppVersion-v1.13.2-informational?style=flat-square) ![Maintenance Track: bb_integrated](https://img.shields.io/badge/Maintenance_Track-bb_integrated-green?style=flat-square)
+![Version: 3.3.4-bb.25](https://img.shields.io/badge/Version-3.3.4--bb.25-informational?style=flat-square) ![AppVersion: v1.13.2](https://img.shields.io/badge/AppVersion-v1.13.2-informational?style=flat-square) ![Maintenance Track: bb_integrated](https://img.shields.io/badge/Maintenance_Track-bb_integrated-green?style=flat-square)
 
 Collection of Kyverno security and best-practice policies for Kyverno
 
@@ -145,7 +145,7 @@ helm install kyverno-policies chart/
 | policies.update-image-registry.parameters.update | list | `[]` | List of registry updates.  `from` contains the registry to replace. `to` contains the new registry to use. |
 | policies.update-automountserviceaccounttokens-default | object | `{"enabled":false}` | List of namespaces to explictly disable mounting the serviceaccount token |
 | policies.update-automountserviceaccounttokens | object | `{"enabled":false}` | List pods to explictly enable mounting the serviceaccount token |
-| celPoliciesBeta | object | `{"autogenControllers":"","background":"","disallow-privileged-containers-cel":{"enabled":false,"validationFailureAction":""},"excludeContainers":[],"excludeNamespaces":[],"failurePolicy":"","require-cpu-limit-cel":{"enabled":false,"maxCPU":"10","validationFailureAction":""},"webhookTimeoutSeconds":""}` | Each policy must be individually enabled. |
+| celPoliciesBeta | object | `{"autogenControllers":"","background":"","disallow-privileged-containers-cel":{"enabled":false,"validationFailureAction":""},"excludeContainers":[],"excludeNamespaces":[],"failurePolicy":"","require-cpu-limit-cel":{"enabled":false,"maxCPU":"10","validationFailureAction":""},"require-memory-limit-cel":{"enabled":false,"maxMemory":"64Gi","validationFailureAction":""},"webhookTimeoutSeconds":""}` | Each policy must be individually enabled. |
 | celPoliciesBeta.failurePolicy | string | `""` | Webhook failure behavior ('Ignore', 'Fail'). Empty = auto-derive from validationFailureAction. |
 | celPoliciesBeta.background | string | `""` | Background scanning (true/false). Empty = falls through to top-level .Values.background. |
 | celPoliciesBeta.webhookTimeoutSeconds | string | `""` | Webhook timeout 1-30s. Empty = falls through to top-level .Values.webhookTimeoutSeconds. |
@@ -157,6 +157,9 @@ helm install kyverno-policies chart/
 | celPoliciesBeta.require-cpu-limit-cel | object | `{"enabled":false,"maxCPU":"10","validationFailureAction":""}` | Require containers have CPU limits defined (VPol) -cel suffix avoids name collision with the CPol during migration |
 | celPoliciesBeta.require-cpu-limit-cel.validationFailureAction | string | `""` | Empty string falls through to the global validationFailureAction |
 | celPoliciesBeta.require-cpu-limit-cel.maxCPU | string | `"10"` | not a tight limit. Set to empty string to disable the upper-bound check. |
+| celPoliciesBeta.require-memory-limit-cel | object | `{"enabled":false,"maxMemory":"64Gi","validationFailureAction":""}` | Require containers have memory limits defined (VPol) -cel suffix avoids name collision with the CPol during migration |
+| celPoliciesBeta.require-memory-limit-cel.validationFailureAction | string | `""` | Empty string falls through to the global validationFailureAction |
+| celPoliciesBeta.require-memory-limit-cel.maxMemory | string | `"64Gi"` | Upper bound on memory limits. Rejects containers requesting more than this. Default "64Gi" approximates the CPol's "<64Gi" ceiling (VPol uses <=, so exactly 64Gi is allowed unlike the CPol's strict <64Gi). Not a tight limit. Set to empty string to disable the upper-bound check. |
 | additionalPolicies | object | `{"samplePolicy":{"annotations":{"policies.kyverno.io/category":"Examples","policies.kyverno.io/description":"This sample policy blocks pods from deploying into the 'default' namespace.","policies.kyverno.io/severity":"low","policies.kyverno.io/subject":"Pod","policies.kyverno.io/title":"Sample Policy"},"enabled":false,"kind":"ClusterPolicy","namespace":"","spec":{"rules":[{"match":{"any":[{"resources":{"kinds":["Pods"]}}]},"name":"sample-rule","validate":{"message":"Using 'default' namespace is not allowed.","pattern":{"metadata":{"namespace":"!default"}}}}]}}}` | Adds custom policies.  See https://kyverno.io/docs/introduction/quick-start/ . |
 | additionalPolicies.samplePolicy | object | `{"annotations":{"policies.kyverno.io/category":"Examples","policies.kyverno.io/description":"This sample policy blocks pods from deploying into the 'default' namespace.","policies.kyverno.io/severity":"low","policies.kyverno.io/subject":"Pod","policies.kyverno.io/title":"Sample Policy"},"enabled":false,"kind":"ClusterPolicy","namespace":"","spec":{"rules":[{"match":{"any":[{"resources":{"kinds":["Pods"]}}]},"name":"sample-rule","validate":{"message":"Using 'default' namespace is not allowed.","pattern":{"metadata":{"namespace":"!default"}}}}]}}` | Name of the policy.  Addtional policies can be added by adding a key. |
 | additionalPolicies.samplePolicy.enabled | bool | `false` | Controls policy deployment |

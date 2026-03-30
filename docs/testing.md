@@ -37,7 +37,7 @@ ValidatingPolicy templates have three layers of testing, each catching different
 
 1. **Helm unit tests** — Fast, offline. Verify template rendering (values, helpers, guards, YAML structure). Run via `helm unittest`.
 2. **Kyverno CLI tests** — Offline CEL evaluation. Verify that CEL expressions admit good resources and reject bad ones. No cluster needed, runs in ~2s.
-3. **Chainsaw integration tests** — Live cluster. Apply the VPol, patch to Deny, create good/bad resources, verify admission webhook behavior end-to-end. Chainsaw runs all policies in parallel.
+3. **Chainsaw integration tests** — Live cluster. Apply the VPol, patch to Deny, create good/bad resources, verify admission webhook behavior end-to-end. Runs sequentially (`--parallel 1`) because each test patches its VPol to Deny cluster-wide — parallel execution causes cross-VPol interference. Same approach as upstream [`kyverno/policies`](https://github.com/kyverno/policies/blob/main/.chainsaw.yaml).
 
 The kyverno CLI test is the fastest gate — if CEL expressions are broken, it fails before chainsaw burns time on live admission.
 

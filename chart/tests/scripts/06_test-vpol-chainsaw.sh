@@ -59,8 +59,12 @@ for policy_name in ${DEPLOYED}; do
   test_dirs+=("${chainsaw_test_dir}")
 done
 
-# --- Run all chainsaw tests in a single invocation ------------------------
-# Chainsaw runs tests in parallel by default when given multiple dirs.
+# --- Run chainsaw tests one at a time --------------------------------------
+# Each test patches its VPol to Deny cluster-wide, which would interfere with
+# the next test's pods. Running separately with quiet_vpols between each test
+# ensures every VPol is back to Audit before the next test starts.
+# Upstream kyverno/policies uses a similar sequential approach:
+# https://github.com/kyverno/policies/blob/main/.chainsaw.yaml
 
 if [[ ${#test_dirs[@]} -eq 0 ]]; then
   # Fail loud — if VPols are deployed, fixtures should exist. Zero matches
@@ -69,8 +73,38 @@ if [[ ${#test_dirs[@]} -eq 0 ]]; then
   exit 1
 fi
 
-echo "==> Running chainsaw on ${#test_dirs[@]} test dir(s)..."
-chainsaw test "${test_dirs[@]}"
+failures=0
+for dir in "${test_dirs[@]}"; do
+  echo "==> chainsaw: ${dir}"
+  # Reset all VPols to Audit before each test so the previous test's Deny
+  # doesn't interfere. Direct patch instead of quiet_vpols because
+  # wait_for_vpol_bindings polls VAP bindings that don't exist for Kyverno
+  # VPols, causing a 120s timeout per call.
+  # || true tolerates VPols deleted mid-run (e.g. chainsaw cleanup).
+  for vpol in ${DEPLOYED}; do
+    kubectl patch vpol "$vpol" --type=json \
+      -p '[{"op":"replace","path":"/spec/validationActions","value":["Audit"]}]' || true
+  done
+  if chainsaw test "${dir}"; then
+    echo "    PASS: ${dir##*/}"
+  else
+    echo "    FAIL: ${dir##*/}"
+    failures=$((failures + 1))
+  fi
+done
+
+# Reset all VPols to Audit after the last test so subsequent CPol tests
+# don't get blocked by a leftover Deny.
+for vpol in ${DEPLOYED}; do
+  kubectl patch vpol "$vpol" --type=json \
+    -p '[{"op":"replace","path":"/spec/validationActions","value":["Audit"]}]' || true
+done
+
+if [[ "$failures" -gt 0 ]]; then
+  echo "==> ${#test_dirs[@]} chainsaw test(s) run, ${failures} failure(s)"
+  exit 1
+fi
+echo "==> ${#test_dirs[@]} chainsaw test(s) run, 0 failures"
 
 # Explicit restore in addition to the EXIT trap. The trap covers abnormal
 # exits, but gluon's pod environment may not reliably deliver EXIT to

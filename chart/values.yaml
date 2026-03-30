@@ -598,6 +598,18 @@ celPoliciesBeta:
     # -- not a tight limit. Set to empty string to disable the upper-bound check.
     maxCPU: "10"
 
+  # -- Require containers have memory limits defined (VPol)
+  # -cel suffix avoids name collision with the CPol during migration
+  require-memory-limit-cel:
+    enabled: false
+    # -- Empty string falls through to the global validationFailureAction
+    validationFailureAction: ""
+    # -- Upper bound on memory limits. Rejects containers requesting more than this.
+    # Default "64Gi" approximates the CPol's "<64Gi" ceiling (VPol uses <=,
+    # so exactly 64Gi is allowed unlike the CPol's strict <64Gi).
+    # Not a tight limit. Set to empty string to disable the upper-bound check.
+    maxMemory: "64Gi"
+
 # -- Adds custom policies.  See https://kyverno.io/docs/introduction/quick-start/ .
 additionalPolicies:
   # -- Name of the policy.  Addtional policies can be added by adding a key.

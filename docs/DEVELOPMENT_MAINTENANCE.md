@@ -98,12 +98,16 @@ NOTE: Alloy Renovate updates differ from most other Big Bang Renovate updates be
       - https://github.com/grafana/k8s-monitoring-helm/tree/main/charts/k8s-monitoring
     annotations:
       bigbang.dev/applicationVersions: |
-        - Alloy: '$ALLOY_APP_VERSION'
+        - Alloy: $ALLOY_APP_VERSION
       helm.sh/images: |
         - name: alloy
           image: registry1.dso.mil/ironbank/opensource/grafana/alloy:$ALLOY_APP_VERSION
+        - name: alloy-operator
+          image: registry1.dso.mil/ironbank/opensource/grafana/alloy-operator:$ALLOY_OPERATOR_VERSION
         - name: prometheus-config-reloader
           image: registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-config-reloader:$CONFIG_RELOADER_APP_VERSION
+        - name: helm-chart-toolbox-kubectl
+          image: registry1.dso.mil/ironbank/opensource/grafana/helm-chart-toolbox-kubectl:$HELM_CHART_TOOLBOX_VERSION
       bigbang.dev/upstreamReleaseNotesMarkdown: |
         - [Find our upstream chart's CHANGELOG here](https://github.com/grafana/k8s-monitoring-helm/releases/)
         - [and our upstream application release notes here](https://github.com/grafana/alloy/blob/main/docs/sources/release-notes.md?plain=1)

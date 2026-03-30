@@ -2,6 +2,18 @@
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.8.4-bb.1] (2026-03-30)
+### Fixed
+- Updated `bigbang.dev/applicationVersions` annotation from `v1.10.0` to `v1.14.0` to correctly reflect the IronBank alloy image version in use
+- Updated `alloy-singleton` image tag from `v1.12.2` to `v1.14.0` to match all other alloy collector instances
+- Fixed Renovate `bigbang.dev/applicationVersions` regex that was erroneously matching with single quotes and not detecting the current value
+- Fixed Renovate not updating `prometheus-config-reloader` and other image tags in `values.yaml` by adding custom regex managers for split `registry/repository/tag` format
+- Removed `helm-values` from Renovate `enabledManagers` to prevent erroneous cross-image tag assignments (e.g., `alloy-operator` version being applied to `alloy` image tag)
+- Updated `docs/DEVELOPMENT_MAINTENANCE.md` `Chart.yaml` template to include `alloy-operator` and `helm-chart-toolbox-kubectl` images that were missing from the reference
+
+### Changed
+- Updated `prometheus-config-reloader` tag to correct tag from `Chart.yaml`
+
 ## [3.8.4-bb.0] (2026-03-16)
 ### Changed
 - k8s-monitoring updated from 3.7.2 to 3.8.4

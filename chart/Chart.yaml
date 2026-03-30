@@ -2,7 +2,7 @@ apiVersion: v2
 name: k8s-monitoring
 description: A Helm chart for gathering, scraping, and forwarding Kubernetes telemetry data to a Grafana Stack.
 type: application
-version: 3.8.4-bb.0
+version: 3.8.4-bb.1
 appVersion: 3.8.4
 icon: https://raw.githubusercontent.com/grafana/grafana/main/public/img/grafana_icon.svg
 sources:
@@ -10,7 +10,7 @@ sources:
 annotations:
   bigbang.dev/maintenanceTrack: bb_integrated
   bigbang.dev/applicationVersions: |
-    - Alloy: v1.10.0
+    - Alloy: v1.14.0
   helm.sh/images: |
     - name: alloy
       image: registry1.dso.mil/ironbank/opensource/grafana/alloy:v1.14.0

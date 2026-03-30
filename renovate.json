@@ -8,8 +8,7 @@
   "draftPR": true,
   "enabledManagers": [
     "custom.regex",
-    "helmv3",
-    "helm-values"
+    "helmv3"
   ],
   "ignorePaths": [
     "chart/charts/**"
@@ -90,7 +89,7 @@
         "/^chart/Chart\\.yaml$/"
       ],
       "matchStrings": [
-        "- Alloy:\\s'v(?<currentValue>.+)'"
+        "- Alloy:\\s+v(?<currentValue>.+)"
       ],
       "depNameTemplate": "registry1.dso.mil/ironbank/opensource/grafana/alloy",
       "datasourceTemplate": "docker"
@@ -116,6 +115,29 @@
       ],
       "matchStrings": [
         "image:[^\\S\\r\\n]+(?<depName>.+):(?<currentValue>.+)"
+      ],
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "Update registry/repository/tag image references in values.yaml",
+      "managerFilePatterns": [
+        "/^chart/values\\.yaml$/"
+      ],
+      "matchStrings": [
+        "registry:\\s*(?<registry>registry1\\.dso\\.mil)\\s+repository:\\s*(?<depName>[^\\s]+)\\s+tag:\\s*\"(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "docker",
+      "depNameTemplate": "{{{registry}}}/{{{depName}}}"
+    },
+    {
+      "customType": "regex",
+      "description": "Update full-path repository/tag image references in values.yaml",
+      "managerFilePatterns": [
+        "/^chart/values\\.yaml$/"
+      ],
+      "matchStrings": [
+        "repository:\\s*(?<depName>registry1\\.dso\\.mil[^\\s]+)\\s+tag:\\s*(?<currentValue>[^\\s\"]+)"
       ],
       "datasourceTemplate": "docker"
     },

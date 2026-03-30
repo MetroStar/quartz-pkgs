@@ -188,7 +188,7 @@ redis-bb:
     metrics:
       enabled: true
       image:
-        tag: v1.81.0
+        tag: v1.82.0
       # --  Custom labels for the haproxy pod. This is relevant for Argo CD CLI.
       labels:
         app.kubernetes.io/name: argocd-redis-ha-haproxy
@@ -249,7 +249,7 @@ redis-bb:
 global:
   image:
     repository: registry1.dso.mil/ironbank/big-bang/argocd
-    tag: v3.3.0
+    tag: v3.3.4
     imagePullPolicy: IfNotPresent
   imagePullSecrets:
     - name: private-registry
@@ -285,7 +285,7 @@ upstream:
   dex:
     image:
       repository: registry1.dso.mil/ironbank/opensource/dexidp/dex
-      tag: v2.44.0
+      tag: v2.45.1
 
     resources:
       limits:

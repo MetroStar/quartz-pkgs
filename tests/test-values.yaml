@@ -123,3 +123,9 @@ kyvernoPolicies:
       disallow-privileged-containers-cel:
         enabled: true
         validationFailureAction: Audit
+      require-cpu-limit-cel:
+        enabled: true
+        validationFailureAction: Audit
+      require-memory-limit-cel:
+        enabled: true
+        validationFailureAction: Audit

@@ -36,6 +36,7 @@ results:
   - badpod03
   - badpod04
   - badpod05
+  - badpod06
   result: fail
 - isValidatingPolicy: true
   kind: CronJob
@@ -69,4 +70,5 @@ results:
   - goodpod04
   - goodpod05
   - goodpod06
+  - goodpod07
   result: pass

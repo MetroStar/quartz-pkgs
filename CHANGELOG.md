@@ -3,6 +3,19 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
+## [3.3.4-bb.26] (2026-03-30)
+
+### Added
+
+- CEL-based ValidatingPolicy: `disallow-privilege-escalation-cel`, gated behind `celPoliciesBeta.disallow-privilege-escalation-cel.enabled` (disabled by default). Validates that all containers set `securityContext.allowPrivilegeEscalation` to `false`. No chainsaw integration test — the admission pattern (boolean securityContext field) is already covered by `disallow-privileged-containers-cel`. Part of [Epic 578](https://repo1.dso.mil/groups/big-bang/-/epics/578).
+
+### Changed
+
+- Removed duplicate gluon `.base` includes in `gluon.yaml` that rendered test resources twice. Helm silently dropped the duplicate NetworkPolicy hook, blocking the test pod's API server egress on local clusters.
+- Replaced fragile `documentIndex` with `documentSelector` in `cpol-actions-env_test.yaml`.
+- Added `ephemeralContainers` test coverage to `disallow-privileged-containers-cel` kyverno CLI tests.
+- Added chainsaw test coverage guidance and shared-vs-policy test siting to `docs/testing.md`.
+
 ## [3.3.4-bb.25] (2026-03-26)
 
 ### Added

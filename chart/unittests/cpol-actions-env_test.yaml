@@ -7,7 +7,9 @@ tests:
   # ── Per-policy action preserved ──────────────────────────────────────
 
   - it: "per-policy: Enforce policies render name=Enforce"
-    documentIndex: 5
+    documentSelector:
+      path: kind
+      value: Pod
     set:
       bbtests.enabled: true
       bbtests.scripts.image: "registry1.dso.mil/ironbank/big-bang/devops-tester:1.1"
@@ -17,7 +19,9 @@ tests:
           pattern: "disallow-privileged-containers=Enforce"
 
   - it: "per-policy: Audit policies render name=Audit"
-    documentIndex: 5
+    documentSelector:
+      path: kind
+      value: Pod
     set:
       bbtests.enabled: true
       bbtests.scripts.image: "registry1.dso.mil/ironbank/big-bang/devops-tester:1.1"
@@ -29,7 +33,9 @@ tests:
   # ── Global override ──────────────────────────────────────────────────
 
   - it: "global override: all enabled policies get global action"
-    documentIndex: 5
+    documentSelector:
+      path: kind
+      value: Pod
     set:
       bbtests.enabled: true
       bbtests.scripts.image: "registry1.dso.mil/ironbank/big-bang/devops-tester:1.1"
@@ -45,7 +51,9 @@ tests:
   # ── Disabled policies excluded ───────────────────────────────────────
 
   - it: "disabled policies excluded from CPOL_ACTIONS"
-    documentIndex: 5
+    documentSelector:
+      path: kind
+      value: Pod
     set:
       bbtests.enabled: true
       bbtests.scripts.image: "registry1.dso.mil/ironbank/big-bang/devops-tester:1.1"

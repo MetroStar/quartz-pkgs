@@ -41,9 +41,30 @@ ValidatingPolicy templates have three layers of testing, each catching different
 
 The kyverno CLI test is the fastest gate — if CEL expressions are broken, it fails before chainsaw burns time on live admission.
 
+### When to write a chainsaw test
+
+Chainsaw tests are slow (~60-150s each) and fragile (chainsaw 0.2.14 hard-fails on transient API server blips). Most VPols don't need one -- the kyverno CLI test already proves the CEL expression is correct offline. Chainsaw only adds value when it exercises a **distinct admission pattern** that the CLI can't cover.
+
+| Admission pattern | Representative policy | Chainsaw? | Why |
+|---|---|---|---|
+| Boolean securityContext field | `disallow-privileged-containers-cel` | Yes | Proves VPol-to-webhook pipeline works |
+| Resource quantity comparison | `require-cpu-limit-cel` | Yes | `quantity()` through admission is a different code path |
+| Second boolean field check | `disallow-privilege-escalation-cel` | No | Same pattern as privileged-containers |
+| Label/annotation validation | TBD | No | Same admit/deny mechanic, different field |
+| First MutatingPolicy | TBD | Yes | Mutating admission is a separate code path |
+| First GeneratingPolicy | TBD | Yes | Generating is a separate code path |
+
+**Rule of thumb:** if the new VPol's CEL expression uses the same operators and resource shape as a policy that already has chainsaw coverage, skip the chainsaw test. Add one only when the admission pattern is genuinely new.
+
 ### Test fixture conventions
 
 - Fixtures live in `chart/tests/vpol/<policy-name>/kyverno-test/` and `chainsaw-test/`.
 - Fixtures are **plain YAML, not Helm templates** — they're packaged into a ConfigMap verbatim.
 - **Chainsaw fixtures must use `registry1.dso.mil` images** (e.g. `ubi9-micro`) to pass `restrict-image-registries` in CI. Kyverno CLI fixtures use dummy image names since they never pull.
+
+### What to test where
+
+Policy-specific behavior (CEL expressions, pass/fail on specific resources) belongs in each policy's `kyverno-test/` fixtures. Shared helper behavior (`allContainers` concatenation, enable guards, `validationActions` mapping, `excludeNamespaces`, etc.) is tested once in `chart/unittests/vpol-shared-helpers_test.yaml` against a test fixture template.
+
+The `allContainers` helper concatenates `containers + initContainers + ephemeralContainers`. Behavioral coverage for all three container types lives in `disallow-privileged-containers-cel/kyverno-test/resource.yaml` — it's the representative VPol for the helper. New VPols don't need to duplicate ephemeralContainers fixtures unless their CEL expression handles container types differently.
 

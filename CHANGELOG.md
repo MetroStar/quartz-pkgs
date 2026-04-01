@@ -3,6 +3,12 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
+## [3.3.4-bb.27] (2026-04-01)
+
+### Added
+
+- CEL-based ValidatingPolicy: `block-ephemeral-containers-cel`, gated behind `celPoliciesBeta.block-ephemeral-containers-cel.enabled` (disabled by default). Blocks the use of ephemeral (debug) containers on Pods. Direct port of the existing `block-ephemeral-containers` ClusterPolicy. Part of [Epic 578](https://repo1.dso.mil/groups/big-bang/-/epics/578).
+
 ## [3.3.4-bb.26] (2026-03-30)
 
 ### Added

@@ -165,6 +165,9 @@ policies:
 # block CPol Enforce/Deny testing. Chainsaw patches to Deny at test time.
 # This section will outlive the CPol overrides above.
 celPoliciesBeta:
+  block-ephemeral-containers-cel:
+    enabled: true
+    validationFailureAction: Audit
   disallow-privileged-containers-cel:
     enabled: true
     validationFailureAction: Audit

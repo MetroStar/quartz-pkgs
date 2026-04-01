@@ -598,6 +598,13 @@ celPoliciesBeta:
     # -- not a tight limit. Set to empty string to disable the upper-bound check.
     maxCPU: "10"
 
+  # -- Disallow privilege escalation on containers (VPol)
+  # -cel suffix avoids name collision with the CPol during migration
+  disallow-privilege-escalation-cel:
+    enabled: false
+    # -- Empty string falls through to the global validationFailureAction
+    validationFailureAction: ""
+
   # -- Require containers have memory limits defined (VPol)
   # -cel suffix avoids name collision with the CPol during migration
   require-memory-limit-cel:

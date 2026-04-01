@@ -120,6 +120,9 @@ kyvernoPolicies:
     # Pin to Audit so they don't interfere with CPol test accuracy —
     # chainsaw handles its own Deny patching at test time.
     celPoliciesBeta:
+      disallow-privilege-escalation-cel:
+        enabled: true
+        validationFailureAction: Audit
       disallow-privileged-containers-cel:
         enabled: true
         validationFailureAction: Audit

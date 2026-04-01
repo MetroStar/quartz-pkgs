@@ -72,6 +72,21 @@ spec:
     securityContext:
       privileged: true
 ---
+# ephemeralContainers — exercises the allContainers helper's third list
+apiVersion: v1
+kind: Pod
+metadata:
+  name: badpod06
+spec:
+  containers:
+  - name: container01
+    image: dummyimagename
+  ephemeralContainers:
+  - name: debugger
+    image: dummyimagename
+    securityContext:
+      privileged: true
+---
 ###### Pods - Good
 apiVersion: v1
 kind: Pod
@@ -146,6 +161,20 @@ spec:
       privileged: false
   containers:
   - name: container01
+    image: dummyimagename
+    securityContext:
+      privileged: false
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: goodpod07
+spec:
+  containers:
+  - name: container01
+    image: dummyimagename
+  ephemeralContainers:
+  - name: debugger
     image: dummyimagename
     securityContext:
       privileged: false

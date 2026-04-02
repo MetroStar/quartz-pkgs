@@ -168,6 +168,9 @@ celPoliciesBeta:
   block-ephemeral-containers-cel:
     enabled: true
     validationFailureAction: Audit
+  disallow-host-namespaces-cel:
+    enabled: true
+    validationFailureAction: Audit
   disallow-nodeport-services-cel:
     enabled: true
     validationFailureAction: Audit

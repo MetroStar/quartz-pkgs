@@ -1,7 +1,7 @@
 <!-- Warning: Do not manually edit this file. See notes on gluon + helm-docs at the end of this file for more information. -->
 # kyverno-policies
 
-![Version: 3.3.4-bb.28](https://img.shields.io/badge/Version-3.3.4--bb.28-informational?style=flat-square) ![AppVersion: v1.13.2](https://img.shields.io/badge/AppVersion-v1.13.2-informational?style=flat-square) ![Maintenance Track: bb_integrated](https://img.shields.io/badge/Maintenance_Track-bb_integrated-green?style=flat-square)
+![Version: 3.3.4-bb.29](https://img.shields.io/badge/Version-3.3.4--bb.29-informational?style=flat-square) ![AppVersion: v1.13.2](https://img.shields.io/badge/AppVersion-v1.13.2-informational?style=flat-square) ![Maintenance Track: bb_integrated](https://img.shields.io/badge/Maintenance_Track-bb_integrated-green?style=flat-square)
 
 Collection of Kyverno security and best-practice policies for Kyverno
 
@@ -145,7 +145,7 @@ helm install kyverno-policies chart/
 | policies.update-image-registry.parameters.update | list | `[]` | List of registry updates.  `from` contains the registry to replace. `to` contains the new registry to use. |
 | policies.update-automountserviceaccounttokens-default | object | `{"enabled":false}` | List of namespaces to explictly disable mounting the serviceaccount token |
 | policies.update-automountserviceaccounttokens | object | `{"enabled":false}` | List pods to explictly enable mounting the serviceaccount token |
-| celPoliciesBeta | object | `{"autogenControllers":"","background":"","block-ephemeral-containers-cel":{"enabled":false,"validationFailureAction":""},"disallow-nodeport-services-cel":{"enabled":false,"validationFailureAction":""},"disallow-privilege-escalation-cel":{"enabled":false,"validationFailureAction":""},"disallow-privileged-containers-cel":{"enabled":false,"validationFailureAction":""},"excludeContainers":[],"excludeNamespaces":[],"failurePolicy":"","require-cpu-limit-cel":{"enabled":false,"maxCPU":"10","validationFailureAction":""},"require-memory-limit-cel":{"enabled":false,"maxMemory":"64Gi","validationFailureAction":""},"webhookTimeoutSeconds":""}` | Each policy must be individually enabled. |
+| celPoliciesBeta | object | `{"autogenControllers":"","background":"","block-ephemeral-containers-cel":{"enabled":false,"validationFailureAction":""},"disallow-host-namespaces-cel":{"enabled":false,"validationFailureAction":""},"disallow-nodeport-services-cel":{"enabled":false,"validationFailureAction":""},"disallow-privilege-escalation-cel":{"enabled":false,"validationFailureAction":""},"disallow-privileged-containers-cel":{"enabled":false,"validationFailureAction":""},"excludeContainers":[],"excludeNamespaces":[],"failurePolicy":"","require-cpu-limit-cel":{"enabled":false,"maxCPU":"10","validationFailureAction":""},"require-memory-limit-cel":{"enabled":false,"maxMemory":"64Gi","validationFailureAction":""},"webhookTimeoutSeconds":""}` | Each policy must be individually enabled. |
 | celPoliciesBeta.failurePolicy | string | `""` | Webhook failure behavior ('Ignore', 'Fail'). Empty = auto-derive from validationFailureAction. |
 | celPoliciesBeta.background | string | `""` | Background scanning (true/false). Empty = falls through to top-level .Values.background. |
 | celPoliciesBeta.webhookTimeoutSeconds | string | `""` | Webhook timeout 1-30s. Empty = falls through to top-level .Values.webhookTimeoutSeconds. |
@@ -154,6 +154,8 @@ helm install kyverno-policies chart/
 | celPoliciesBeta.excludeContainers | list | `[]` | Merged with per-policy excludeContainers. CEL equivalent of top-level .Values.excludeContainers. |
 | celPoliciesBeta.disallow-privileged-containers-cel | object | `{"enabled":false,"validationFailureAction":""}` | Prevent containers that run as privileged (VPol) -cel suffix avoids name collision with the CPol during migration |
 | celPoliciesBeta.disallow-privileged-containers-cel.validationFailureAction | string | `""` | Empty string falls through to the global validationFailureAction |
+| celPoliciesBeta.disallow-host-namespaces-cel | object | `{"enabled":false,"validationFailureAction":""}` | Disallow host namespaces (VPol) -cel suffix avoids name collision with the CPol during migration |
+| celPoliciesBeta.disallow-host-namespaces-cel.validationFailureAction | string | `""` | Empty string falls through to the global validationFailureAction |
 | celPoliciesBeta.block-ephemeral-containers-cel | object | `{"enabled":false,"validationFailureAction":""}` | Block ephemeral (debug) containers (VPol) -cel suffix avoids name collision with the CPol during migration |
 | celPoliciesBeta.block-ephemeral-containers-cel.validationFailureAction | string | `""` | Empty string falls through to the global validationFailureAction |
 | celPoliciesBeta.require-cpu-limit-cel | object | `{"enabled":false,"maxCPU":"10","validationFailureAction":""}` | Require containers have CPU limits defined (VPol) -cel suffix avoids name collision with the CPol during migration |

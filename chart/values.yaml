@@ -580,6 +580,13 @@ celPoliciesBeta:
   # -- Merged with per-policy excludeContainers. CEL equivalent of top-level .Values.excludeContainers.
   excludeContainers: []
 
+  # -- Block ephemeral (debug) containers (VPol)
+  # -cel suffix avoids name collision with the CPol during migration
+  block-ephemeral-containers-cel:
+    enabled: false
+    # -- Empty string falls through to the global validationFailureAction
+    validationFailureAction: ""
+
   # -- Prevent containers that run as privileged (VPol)
   # -cel suffix avoids name collision with the CPol during migration
   disallow-privileged-containers-cel:
@@ -587,9 +594,9 @@ celPoliciesBeta:
     # -- Empty string falls through to the global validationFailureAction
     validationFailureAction: ""
 
-  # -- Block ephemeral (debug) containers (VPol)
+  # -- Disallow host namespaces (VPol)
   # -cel suffix avoids name collision with the CPol during migration
-  block-ephemeral-containers-cel:
+  disallow-host-namespaces-cel:
     enabled: false
     # -- Empty string falls through to the global validationFailureAction
     validationFailureAction: ""

@@ -3,6 +3,12 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
+## [3.3.4-bb.28] (2026-04-02)
+
+### Added
+
+- CEL-based ValidatingPolicy: `disallow-nodeport-services-cel`, gated behind `celPoliciesBeta.disallow-nodeport-services-cel.enabled` (disabled by default). Validates that Services do not use the `NodePort` type. Direct port of the existing `disallow-nodeport-services` ClusterPolicy. Part of [Epic 578](https://repo1.dso.mil/groups/big-bang/-/epics/578).
+
 ## [3.3.4-bb.27] (2026-04-01)
 
 ### Added

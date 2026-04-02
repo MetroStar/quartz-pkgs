@@ -33,20 +33,20 @@ spec:
     - assert:
         file: policy-ready.yaml
     - sleep:
-        duration: 10s
+        duration: 1s
   - name: step-02
     try:
-    - apply:
-        file: pod-good.yaml
     - apply:
         expect:
         - check:
             ($error != null): true
         file: pod-bad.yaml
     - apply:
-        file: podcontroller-good.yaml
-    - apply:
         expect:
         - check:
             ($error != null): true
         file: podcontroller-bad.yaml
+    - apply:
+        file: pod-good.yaml
+    - apply:
+        file: podcontroller-good.yaml

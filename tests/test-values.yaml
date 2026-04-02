@@ -123,6 +123,9 @@ kyvernoPolicies:
       block-ephemeral-containers-cel:
         enabled: true
         validationFailureAction: Audit
+      disallow-nodeport-services-cel:
+        enabled: true
+        validationFailureAction: Audit
       disallow-privilege-escalation-cel:
         enabled: true
         validationFailureAction: Audit

@@ -36,24 +36,21 @@ spec:
              - Deny
     - assert:
         file: policy-ready.yaml
-    # VPol reports Ready before the API server's admission webhook has
-    # fully synced the binding — without this buffer, step-02's bad-pod
-    # can slip through before admission is enforced.
     - sleep:
-        duration: 10s
+        duration: 1s
   - name: step-02
     try:
-    - apply:
-        file: pod-good.yaml
     - apply:
         expect:
         - check:
             ($error != null): true
         file: pod-bad.yaml
     - apply:
-        file: podcontroller-good.yaml
-    - apply:
         expect:
         - check:
             ($error != null): true
         file: podcontroller-bad.yaml
+    - apply:
+        file: pod-good.yaml
+    - apply:
+        file: podcontroller-good.yaml

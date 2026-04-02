@@ -2,7 +2,7 @@ apiVersion: v2
 name: metrics-server
 description: Metrics Server is a scalable, efficient source of container resource metrics for Kubernetes built-in autoscaling pipelines.
 type: application
-version: 3.13.0-bb.5
+version: 3.13.0-bb.6
 appVersion: 0.8.1
 keywords:
   - kubernetes

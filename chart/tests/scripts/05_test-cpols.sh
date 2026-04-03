@@ -55,7 +55,7 @@ for POLICY in "${POLICIES[@]}"; do
 
   # Patch policy validation failure action
   if [ "${POLICY_FAILACTIONS[-1]}" != "Audit" ]; then
-    kubectl patch cpol $POLICY -p '{"spec":{"validationFailureAction":"Audit"}}' --type=merge
+    _kube_patch cpol $POLICY -p '{"spec":{"validationFailureAction":"Audit"}}' --type=merge
   fi
 done
 
@@ -93,7 +93,7 @@ for POLICY in "${POLICIES[@]}"; do
   if [ "$TESTTYPE" == "validate" ]; then
     # Patch policy under test to Enforce
     echo -n "Setting policy to Enforce: "
-    kubectl patch cpol $POLICY -p '{"spec":{"validationFailureAction":"Enforce"}}' --type=merge
+    _kube_patch cpol $POLICY -p '{"spec":{"validationFailureAction":"Enforce"}}' --type=merge
   fi
 
   # Verify policy is ready
@@ -274,7 +274,7 @@ for POLICY in "${POLICIES[@]}"; do
   if [ "$TESTTYPE" == "validate" ]; then
     # Unpatch policy
     echo -n "Setting policy to Audit: "
-    kubectl patch cpol $POLICY -p '{"spec":{"validationFailureAction":"Audit"}}' --type=merge
+    _kube_patch cpol $POLICY -p '{"spec":{"validationFailureAction":"Audit"}}' --type=merge
   fi
 
   echo "Cleaning up Test Resources"
@@ -290,7 +290,7 @@ for POLICY in "${POLICIES[@]}"; do
 
   # Patch policy validation failure action
   if [ "${POLICY_FAILACTIONS[0]}" != "Audit" ]; then
-    kubectl patch cpol $POLICY -p "{\"spec\":{\"validationFailureAction\":\"${POLICY_FAILACTIONS[0]}\"}}" --type=merge
+    _kube_patch cpol $POLICY -p "{\"spec\":{\"validationFailureAction\":\"${POLICY_FAILACTIONS[0]}\"}}" --type=merge
   fi
 
   # Remove first element from array

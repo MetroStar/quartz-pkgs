@@ -11,10 +11,6 @@ kind: Test
 metadata:
   name: disallow-privileged-containers-cel
 spec:
-  # disable templating because it can cause issues with CEL expressions
-  template: false
-  # Step-02 creates ~20 pods/deployments. Without a short grace period,
-  # serial pod termination can exceed the cleanup budget.
   deletionPropagationPolicy: Background
   forceTerminationGracePeriod: 5s
   timeouts:
@@ -33,6 +29,9 @@ spec:
           spec:
             validationActions:
              - Deny
+            matchConditions:
+              - name: scope-to-test-ns
+                expression: "object.metadata.namespace == '($namespace)'"
     - assert:
         file: policy-ready.yaml
     - sleep:

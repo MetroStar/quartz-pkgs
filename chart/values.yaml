@@ -558,12 +558,26 @@ policies:
 #          - istio-operator-*
 
 
-# -- CEL-based ValidatingPolicy replacements (Kyverno 1.17+). Beta: schema may change.
-# -- These run alongside existing ClusterPolicies during migration.
+# -- CEL-based ValidatingPolicy/MutatingPolicy replacements (Kyverno 1.17+).
+# -- Beta: schema may change. These run alongside existing ClusterPolicies during migration.
 # -- Each policy must be individually enabled.
+# --
+# -- Per-policy key layout:
+# --   Top level: kyverno engine config (enabled, validationFailureAction, failurePolicy, etc.)
+# --   parameters.*: business-logic tunables that feed into CEL expressions.
+# -- Policies with no tunables omit the parameters key entirely.
 celPoliciesBeta:
-  # -- Webhook failure behavior ('Ignore', 'Fail'). Empty = auto-derive from validationFailureAction.
-  failurePolicy: ""
+  # -- VPol webhook failure behavior ('Ignore', 'Fail'). Empty auto-derives from
+  # -- validationFailureAction (Audit/Warn -> Ignore, Enforce/Deny -> Fail).
+  # -- Separate from mpolFailurePolicy because the auto-derive logic only
+  # -- applies to ValidatingPolicies. Consolidate after all 50 CPols are migrated
+  # -- and we have a clearer picture of the shared vs kind-specific config surface.
+  vpolFailurePolicy: ""
+  # -- MPol webhook failure behavior ('Ignore', 'Fail'). Empty defaults to 'Fail'.
+  # -- No auto-derive from validationFailureAction because MPols don't validate.
+  # -- Kept separate from vpolFailurePolicy to make the behavioral difference
+  # -- explicit during migration. See vpolFailurePolicy comment for consolidation plan.
+  mpolFailurePolicy: ""
   # -- Background scanning (true/false). Empty = falls through to top-level .Values.background.
   background: ""
   # -- Webhook timeout 1-30s. Empty = falls through to top-level .Values.webhookTimeoutSeconds.
@@ -652,6 +666,17 @@ celPoliciesBeta:
       # so exactly 64Gi is allowed unlike the CPol's strict <64Gi).
       # Not a tight limit. Set to empty string to disable the upper-bound check.
       maxMemory: "64Gi"
+
+  # -- Add default pod securityContext fields when absent (MutatingPolicy)
+  # -cel suffix avoids name collision with the CPol during migration
+  add-default-securitycontext-cel:
+    enabled: false
+    parameters:
+      # -- Default pod securityContext values (applied only when field is absent)
+      runAsNonRoot: true
+      runAsUser: 65534
+      runAsGroup: 65534
+      fsGroup: 65534
 
 # -- Adds custom policies.  See https://kyverno.io/docs/introduction/quick-start/ .
 additionalPolicies:
@@ -765,6 +790,8 @@ bbtests:
         mountPath: /yaml
       - name: "kyverno-policies-bbtest-vpol"
         mountPath: /vpol
+      - name: "kyverno-policies-bbtest-mpol"
+        mountPath: /mpol
       - name: "kyverno-policies-bbtest-kube-cache"
         mountPath: /.kube/cache
     additionalVolumes:
@@ -774,6 +801,9 @@ bbtests:
       - name: "kyverno-policies-bbtest-vpol"
         configMap:
           name: "kyverno-policies-bbtest-vpol"
+      - name: "kyverno-policies-bbtest-mpol"
+        configMap:
+          name: "kyverno-policies-bbtest-mpol"
       - name: "kyverno-policies-bbtest-kube-cache"
         emptyDir: {}
   imagePullSecret: private-registry

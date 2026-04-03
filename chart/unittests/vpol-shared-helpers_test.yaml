@@ -198,12 +198,12 @@ tests:
           path: spec.failurePolicy
           value: Fail
 
-  - it: "failurePolicy: celPoliciesBeta global overrides auto-derive"
+  - it: "failurePolicy: vpolFailurePolicy global overrides auto-derive"
     set:
       enabled: true
       validationFailureAction: Audit
       celPoliciesBeta:
-        failurePolicy: Fail
+        vpolFailurePolicy: Fail
         vpol-test-fixture:
           enabled: true
     asserts:
@@ -211,12 +211,12 @@ tests:
           path: spec.failurePolicy
           value: Fail
 
-  - it: "failurePolicy: per-policy overrides celPoliciesBeta global"
+  - it: "failurePolicy: per-policy overrides vpolFailurePolicy global"
     set:
       enabled: true
       validationFailureAction: Audit
       celPoliciesBeta:
-        failurePolicy: Fail
+        vpolFailurePolicy: Fail
         vpol-test-fixture:
           enabled: true
           failurePolicy: Ignore

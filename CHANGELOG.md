@@ -3,18 +3,27 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
+## [3.3.4-bb.31] (2026-04-03)
+
+### Added
+
+- CEL-based MutatingPolicy: `add-default-securitycontext-cel`, gated behind `celPoliciesBeta.add-default-securitycontext-cel.enabled` (disabled by default). Sets `runAsNonRoot`, `runAsUser`, `runAsGroup`, and `fsGroup` on pod securityContext when absent. First MutatingPolicy migration. Part of [Epic 578](https://repo1.dso.mil/groups/big-bang/-/epics/578).
+
+### Changed
+
+- Renamed four shared `bb-kyverno-policies.vpol-*` helpers to `cel-*` (`webhookTimeoutSeconds`, `autogenControllers`, `excludeNamespaces`, `background`). VPol-specific helpers keep the `vpol-` prefix.
+- Added `mpol-failurePolicy` helper (GPol has no `failurePolicy` field).
+
 ## [3.3.4-bb.30] (2026-04-02)
 
 ### Added
 
 - CEL-based ValidatingPolicy: `disallow-selinux-options-cel`, gated behind `celPoliciesBeta.disallow-selinux-options-cel.enabled` (disabled by default). Validates that disallowed SELinux options (`user`, `role` by default) are not set on pods or containers. Configurable via `parameters.disallow`. Template fails if enabled with an empty disallow list. Direct port of the existing `disallow-selinux-options` ClusterPolicy. Part of [Epic 578](https://repo1.dso.mil/groups/big-bang/-/epics/578).
-
 ## [3.3.4-bb.29] (2026-04-02)
 
 ### Added
 
 - CEL-based ValidatingPolicy: `disallow-host-namespaces-cel`, gated behind `celPoliciesBeta.disallow-host-namespaces-cel.enabled` (disabled by default). Validates that Pods do not use host namespaces (`hostPID`, `hostIPC`, `hostNetwork`). Direct port of the existing `disallow-host-namespaces` ClusterPolicy. Part of [Epic 578](https://repo1.dso.mil/groups/big-bang/-/epics/578).
-
 ## [3.3.4-bb.28] (2026-04-02)
 
 ### Added

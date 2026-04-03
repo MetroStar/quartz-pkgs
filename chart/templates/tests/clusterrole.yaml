@@ -21,6 +21,7 @@ rules:
   - "policies.kyverno.io"
   resources:
   - validatingpolicies
+  - mutatingpolicies
   verbs:
   - create
   - delete

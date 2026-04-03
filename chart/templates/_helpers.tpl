@@ -229,7 +229,13 @@ preconditions:
 {{- end -}}
 {{- end -}}
 
-{{/* ---- BB VPol helpers (celPoliciesBeta) ---- */}}
+{{/* ---- BB CEL-era policy helpers (celPoliciesBeta) ----
+     Three naming prefixes:
+       cel-*  — shared across VPol and MPol (may extend to GPol later).
+                These emit spec fields common to policies.kyverno.io/v1 kinds.
+       vpol-* — ValidatingPolicy-specific (validationActions, allContainers, vpol-failurePolicy).
+                Stay vpol- until another kind proves it needs them.
+       mpol-* — MutatingPolicy-specific (mpol-failurePolicy). GPol has no failurePolicy field. */}}
 
 {{/* Based on upstream kyverno-policies.policyValidationActions + kyverno-policies.validationActions
      https://github.com/kyverno/kyverno/blob/main/charts/kyverno-policies/templates/_helpers.tpl#L113-L129
@@ -262,20 +268,35 @@ validationActions:
 {{- $name := .name -}}
 {{- $action := default .Values.validationFailureAction (dig $name "validationFailureAction" "" .Values.celPoliciesBeta) -}}
 {{- $perPolicy := dig $name "failurePolicy" "" .Values.celPoliciesBeta -}}
-{{- $globalBeta := default "" .Values.celPoliciesBeta.failurePolicy -}}
+{{- $globalBeta := default "" .Values.celPoliciesBeta.vpolFailurePolicy -}}
 {{- $auto := include "setFailurePolicy" $action -}}
 {{- $computed := default .Values.failurePolicy $auto -}}
 {{- default (default $computed $globalBeta) $perPolicy -}}
 {{- end -}}
 
+{{/* MPol-only failurePolicy. Separate from vpol-failurePolicy because MPol has no
+     validationFailureAction to auto-derive from. Reads its own global key
+     (mpolFailurePolicy) to keep the behavioral difference explicit during migration.
+     GPol has no failurePolicy field at all (confirmed via CRD).
+     Precedence: per-policy → celPoliciesBeta.mpolFailurePolicy → Values.failurePolicy → Fail.
+     Tests: vpol-shared-helpers_test.yaml */}}
+{{- define "bb-kyverno-policies.mpol-failurePolicy" -}}
+{{- $name := .name -}}
+{{- $perPolicy := dig $name "failurePolicy" "" .Values.celPoliciesBeta -}}
+{{- $globalBeta := default "" .Values.celPoliciesBeta.mpolFailurePolicy -}}
+{{- $fallback := default "Fail" .Values.failurePolicy -}}
+{{- default (default $fallback $globalBeta) $perPolicy -}}
+{{- end -}}
+
 {{/* No upstream helper — upstream VPol template omits background entirely (defaults to Kyverno's
      server-side default). CPol template uses bare .Values.background.
      https://github.com/kyverno/kyverno/blob/main/charts/kyverno-policies/templates/baseline/disallow-privileged-containers.cel.yaml
-     Changes: wires to VPol's evaluation.background.enabled with per-policy and celPoliciesBeta
+     Changes: wires to evaluation.background.enabled with per-policy and celPoliciesBeta
      global overrides. Uses toString to distinguish false (explicit) from "" (not set).
+     Shared across VPol/MPol — all three kinds have evaluation.background.
      Precedence: per-policy → celPoliciesBeta global → Values.background.
      Tests: vpol-shared-helpers_test.yaml */}}
-{{- define "bb-kyverno-policies.vpol-background" -}}
+{{- define "bb-kyverno-policies.cel-background" -}}
 {{- $name := .name -}}
 {{- $perPolicy := dig $name "background" "" .Values.celPoliciesBeta -}}
 {{- $globalBeta := .Values.celPoliciesBeta.background -}}
@@ -288,13 +309,12 @@ validationActions:
 {{- end -}}
 {{- end -}}
 
-{{/* No upstream equivalent — upstream VPol templates do not set webhookConfiguration.timeoutSeconds.
+{{/* No upstream equivalent — upstream CEL templates do not set webhookConfiguration.timeoutSeconds.
      BB CPol uses the kyverno-policies.webhookTimeoutSeconds helper for the same purpose.
-     Changes: new helper for VPol's spec.webhookConfiguration.timeoutSeconds with per-policy and
-     celPoliciesBeta global overrides.
+     Shared across VPol/MPol — all three kinds have spec.webhookConfiguration.
      Precedence: per-policy → celPoliciesBeta global → Values.webhookTimeoutSeconds.
      Tests: vpol-shared-helpers_test.yaml */}}
-{{- define "bb-kyverno-policies.vpol-webhookTimeoutSeconds" -}}
+{{- define "bb-kyverno-policies.cel-webhookTimeoutSeconds" -}}
 {{- $name := .name -}}
 {{- $perPolicy := dig $name "webhookTimeoutSeconds" "" .Values.celPoliciesBeta -}}
 {{- $globalBeta := default "" .Values.celPoliciesBeta.webhookTimeoutSeconds -}}
@@ -306,14 +326,14 @@ webhookConfiguration:
 {{- end -}}
 
 {{/* No upstream equivalent — upstream CPol uses the pod-policies.kyverno.io/autogen-controllers
-     annotation; upstream VPol templates omit autogen entirely (Kyverno defaults to all controllers).
-     Changes: new helper that converts the CamelCase CSV format used by .Values.autogenControllers
-     to VPol's spec.autogen.podControllers.controllers list (lowercase plural per Kyverno source
-     pkg/cel/autogen/data.go). Accepts same input format as CPol so users don't learn a new syntax.
-     "none" suppresses the autogen block entirely.
+     annotation; upstream CEL templates omit autogen entirely (Kyverno defaults to all controllers).
+     Converts CamelCase CSV format (.Values.autogenControllers) to the spec.autogen.podControllers
+     list (lowercase plural per Kyverno source pkg/cel/autogen/data.go). Accepts same input format
+     as CPol so users don't learn a new syntax. "none" suppresses the autogen block entirely.
+     Shared across VPol/MPol — all three kinds have spec.autogen.
      Precedence: per-policy → celPoliciesBeta global → Values.autogenControllers.
      Tests: vpol-shared-helpers_test.yaml */}}
-{{- define "bb-kyverno-policies.vpol-autogenControllers" -}}
+{{- define "bb-kyverno-policies.cel-autogenControllers" -}}
 {{- $name := .name -}}
 {{- $perPolicy := dig $name "autogenControllers" "" .Values.celPoliciesBeta -}}
 {{- $globalBeta := default "" .Values.celPoliciesBeta.autogenControllers -}}
@@ -341,11 +361,11 @@ autogen:
 {{- end }}
 {{- end -}}
 
-{{/* Namespace exclusion for VPol via matchConditions CEL.
+{{/* Namespace exclusion via matchConditions CEL.
      CPol equivalent: kyverno-policies.exclude helper (lines 116-147 of _helpers.tpl).
 
      The CPol exclude helper supports a rich structure (any/all blocks with resources.namespaces,
-     resources.names, subjects, clusterRoles, roles). VPol matchConstraints has no equivalent
+     resources.names, subjects, clusterRoles, roles). CEL matchConstraints has no equivalent
      structure — excludeResourceRules doesn't support namespace filtering.
 
      This helper covers the most common case: excluding namespaces by name. The CPol global
@@ -356,9 +376,10 @@ autogen:
      - exclude.all semantics (AND logic across multiple conditions)
      - exclude.any[].resources.names (resource name exclusions)
      - exclude.any[].subjects / clusterRoles / roles (user-based exclusions)
+     Shared across VPol/MPol — all three kinds use matchConditions for namespace exclusion.
      Precedence: celPoliciesBeta.<name>.excludeNamespaces + celPoliciesBeta.excludeNamespaces (merged).
      Tests: vpol-shared-helpers_test.yaml */}}
-{{- define "bb-kyverno-policies.vpol-excludeNamespaces" -}}
+{{- define "bb-kyverno-policies.cel-excludeNamespaces" -}}
 {{- $name := .name -}}
 {{- $global := default (list) .Values.celPoliciesBeta.excludeNamespaces -}}
 {{- $perPolicy := default (list) (dig $name "excludeNamespaces" nil .Values.celPoliciesBeta) -}}

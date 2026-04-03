@@ -7,8 +7,8 @@ CI runs tests in two stages:
 1. **Helm unit tests** (`helm unittest`) — run early in CI without a cluster. Fast, offline validation of template rendering.
 2. **Gluon bbtest scripts** (`helm test`) — run inside a single pod against a live cluster. Three flavors:
    - *CPol integration tests* (legacy) — kubectl-based, must stay until their CPols are deleted at the end of the CEL migration
-   - *CEL policy kyverno CLI tests* (beta) — offline CEL evaluation that could run without a cluster, but packaged into gluon for practical CI reasons
-   - *CEL policy chainsaw integration tests* (beta) — live admission tests against deployed CEL policies (VPol/MPol/GPol)
+   - *CEL policy kyverno CLI tests* (`01_test-cel-kyverno.sh`) — offline CEL evaluation that could run without a cluster, but packaged into gluon for practical CI reasons. Discovers both VPols and MPols.
+   - *CEL policy chainsaw integration tests* (`06_test-cel-chainsaw.sh`) — live admission tests against deployed VPols and MPols. Runs all tests in parallel with namespace-scoped isolation.
 
    Gluon executes scripts in lexicographic filename order with `set -e` — any failure stops the pod. Use filename prefixes to control execution order.
 
@@ -31,13 +31,13 @@ The `05_test-cpols.sh` script tests ClusterPolicies by patching each to Enforce 
 
 These tests stay as long as the CPols they cover exist. Remove each test only when its CPol is deleted.
 
-## VPol / CEL policy tests
+## VPol / MPol / CEL policy tests
 
-ValidatingPolicy templates have three layers of testing, each catching different classes of bugs:
+ValidatingPolicy and MutatingPolicy templates have three layers of testing, each catching different classes of bugs:
 
 1. **Helm unit tests** — Fast, offline. Verify template rendering (values, helpers, guards, YAML structure). Run via `helm unittest`.
-2. **Kyverno CLI tests** — Offline CEL evaluation. Verify that CEL expressions admit good resources and reject bad ones. No cluster needed, runs in ~2s.
-3. **Chainsaw integration tests** — Live cluster. Apply the VPol, patch to Deny, create good/bad resources, verify admission webhook behavior end-to-end. Runs sequentially (`--parallel 1`) because each test patches its VPol to Deny cluster-wide — parallel execution causes cross-VPol interference. Same approach as upstream [`kyverno/policies`](https://github.com/kyverno/policies/blob/main/.chainsaw.yaml).
+2. **Kyverno CLI tests** — Offline CEL evaluation. Verify that CEL expressions admit/reject (VPol) or mutate (MPol) resources correctly. No cluster needed, runs in ~2s.
+3. **Chainsaw integration tests** — Live cluster. Deploy the policy, create good/bad resources, verify admission webhook behavior end-to-end. `06_test-cel-chainsaw.sh` quiets all CPols and VPols before running, then runs VPol and MPol tests together in parallel with namespace-scoped `matchCondition` isolation.
 
 The kyverno CLI test is the fastest gate — if CEL expressions are broken, it fails before chainsaw burns time on live admission.
 
@@ -51,20 +51,21 @@ Chainsaw tests are slow (~60-150s each) and fragile (chainsaw 0.2.14 hard-fails 
 | Resource quantity comparison | `require-cpu-limit-cel` | Yes | `quantity()` through admission is a different code path |
 | Second boolean field check | `disallow-privilege-escalation-cel` | No | Same pattern as privileged-containers |
 | Label/annotation validation | TBD | No | Same admit/deny mechanic, different field |
-| First MutatingPolicy | TBD | Yes | Mutating admission is a separate code path |
+| First MutatingPolicy | `add-default-securitycontext-cel` | Yes | Mutating admission is a separate code path |
 | First GeneratingPolicy | TBD | Yes | Generating is a separate code path |
 
-**Rule of thumb:** if the new VPol's CEL expression uses the same operators and resource shape as a policy that already has chainsaw coverage, skip the chainsaw test. Add one only when the admission pattern is genuinely new.
+**Rule of thumb:** if the new policy's CEL expression uses the same operators and resource shape as a policy that already has chainsaw coverage, skip the chainsaw test. Add one only when the admission pattern is genuinely new.
 
 ### Test fixture conventions
 
-- Fixtures live in `chart/tests/vpol/<policy-name>/kyverno-test/` and `chainsaw-test/`.
+- VPol fixtures live in `chart/tests/vpol/<policy-name>/kyverno-test/` and `chainsaw-test/`.
+- MPol fixtures live in `chart/tests/mpol/<policy-name>/kyverno-test/` and `chainsaw-test/`.
 - Fixtures are **plain YAML, not Helm templates** — they're packaged into a ConfigMap verbatim.
 - **Chainsaw fixtures must use `registry1.dso.mil` images** (e.g. `ubi9-micro`) to pass `restrict-image-registries` in CI. Kyverno CLI fixtures use dummy image names since they never pull.
 
 ### What to test where
 
-Policy-specific behavior (CEL expressions, pass/fail on specific resources) belongs in each policy's `kyverno-test/` fixtures. Shared helper behavior (`allContainers` concatenation, enable guards, `validationActions` mapping, `excludeNamespaces`, etc.) is tested once in `chart/unittests/vpol-shared-helpers_test.yaml` against a test fixture template.
+Policy-specific behavior (CEL expressions, pass/fail or mutation on specific resources) belongs in each policy's `kyverno-test/` fixtures. Shared helper behavior (`allContainers` concatenation, enable guards, `validationActions` mapping, `excludeNamespaces`, etc.) is tested once in `chart/unittests/vpol-shared-helpers_test.yaml` against a test fixture template.
 
 The `allContainers` helper concatenates `containers + initContainers + ephemeralContainers`. Behavioral coverage for all three container types lives in `disallow-privileged-containers-cel/kyverno-test/resource.yaml` — it's the representative VPol for the helper. New VPols don't need to duplicate ephemeralContainers fixtures unless their CEL expression handles container types differently.
 

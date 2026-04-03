@@ -3,6 +3,12 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
+## [3.3.4-bb.30] (2026-04-02)
+
+### Added
+
+- CEL-based ValidatingPolicy: `disallow-selinux-options-cel`, gated behind `celPoliciesBeta.disallow-selinux-options-cel.enabled` (disabled by default). Validates that disallowed SELinux options (`user`, `role` by default) are not set on pods or containers. Configurable via `parameters.disallow`. Template fails if enabled with an empty disallow list. Direct port of the existing `disallow-selinux-options` ClusterPolicy. Part of [Epic 578](https://repo1.dso.mil/groups/big-bang/-/epics/578).
+
 ## [3.3.4-bb.29] (2026-04-02)
 
 ### Added

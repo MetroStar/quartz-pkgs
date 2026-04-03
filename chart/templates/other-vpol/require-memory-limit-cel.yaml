@@ -53,7 +53,7 @@ spec:
   validations:
     - expression: "variables.allContainers.all(container, container.?resources.?limits.?memory.hasValue())"
       message: "Memory limits are required for all containers."
-    {{- with dig $name "maxMemory" "" .Values.celPoliciesBeta }}
+    {{- with dig $name "parameters" "maxMemory" "" .Values.celPoliciesBeta }}
     {{- /* Skips containers without a memory limit; the first validation catches those. Without this guard a missing limit would fail both validations with confusing duplicate messages. */}}
     - expression: >-
         variables.allContainers.all(container,

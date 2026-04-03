@@ -601,16 +601,30 @@ celPoliciesBeta:
     # -- Empty string falls through to the global validationFailureAction
     validationFailureAction: ""
 
+  # -- Disallow specified SELinux options (VPol)
+  # -cel suffix avoids name collision with the CPol during migration
+  disallow-selinux-options-cel:
+    enabled: false
+    # -- Empty string falls through to the global validationFailureAction
+    validationFailureAction: ""
+    parameters:
+      # -- SELinux option fields to disallow. Valid values: user, role, type, level.
+      # Defaults from https://kubernetes.io/docs/concepts/security/pod-security-standards
+      disallow:
+        - user
+        - role
+
   # -- Require containers have CPU limits defined (VPol)
   # -cel suffix avoids name collision with the CPol during migration
   require-cpu-limit-cel:
     enabled: false
     # -- Empty string falls through to the global validationFailureAction
     validationFailureAction: ""
-    # -- Upper bound on CPU limits. Rejects containers requesting more than this.
-    # -- Default "10" (cores) mirrors the CPol's "<10" ceiling (VPol uses <=).
-    # -- not a tight limit. Set to empty string to disable the upper-bound check.
-    maxCPU: "10"
+    parameters:
+      # -- Upper bound on CPU limits. Rejects containers requesting more than this.
+      # -- Default "10" (cores) mirrors the CPol's "<10" ceiling (VPol uses <=).
+      # -- not a tight limit. Set to empty string to disable the upper-bound check.
+      maxCPU: "10"
 
   # -- Disallow NodePort Services (VPol)
   # -cel suffix avoids name collision with the CPol during migration
@@ -632,11 +646,12 @@ celPoliciesBeta:
     enabled: false
     # -- Empty string falls through to the global validationFailureAction
     validationFailureAction: ""
-    # -- Upper bound on memory limits. Rejects containers requesting more than this.
-    # Default "64Gi" approximates the CPol's "<64Gi" ceiling (VPol uses <=,
-    # so exactly 64Gi is allowed unlike the CPol's strict <64Gi).
-    # Not a tight limit. Set to empty string to disable the upper-bound check.
-    maxMemory: "64Gi"
+    parameters:
+      # -- Upper bound on memory limits. Rejects containers requesting more than this.
+      # Default "64Gi" approximates the CPol's "<64Gi" ceiling (VPol uses <=,
+      # so exactly 64Gi is allowed unlike the CPol's strict <64Gi).
+      # Not a tight limit. Set to empty string to disable the upper-bound check.
+      maxMemory: "64Gi"
 
 # -- Adds custom policies.  See https://kyverno.io/docs/introduction/quick-start/ .
 additionalPolicies:

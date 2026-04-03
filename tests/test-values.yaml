@@ -129,6 +129,9 @@ kyvernoPolicies:
       disallow-nodeport-services-cel:
         enabled: true
         validationFailureAction: Audit
+      disallow-selinux-options-cel:
+        enabled: true
+        validationFailureAction: Audit
       disallow-privilege-escalation-cel:
         enabled: true
         validationFailureAction: Audit

@@ -9,7 +9,6 @@
 apiVersion: chainsaw.kyverno.io/v1alpha1
 kind: Test
 metadata:
-  creationTimestamp: null
   name: disallow-privileged-containers-cel
 spec:
   # disable templating because it can cause issues with CEL expressions

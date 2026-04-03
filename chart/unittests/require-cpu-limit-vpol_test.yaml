@@ -55,7 +55,8 @@ tests:
       celPoliciesBeta:
         require-cpu-limit-cel:
           enabled: true
-          maxCPU: ""
+          parameters:
+            maxCPU: ""
     asserts:
       - lengthEqual:
           path: spec.validations
@@ -86,7 +87,8 @@ tests:
       celPoliciesBeta:
         require-cpu-limit-cel:
           enabled: true
-          maxCPU: "10"
+          parameters:
+            maxCPU: "10"
     asserts:
       - lengthEqual:
           path: spec.validations
@@ -106,7 +108,8 @@ tests:
       celPoliciesBeta:
         require-cpu-limit-cel:
           enabled: true
-          maxCPU: "4000m"
+          parameters:
+            maxCPU: "4000m"
     asserts:
       - contains:
           path: spec.validations

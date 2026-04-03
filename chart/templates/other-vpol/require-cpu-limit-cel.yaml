@@ -53,7 +53,7 @@ spec:
   validations:
     - expression: "variables.allContainers.all(container, container.?resources.?limits.?cpu.hasValue())"
       message: "CPU limits are required for all containers."
-    {{- with dig $name "maxCPU" "" .Values.celPoliciesBeta }}
+    {{- with dig $name "parameters" "maxCPU" "" .Values.celPoliciesBeta }}
     {{- /* Skips containers without a CPU limit; the first validation catches those. Without this guard a missing limit would fail both validations with confusing duplicate messages. */}}
     - expression: >-
         variables.allContainers.all(container,

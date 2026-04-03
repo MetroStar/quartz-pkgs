@@ -55,7 +55,8 @@ tests:
       celPoliciesBeta:
         require-memory-limit-cel:
           enabled: true
-          maxMemory: ""
+          parameters:
+            maxMemory: ""
     asserts:
       - lengthEqual:
           path: spec.validations
@@ -86,7 +87,8 @@ tests:
       celPoliciesBeta:
         require-memory-limit-cel:
           enabled: true
-          maxMemory: "64Gi"
+          parameters:
+            maxMemory: "64Gi"
     asserts:
       - lengthEqual:
           path: spec.validations
@@ -106,7 +108,8 @@ tests:
       celPoliciesBeta:
         require-memory-limit-cel:
           enabled: true
-          maxMemory: "512Mi"
+          parameters:
+            maxMemory: "512Mi"
     asserts:
       - contains:
           path: spec.validations

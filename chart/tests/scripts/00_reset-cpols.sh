@@ -22,9 +22,12 @@ for pair in $CPOL_ACTIONS; do
   name="${pair%%=*}"
   expected="${pair#*=}"
 
-  current=$(kubectl get cpol "$name" -o jsonpath='{.spec.validationFailureAction}' 2>/dev/null) || continue
+  if ! current=$(kubectl get cpol "$name" -o jsonpath='{.spec.validationFailureAction}' 2>&1); then
+    echo -e "${_YEL}WARNING: could not read cpol ${name}: ${current} — skipping${_NC}"
+    continue
+  fi
   if [[ "$current" != "$expected" ]]; then
-    kubectl patch cpol "$name" \
+    _kube_patch cpol "$name" \
       -p "{\"spec\":{\"validationFailureAction\":\"${expected}\"}}" --type=merge
     echo -e "  ${name}: ${current} → ${expected}"
   fi

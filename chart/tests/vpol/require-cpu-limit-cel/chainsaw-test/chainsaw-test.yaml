@@ -10,7 +10,6 @@ kind: Test
 metadata:
   name: require-cpu-limit-cel
 spec:
-  template: false
   deletionPropagationPolicy: Background
   forceTerminationGracePeriod: 5s
   timeouts:
@@ -29,6 +28,9 @@ spec:
           spec:
             validationActions:
              - Deny
+            matchConditions:
+              - name: scope-to-test-ns
+                expression: "object.metadata.namespace == '($namespace)'"
     - assert:
         file: policy-ready.yaml
     - sleep:

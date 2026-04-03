@@ -1,0 +1,147 @@
+#!/bin/bash
+# ---------------------------------------------------------------------------
+# test-cel-chainsaw.sh — Live admission tests inside the gluon bbtest pod
+# ---------------------------------------------------------------------------
+# Discovers deployed ValidatingPolicies and MutatingPolicies, reconstructs
+# fixture directories from ConfigMap mounts, then runs `chainsaw test` for
+# all policies in a single parallel invocation.
+#
+# Combining VPol + MPol chainsaw into one script avoids duplicate
+# quiet_cpols/quiet_vpols cycles (~2 min overhead each).
+#
+# Prerequisites (provided by devops-tester:1.1):
+#   bash, kubectl, chainsaw, jq
+# ---------------------------------------------------------------------------
+set -euo pipefail
+
+source "$(dirname "$0")/_helpers.sh"
+preflight_vpol
+
+# --- Reconstruct fixtures from ConfigMap mounts ----------------------------
+
+VPOL_MOUNT="/vpol"
+VPOL_WORKDIR="/test/vpol-chainsaw"
+reconstruct_fixtures "${VPOL_MOUNT}" "${VPOL_WORKDIR}" "tests/vpol/"
+
+MPOL_MOUNT="/mpol"
+MPOL_WORKDIR="/test/mpol-chainsaw"
+reconstruct_fixtures "${MPOL_MOUNT}" "${MPOL_WORKDIR}" "tests/mpol/"
+
+# --- Discover deployed policies -------------------------------------------
+# Fail hard on API errors so we never silently exit 0 with zero tests run.
+# A missing CRD (server doesn't have resource type) is a legitimate skip —
+# the chart may not deploy VPol/MPol CRDs on older kyverno versions.
+
+VPOL_DEPLOYED=$(kubectl get validatingpolicies -A -o jsonpath='{.items[*].metadata.name}' 2>&1) || {
+  # CRD not installed is a legitimate skip; any other error is fatal.
+  if [[ "${VPOL_DEPLOYED}" == *"the server doesn't have a resource type"* ]]; then
+    VPOL_DEPLOYED=""
+  else
+    echo -e "${_RED}ERROR: could not list ValidatingPolicies: ${VPOL_DEPLOYED}${_NC}"; exit 1
+  fi
+}
+MPOL_DEPLOYED=$(kubectl get mutatingpolicies -A -o jsonpath='{.items[*].metadata.name}' 2>&1) || {
+  if [[ "${MPOL_DEPLOYED}" == *"the server doesn't have a resource type"* ]]; then
+    MPOL_DEPLOYED=""
+  else
+    echo -e "${_RED}ERROR: could not list MutatingPolicies: ${MPOL_DEPLOYED}${_NC}"; exit 1
+  fi
+}
+
+if [[ -z "${VPOL_DEPLOYED}" && -z "${MPOL_DEPLOYED}" ]]; then
+  echo "SKIP: no ValidatingPolicies or MutatingPolicies deployed — nothing to test"
+  exit 0
+fi
+
+# Defang all CPols and VPols so they don't block chainsaw's test resources.
+# Namespace-scoped Deny (matchConditions) isolates each VPol test, but other
+# VPols not under test could still reject fixtures. quiet_vpols catches that.
+quiet_cpols
+quiet_vpols
+trap 'restore_vpols; restore_cpols' EXIT
+# On upgrade jobs, CPols start at Enforce. quiet_cpols patches the resources
+# to Audit, but the kyverno admission webhook reloads asynchronously. Without
+# a settle window, chainsaw can fire before the webhook sees Audit and the old
+# Enforce action rejects test fixtures. Clean install doesn't hit this because
+# CPols start at Audit from test-values.yaml.
+#
+# There's no API to poll "has the webhook reloaded this policy" for v1 CPols
+# (unlike VPol bindings which have a pollable spec). A fixed settle window is
+# the standard approach in kyverno's own test suites.
+echo -e "${_CYN}Waiting for webhook to reconcile policy patches...${_NC}"
+sleep 5
+
+# --- Collect test dirs for VPols ------------------------------------------
+
+test_dirs=()
+extract_errors=0
+
+for policy_name in ${VPOL_DEPLOYED}; do
+  chainsaw_test_dir="${VPOL_WORKDIR}/${policy_name}/chainsaw-test"
+  if [[ ! -d "${chainsaw_test_dir}" ]]; then
+    echo "SKIP: no chainsaw-test fixtures for ${policy_name}"
+    continue
+  fi
+
+  policy_file="${VPOL_WORKDIR}/${policy_name}/policy.yaml"
+  kubectl get validatingpolicy "${policy_name}" -o yaml > "${policy_file}"
+
+  if [[ ! -s "${policy_file}" ]]; then
+    echo "ERROR: kubectl get produced empty output for ${policy_name}"
+    extract_errors=$((extract_errors + 1))
+    continue
+  fi
+
+  test_dirs+=("${chainsaw_test_dir}")
+done
+
+# --- Collect test dirs for MPols ------------------------------------------
+# MPols don't need quiet/restore or namespace-scoped Deny — mutations don't
+# block other resources, so parallel MPol tests can't interfere with each other.
+
+for policy_name in ${MPOL_DEPLOYED}; do
+  chainsaw_test_dir="${MPOL_WORKDIR}/${policy_name}/chainsaw-test"
+  if [[ ! -d "${chainsaw_test_dir}" ]]; then
+    echo "SKIP: no chainsaw-test fixtures for ${policy_name}"
+    continue
+  fi
+
+  policy_file="${MPOL_WORKDIR}/${policy_name}/policy.yaml"
+  kubectl get mutatingpolicy "${policy_name}" -o yaml > "${policy_file}"
+
+  if [[ ! -s "${policy_file}" ]]; then
+    echo "ERROR: kubectl get produced empty output for ${policy_name}"
+    extract_errors=$((extract_errors + 1))
+    continue
+  fi
+
+  test_dirs+=("${chainsaw_test_dir}")
+done
+
+if [[ "${extract_errors}" -gt 0 ]]; then
+  echo "FAIL: ${extract_errors} policy extraction(s) failed — refusing to run with incomplete coverage"
+  exit 1
+fi
+
+# --- Run all chainsaw tests in parallel ------------------------------------
+
+if [[ ${#test_dirs[@]} -eq 0 ]]; then
+  echo "FAIL: no chainsaw-test directories found for any deployed policy."
+  echo "  Either the test ConfigMap is missing fixture dirs, or no VPol/MPol"
+  echo "  policies are deployed. Check VPOL_DEPLOYED='${VPOL_DEPLOYED}' and"
+  echo "  MPOL_DEPLOYED='${MPOL_DEPLOYED}' against the ConfigMap contents."
+  exit 1
+fi
+
+echo "==> chainsaw: running ${#test_dirs[@]} test(s) in parallel"
+if chainsaw test --apply-timeout 30s --delete-timeout 30s "${test_dirs[@]}"; then
+  echo "==> ${#test_dirs[@]} chainsaw test(s) run, 0 failures"
+else
+  echo "==> ${#test_dirs[@]} chainsaw test(s) run, FAILURES detected"
+  exit 1
+fi
+
+# No explicit restore here -- the EXIT trap (above) handles both normal and
+# error exits. Gluon runs scripts as top-level bash processes, so EXIT
+# always fires. The only skip case is SIGKILL, which would skip explicit
+# restore too. See 05_test-cpols.sh for the same pattern.

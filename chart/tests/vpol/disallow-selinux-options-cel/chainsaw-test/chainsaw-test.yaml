@@ -7,7 +7,6 @@ kind: Test
 metadata:
   name: disallow-selinux-options-cel
 spec:
-  template: false
   deletionPropagationPolicy: Background
   forceTerminationGracePeriod: 5s
   timeouts:
@@ -26,6 +25,9 @@ spec:
           spec:
             validationActions:
              - Deny
+            matchConditions:
+              - name: scope-to-test-ns
+                expression: "object.metadata.namespace == '($namespace)'"
     - assert:
         file: policy-ready.yaml
     - sleep:

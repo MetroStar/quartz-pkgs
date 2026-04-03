@@ -7,7 +7,6 @@ kind: Test
 metadata:
   name: disallow-nodeport-services-cel
 spec:
-  template: false
   deletionPropagationPolicy: Background
   forceTerminationGracePeriod: 5s
   timeouts:
@@ -17,6 +16,10 @@ spec:
     try:
     - apply:
         file: ../policy.yaml
+    # Cluster-wide Deny (no namespace scoping). Services don't overlap with
+    # Pod-targeting VPols, so this is safe to run in parallel without
+    # matchConditions. Avoids the webhook binding resync delay that
+    # namespace-scoped Deny triggers for non-Pod resource types.
     - patch:
         resource:
           apiVersion: policies.kyverno.io/v1

@@ -36,5 +36,5 @@ Thumbs.db
 # Temporary files
 *.tmp
 
-# Rendered VPol artifacts (extracted from cluster at test time, not checked in)
-chart/tests/vpol/**/policy.yaml
+# Rendered policy artifacts (extracted from cluster at test time, not checked in)
+chart/tests/**/policy.yaml

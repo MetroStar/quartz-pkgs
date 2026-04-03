@@ -1,0 +1,20 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: add-default-securitycontext-cel
+policies:
+- ../policy.yaml
+resources:
+- resource.yaml
+results:
+  # "autogen-mutate" is the rule name kyverno generates for MutatingPolicy pods.
+  # The MPol template has no explicit rule name — kyverno synthesizes this during
+  # autogen. If the autogen naming convention changes, this test will break.
+- policy: add-default-securitycontext-cel
+  rule: autogen-mutate
+  resources:
+  - bare-pod
+  - partial-pod
+  - full-pod
+  kind: Pod
+  result: pass

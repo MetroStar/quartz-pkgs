@@ -11,15 +11,5 @@ kyverno:
   values:
     bbtests:
       enabled: false
-packages:
-  gateway-api:
-    namespace:
-      create: false
-      name: kube-system
-    helmRelease:
-      namespace: bigbang
-    enabled: true
-    sourceType: "git"
-    git:
-      repo: https://repo1.dso.mil/big-bang/apps/sandbox/gateway-api.git
-      path: "./chart"
+gatewayAPI:
+  enabled: true

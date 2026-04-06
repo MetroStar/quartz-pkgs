@@ -1,7 +1,7 @@
 apiVersion: v2
 name: gateway-api
-version: 1.4.0-bb.0
-appVersion: 1.4.0
+version: 1.5.1-bb.0
+appVersion: 1.5.1
 description: Helm chart for Gateway API CRDs
 keywords:
 - gateway-api

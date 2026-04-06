@@ -6,9 +6,9 @@ name: monitoring
 sources:
   - https://github.com/prometheus-community/helm-charts
   - https://github.com/prometheus-operator/kube-prometheus
-version: 82.14.1-bb.0
+version: 82.18.0-bb.0
 # Please do not add a renovate hint here, since appVersion updates involves manual tasks
-appVersion: v0.90.0
+appVersion: v0.90.1
 kubeVersion: ">=1.19.0-0"
 home: https://github.com/prometheus-operator/kube-prometheus
 keywords:
@@ -30,8 +30,8 @@ annotations:
     - [Find our upstream chart's CHANGELOG here](https://github.com/prometheus-community/helm-charts/blob/main/charts/kube-prometheus-stack/README.md#upgrading-chart)
     - [and our upstream application release notes here](https://github.com/prometheus-operator/kube-prometheus/blob/main/CHANGELOG.md)
   bigbang.dev/applicationVersions: |
-    - Prometheus: 3.10.0
-    - Grafana: 12.4.1
+    - Prometheus: 3.11.0
+    - Grafana: 12.4.2
     - Alertmanager: 0.31.1
   # The big-bang/base image being deployed by this chart is dependent on a few different conditions being true
   # cleanUpgrade.enabled, grafana.enabled, prometheusOperator.admissionWebhooks.enabled
@@ -42,14 +42,14 @@ annotations:
     - name: base
       image: registry1.dso.mil/ironbank/big-bang/base:2.1.0
     - name: grafana
-      image: registry1.dso.mil/ironbank/big-bang/grafana/grafana-plugins:12.4.1
+      image: registry1.dso.mil/ironbank/big-bang/grafana/grafana-plugins:12.4.2
       condition: upstream.grafana.enabled
       dependency: grafana
     - name: init-chown-data
       image: registry1.dso.mil/ironbank/redhat/ubi/ubi9-minimal:9.7
       condition: grafana.initChownData.enabled
     - name: k8s-sidecar
-      image: registry1.dso.mil/ironbank/kiwigrid/k8s-sidecar:2.5.0
+      image: registry1.dso.mil/ironbank/kiwigrid/k8s-sidecar:2.5.4
       condition: upstream.grafana.enabled
       dependency: grafana
     - name: kubectl
@@ -63,13 +63,13 @@ annotations:
       image: registry1.dso.mil/ironbank/opensource/ingress-nginx/kube-webhook-certgen:v1.6.9
       condition: upstream.prometheusOperator.admissionWebhooks.patch.enabled
     - name: prometheus
-      image: registry1.dso.mil/ironbank/opensource/prometheus/prometheus:v3.10.0
+      image: registry1.dso.mil/ironbank/opensource/prometheus/prometheus:v3.11.0
       condition: upstream.prometheus.enabled
     - name: prometheus-config-reloader
-      image: registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-config-reloader:v0.90.0
+      image: registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-config-reloader:v0.90.1
       condition: upstream.prometheusOperator.enabled
     - name: prometheus-operator
-      image: registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-operator:v0.90.0
+      image: registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-operator:v0.90.1
       condition: upstream.prometheusOperator.enabled
     - name: prometheus-node-exporter
       image: registry1.dso.mil/ironbank/opensource/prometheus/node-exporter:v1.10.2
@@ -96,10 +96,10 @@ annotations:
 
 dependencies:
   - name: bb-common
-    version: "0.14.1"
+    version: "0.14.2"
     repository: oci://registry1.dso.mil/bigbang
   - name: kube-prometheus-stack
-    version: "82.14.1"
+    version: "82.18.0"
     repository: https://prometheus-community.github.io/helm-charts
     alias: upstream
     import-values:

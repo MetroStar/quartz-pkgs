@@ -3,6 +3,16 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
+## [82.18.0-bb.0] (2026-04-05)
+### Changed
+- bb-common 0.14.1 -> 0.14.2
+- kube-prometheus-stack 82.14.1 -> 82.18.0
+- registry1.dso.mil/ironbank/big-bang/grafana/grafana-plugins 12.4.1 -> 12.4.2
+- registry1.dso.mil/ironbank/kiwigrid/k8s-sidecar 2.5.0 -> 2.5.4
+- registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-config-reloader v0.90.0 -> v0.90.1
+- registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-operator v0.90.0 -> v0.90.1
+- registry1.dso.mil/ironbank/opensource/prometheus/prometheus v3.10.0 -> v3.11.0
+
 ## [82.14.1-bb.0] (2026-03-26)
 ### Changed
 - kube-prometheus-stack 82.13.2 -> 82.14.1

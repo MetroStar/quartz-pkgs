@@ -3,6 +3,12 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
+## [3.3.4-bb.32] (2026-04-06)
+
+### Fixed
+
+- Fixed VPol state not being restored after chainsaw tests, causing subsequent test runs to fail with skipped kyverno CLI evaluations and CPol test rejections.
+
 ## [3.3.4-bb.31] (2026-04-03)
 
 ### Added

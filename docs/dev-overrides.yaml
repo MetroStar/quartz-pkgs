@@ -185,6 +185,16 @@ celPoliciesBeta:
   disallow-privilege-escalation-cel:
     enabled: true
     validationFailureAction: Audit
+  require-annotations-cel:
+    enabled: true
+    validationFailureAction: Audit
+    parameters:
+      require:
+        - key: "kubernetes\\.io/name"
+        - key: "kubernetes\\.io/version"
+          value: v1
+        - key: "kubernetes\\.io/component"
+          value: "frontend|backend"
   require-cpu-limit-cel:
     enabled: true
     validationFailureAction: Audit

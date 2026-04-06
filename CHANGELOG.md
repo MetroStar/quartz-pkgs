@@ -3,6 +3,12 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
+## [10.5.15-bb.3] (2026-04-06)
+### Changed
+- registry1.dso.mil/ironbank/big-bang/grafana/grafana-plugins updated from 12.4.1 -> 12.4.2
+- registry1.dso.mil/ironbank/kiwigrid/k8s-sidecar updated from 2.5.0 -> 2.5.4
+- registry1.dso.mil/ironbank/opensource/grafana/grafana-image-renderer updated from v5.7.2 -> v5.7.3
+
 ## [10.5.15-bb.2] (2026-03-23)
 ### Changed
 - registry1.dso.mil/ironbank/big-bang/grafana/grafana-plugins updated from 12.4.0 -> 12.4.1

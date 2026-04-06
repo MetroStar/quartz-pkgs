@@ -7,6 +7,6 @@ dependencies:
   version: 10.5.15
 - name: bb-common
   repository: oci://registry1.dso.mil/bigbang
-  version: 0.14.1
-digest: sha256:e4f765511f02d5e6c8c6ad9c133f34a2a5e70f210f8d23727aa3e8da45cbba16
-generated: "2026-02-27T07:23:34.930674301Z"
+  version: 0.14.2
+digest: sha256:3038a68aa11676b18418d91e5aa2d121390da7faa0ffdf2cdc2f03ef2dad2573
+generated: "2026-04-04T06:25:35.981254886Z"

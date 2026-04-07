@@ -170,6 +170,13 @@ celPoliciesBeta:
   block-ephemeral-containers-cel:
     enabled: true
     validationFailureAction: Audit
+  clone-configs-cel:
+    enabled: true
+    parameters:
+      clone:
+        - name: clone-source
+          kind: ConfigMap
+          namespace: default
   disallow-host-namespaces-cel:
     enabled: true
     validationFailureAction: Audit

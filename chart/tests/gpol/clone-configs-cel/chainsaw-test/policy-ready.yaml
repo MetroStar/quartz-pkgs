@@ -1,0 +1,7 @@
+apiVersion: policies.kyverno.io/v1
+kind: GeneratingPolicy
+metadata:
+  name: clone-configs-cel
+status:
+  conditionStatus:
+    ready: true

@@ -2,11 +2,12 @@
 # ---------------------------------------------------------------------------
 # test-cel-chainsaw.sh — Live admission tests inside the gluon bbtest pod
 # ---------------------------------------------------------------------------
-# Discovers deployed ValidatingPolicies and MutatingPolicies, reconstructs
-# fixture directories from ConfigMap mounts, then runs `chainsaw test` for
-# all policies in a single parallel invocation.
+# Discovers deployed ValidatingPolicies, MutatingPolicies, and
+# GeneratingPolicies, reconstructs fixture directories from ConfigMap
+# mounts, then runs `chainsaw test` for all policies in a single parallel
+# invocation.
 #
-# Combining VPol + MPol chainsaw into one script avoids duplicate
+# Combining VPol + MPol + GPol chainsaw into one script avoids duplicate
 # quiet_cpols/quiet_vpols cycles (~2 min overhead each).
 #
 # Prerequisites (provided by devops-tester:1.1):
@@ -27,10 +28,14 @@ MPOL_MOUNT="/mpol"
 MPOL_WORKDIR="/test/mpol-chainsaw"
 reconstruct_fixtures "${MPOL_MOUNT}" "${MPOL_WORKDIR}" "tests/mpol/"
 
+GPOL_MOUNT="/gpol"
+GPOL_WORKDIR="/test/gpol-chainsaw"
+reconstruct_fixtures "${GPOL_MOUNT}" "${GPOL_WORKDIR}" "tests/gpol/"
+
 # --- Discover deployed policies -------------------------------------------
 # Fail hard on API errors so we never silently exit 0 with zero tests run.
 # A missing CRD (server doesn't have resource type) is a legitimate skip —
-# the chart may not deploy VPol/MPol CRDs on older kyverno versions.
+# the chart may not deploy VPol/MPol/GPol CRDs on older kyverno versions.
 
 VPOL_DEPLOYED=$(kubectl get validatingpolicies -A -o jsonpath='{.items[*].metadata.name}' 2>&1) || {
   # CRD not installed is a legitimate skip; any other error is fatal.
@@ -47,9 +52,16 @@ MPOL_DEPLOYED=$(kubectl get mutatingpolicies -A -o jsonpath='{.items[*].metadata
     echo -e "${_RED}ERROR: could not list MutatingPolicies: ${MPOL_DEPLOYED}${_NC}"; exit 1
   fi
 }
+GPOL_DEPLOYED=$(kubectl get generatingpolicies -A -o jsonpath='{.items[*].metadata.name}' 2>&1) || {
+  if [[ "${GPOL_DEPLOYED}" == *"the server doesn't have a resource type"* ]]; then
+    GPOL_DEPLOYED=""
+  else
+    echo -e "${_RED}ERROR: could not list GeneratingPolicies: ${GPOL_DEPLOYED}${_NC}"; exit 1
+  fi
+}
 
-if [[ -z "${VPOL_DEPLOYED}" && -z "${MPOL_DEPLOYED}" ]]; then
-  echo "SKIP: no ValidatingPolicies or MutatingPolicies deployed — nothing to test"
+if [[ -z "${VPOL_DEPLOYED}" && -z "${MPOL_DEPLOYED}" && -z "${GPOL_DEPLOYED}" ]]; then
+  echo "SKIP: no ValidatingPolicies, MutatingPolicies, or GeneratingPolicies deployed — nothing to test"
   exit 0
 fi
 
@@ -118,6 +130,34 @@ for policy_name in ${MPOL_DEPLOYED}; do
   test_dirs+=("${chainsaw_test_dir}")
 done
 
+# --- Collect test dirs for GPols ------------------------------------------
+# GPols don't need quiet/restore — generation doesn't block other resources.
+
+for policy_name in ${GPOL_DEPLOYED}; do
+  chainsaw_test_dir="${GPOL_WORKDIR}/${policy_name}/chainsaw-test"
+  if [[ ! -d "${chainsaw_test_dir}" ]]; then
+    # GPols are opt-in per policy just like VPols and MPols. If one is
+    # deployed but its fixture dir is missing, fail closed so CI cannot go
+    # green with silent test coverage gaps. Unlike the older VPol/MPol
+    # fixture sets, GPol coverage starts from a clean slate, so be strict
+    # now rather than grandfathering in skip-on-missing behavior.
+    echo "ERROR: no chainsaw-test fixtures for deployed gpol ${policy_name}"
+    extract_errors=$((extract_errors + 1))
+    continue
+  fi
+
+  policy_file="${GPOL_WORKDIR}/${policy_name}/policy.yaml"
+  kubectl get generatingpolicy "${policy_name}" -o yaml > "${policy_file}"
+
+  if [[ ! -s "${policy_file}" ]]; then
+    echo "ERROR: kubectl get produced empty output for ${policy_name}"
+    extract_errors=$((extract_errors + 1))
+    continue
+  fi
+
+  test_dirs+=("${chainsaw_test_dir}")
+done
+
 if [[ "${extract_errors}" -gt 0 ]]; then
   echo "FAIL: ${extract_errors} policy extraction(s) failed — refusing to run with incomplete coverage"
   exit 1
@@ -127,9 +167,10 @@ fi
 
 if [[ ${#test_dirs[@]} -eq 0 ]]; then
   echo "FAIL: no chainsaw-test directories found for any deployed policy."
-  echo "  Either the test ConfigMap is missing fixture dirs, or no VPol/MPol"
-  echo "  policies are deployed. Check VPOL_DEPLOYED='${VPOL_DEPLOYED}' and"
-  echo "  MPOL_DEPLOYED='${MPOL_DEPLOYED}' against the ConfigMap contents."
+  echo "  Either the test ConfigMap is missing fixture dirs, or no VPol/MPol/GPol"
+  echo "  policies are deployed. Check VPOL_DEPLOYED='${VPOL_DEPLOYED}',"
+  echo "  MPOL_DEPLOYED='${MPOL_DEPLOYED}', and GPOL_DEPLOYED='${GPOL_DEPLOYED}'"
+  echo "  against the ConfigMap contents."
   exit 1
 fi
 

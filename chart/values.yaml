@@ -615,6 +615,18 @@ celPoliciesBeta:
     # -- Empty string falls through to the global validationFailureAction
     validationFailureAction: ""
 
+  # -- Require specified labels on all pods (VPol)
+  # -cel suffix avoids name collision with the CPol during migration
+  require-labels-cel:
+    enabled: false
+    # -- Empty string falls through to the global validationFailureAction
+    validationFailureAction: ""
+    parameters:
+      # -- Labels required on all pods. Each entry has a `key` (RE2 regex)
+      # and an optional `value` (RE2 regex). Both are auto-anchored with ^ and $.
+      # If `value` is omitted, any non-empty value is accepted.
+      require: []
+
   # -- Require specified annotations on all pods (VPol)
   # -cel suffix avoids name collision with the CPol during migration
   require-annotations-cel:

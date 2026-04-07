@@ -1,0 +1,155 @@
+###### Pods - Bad
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: badpod-no-labels
+spec:
+  containers:
+  - name: container01
+    image: dummyimagename
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: badpod-missing-name
+  labels:
+    kubernetes.io/version: v1
+    kubernetes.io/component: frontend
+spec:
+  containers:
+  - name: container01
+    image: dummyimagename
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: badpod-wrong-version
+  labels:
+    kubernetes.io/name: myapp
+    kubernetes.io/version: v2
+    kubernetes.io/component: frontend
+spec:
+  containers:
+  - name: container01
+    image: dummyimagename
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: badpod-missing-version
+  labels:
+    kubernetes.io/name: myapp
+    kubernetes.io/component: backend
+spec:
+  containers:
+  - name: container01
+    image: dummyimagename
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: badpod-empty-name
+  labels:
+    kubernetes.io/name: ""
+    kubernetes.io/version: v1
+    kubernetes.io/component: frontend
+spec:
+  containers:
+  - name: container01
+    image: dummyimagename
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: badpod-regex-no-match
+  labels:
+    kubernetes.io/name: myapp
+    kubernetes.io/version: v1
+    kubernetes.io/component: middleware
+spec:
+  containers:
+  - name: container01
+    image: dummyimagename
+---
+###### Pods - Good
+apiVersion: v1
+kind: Pod
+metadata:
+  name: goodpod-frontend
+  labels:
+    kubernetes.io/name: myapp
+    kubernetes.io/version: v1
+    kubernetes.io/component: frontend
+spec:
+  containers:
+  - name: container01
+    image: dummyimagename
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: goodpod-backend
+  labels:
+    kubernetes.io/name: otherapp
+    kubernetes.io/version: v1
+    kubernetes.io/component: backend
+spec:
+  containers:
+  - name: container01
+    image: dummyimagename
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: goodpod-with-extras
+  labels:
+    kubernetes.io/name: myapp
+    kubernetes.io/version: v1
+    kubernetes.io/component: frontend
+    extra: irrelevant
+spec:
+  containers:
+  - name: container01
+    image: dummyimagename
+---
+###### Deployments - Bad
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: baddeployment-no-labels
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: app
+  template:
+    metadata:
+      labels:
+        app: app
+    spec:
+      containers:
+      - name: container01
+        image: dummyimagename
+---
+###### Deployments - Good
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gooddeployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: app
+  template:
+    metadata:
+      labels:
+        app: app
+        kubernetes.io/name: myapp
+        kubernetes.io/version: v1
+        kubernetes.io/component: frontend
+    spec:
+      containers:
+      - name: container01
+        image: dummyimagename

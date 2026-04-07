@@ -140,6 +140,16 @@ kyvernoPolicies:
       disallow-privileged-containers-cel:
         enabled: true
         validationFailureAction: Audit
+      require-labels-cel:
+        enabled: true
+        validationFailureAction: Audit
+        parameters:
+          require:
+            - key: "kubernetes\\.io/name"
+            - key: "kubernetes\\.io/version"
+              value: v1
+            - key: "kubernetes\\.io/component"
+              value: "frontend|backend"
       require-annotations-cel:
         enabled: true
         validationFailureAction: Audit

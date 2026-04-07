@@ -3,6 +3,13 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
+## [3.3.4-bb.36] (2026-04-07)
+
+### Changed
+
+- Removed brittle live negative controller assertions from Pod-matching CEL Chainsaw suites where `kyverno test` already covered the same controller or autogen failure offline.
+- Tightened `docs/testing.md` guidance so Chainsaw stays focused on clean live admission signals and runtime side effects.
+
 ## [3.3.4-bb.35] (2026-04-07)
 
 ### Added

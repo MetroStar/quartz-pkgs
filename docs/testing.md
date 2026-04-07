@@ -56,6 +56,37 @@ Chainsaw tests are slow (~60-150s each) and fragile (chainsaw 0.2.14 hard-fails 
 
 **Rule of thumb:** if the new policy's CEL expression uses the same operators and resource shape as a policy that already has chainsaw coverage, skip the chainsaw test. Add one only when the admission pattern is genuinely new.
 
+### What live chainsaw assertions should earn their place
+
+For Pod-matching VPols, bias toward small live suites and keep controller
+coverage offline unless the live signal is genuinely better.
+
+- Keep live assertions for:
+  - bad Pod deny-on-create
+  - good Pod allow
+  - good controller allow, when that proves autogen wiring without retry churn
+  - runtime side effects such as GPol clone behavior
+- Prefer `kyverno test` for:
+  - bad controller or autogen negative coverage
+  - fixture permutations that only restate CEL logic already proven offline
+
+Why: live negative controller applies have proven brittle under Chainsaw retry
+churn. A bad Deployment can slip past the initial create, then fail later with
+`object has been modified`, invalid Pod update errors, or apply timeouts. That
+is not a clean admission-deny signal. When `kyverno test` already covers the
+same autogen/controller failure, keep the live suite focused on the cleaner
+signals above.
+
+### Chainsaw fixture hygiene
+
+- If a live bad controller assertion is redundant with existing `kyverno test`
+  coverage, delete it rather than trying to stabilize it with more retries,
+  patches, or sleeps.
+- Keep `podcontroller-good.yaml` only when the positive live controller signal
+  still proves something worth the time and maintenance cost.
+- Use `template: false` only when the suite must opt out of Chainsaw templating.
+  If the reason is not obvious from the file, leave a short comment.
+
 ### Test fixture conventions
 
 - VPol fixtures live in `chart/tests/vpol/<policy-name>/kyverno-test/` and `chainsaw-test/`.
@@ -68,4 +99,3 @@ Chainsaw tests are slow (~60-150s each) and fragile (chainsaw 0.2.14 hard-fails 
 Policy-specific behavior (CEL expressions, pass/fail or mutation on specific resources) belongs in each policy's `kyverno-test/` fixtures. Shared helper behavior (`allContainers` concatenation, enable guards, `validationActions` mapping, `excludeNamespaces`, etc.) is tested once in `chart/unittests/vpol-shared-helpers_test.yaml` against a test fixture template.
 
 The `allContainers` helper concatenates `containers + initContainers + ephemeralContainers`. Behavioral coverage for all three container types lives in `disallow-privileged-containers-cel/kyverno-test/resource.yaml` — it's the representative VPol for the helper. New VPols don't need to duplicate ephemeralContainers fixtures unless their CEL expression handles container types differently.
-

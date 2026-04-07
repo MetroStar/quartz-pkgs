@@ -3,6 +3,12 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
+## [3.3.4-bb.33] (2026-04-06)
+
+### Added
+
+- CEL-based ValidatingPolicy: `require-annotations-cel`, gated behind `celPoliciesBeta.require-annotations-cel.enabled` (disabled by default). Validates that required annotations are present on Pods. Configurable via `parameters.require` - a list of `{key, value?}` objects where `key` and `value` are RE2 regexes (auto-anchored with `^` and `$` so plain strings are exact matches). If `value` is omitted, any non-empty value is accepted. Template fails if enabled with an empty require list. Replaces the CPol's glob wildcards with full regex support. Part of [Epic 578](https://repo1.dso.mil/groups/big-bang/-/epics/578).
+
 ## [3.3.4-bb.32] (2026-04-06)
 
 ### Fixed

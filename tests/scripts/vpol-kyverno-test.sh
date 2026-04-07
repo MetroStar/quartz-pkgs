@@ -26,6 +26,7 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 CHART_DIR="${REPO_ROOT}/chart"
 TESTS_DIR="${REPO_ROOT}/chart/tests/vpol"
+TEST_VALUES="${REPO_ROOT}/tests/test-values.yaml"
 
 failures=0
 tested=0
@@ -51,6 +52,7 @@ for test_dir in $(find "${TESTS_DIR}" -name 'kyverno-test' -type d 2>/dev/null);
   # emits all chart resources, we only want the one under test.
   rendered="${policy_dir}/policy.yaml"
   helm template kp "${CHART_DIR}" \
+    --values <(yq "{\"celPoliciesBeta\": (.kyvernoPolicies.values.celPoliciesBeta | pick([\"${policy_name}\"]))}" "${TEST_VALUES}") \
     --set "celPoliciesBeta.${policy_name}.enabled=true" \
     | yq "select(.kind == \"ValidatingPolicy\" and .metadata.name == \"${policy_name}\")" \
     > "${rendered}"

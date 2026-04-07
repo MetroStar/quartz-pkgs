@@ -3,6 +3,12 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
+## [3.3.4-bb.37] (2026-04-07)
+
+### Added
+
+- CEL-based GeneratingPolicy: `clone-configs-cel`, gated behind `celPoliciesBeta.clone-configs-cel.enabled` (disabled by default). Clones ConfigMaps and Secrets into new namespaces via `resource.Get()` + `generator.Apply()`. Part of [Epic 578](https://repo1.dso.mil/groups/big-bang/-/epics/578).
+
 ## [3.3.4-bb.36] (2026-04-07)
 
 ### Changed

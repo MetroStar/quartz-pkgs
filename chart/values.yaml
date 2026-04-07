@@ -601,6 +601,25 @@ celPoliciesBeta:
     # -- Empty string falls through to the global validationFailureAction
     validationFailureAction: ""
 
+  # -- Clone ConfigMaps/Secrets into new namespaces (GeneratingPolicy)
+  # -cel suffix avoids name collision with the CPol during migration
+  clone-configs-cel:
+    enabled: false
+    parameters:
+      # -- ConfigMaps or Secrets to clone. Same structure as the CPol clone-configs policy.
+      # When `enabled` is true, this list must be non-empty or templating fails.
+      clone: []
+        #   # -- Name of the ConfigMap/Secret
+        # - name: sample
+        #   # -- Kind of the resource: ConfigMap or Secret
+        #   kind: ConfigMap
+        #   # -- Namespace to find the ConfigMap/Secret. Supports Helm templating.
+        #   namespace: "{{ .Release.Namespace }}"
+    # -- Whether to retroactively clone into existing namespaces
+    generateExisting: false
+    # -- Keep cloned resources in sync with the source
+    synchronize: true
+
   # -- Prevent containers that run as privileged (VPol)
   # -cel suffix avoids name collision with the CPol during migration
   disallow-privileged-containers-cel:
@@ -823,6 +842,8 @@ bbtests:
         mountPath: /vpol
       - name: "kyverno-policies-bbtest-mpol"
         mountPath: /mpol
+      - name: "kyverno-policies-bbtest-gpol"
+        mountPath: /gpol
       - name: "kyverno-policies-bbtest-kube-cache"
         mountPath: /.kube/cache
     additionalVolumes:
@@ -835,6 +856,9 @@ bbtests:
       - name: "kyverno-policies-bbtest-mpol"
         configMap:
           name: "kyverno-policies-bbtest-mpol"
+      - name: "kyverno-policies-bbtest-gpol"
+        configMap:
+          name: "kyverno-policies-bbtest-gpol"
       - name: "kyverno-policies-bbtest-kube-cache"
         emptyDir: {}
   imagePullSecret: private-registry

@@ -34,7 +34,7 @@ spec:
     - assert:
         file: policy-ready.yaml
     - sleep:
-        duration: 1s
+        duration: 5s
   - name: step-02
     try:
     - apply:

@@ -84,30 +84,6 @@ reconstruct_fixtures() {
 # Patch all CPols/VPols to Audit before tests, restore after.
 # Prevents cross-policy interference during targeted enforce/deny testing.
 
-# Gluon kills the test pod on completion, which can race with our EXIT traps.
-# If the API server is already unreachable, kubectl hangs for 30s+ per call.
-# This cap lets restore_ functions fail fast and exit cleanly.
-# 30s (was 5s): restore_vpols does a read + conditional JSON patch per VPol,
-# and _kube patch adds overhead for explicit SA credentials. 5s timed out
-# on clusters with 7+ VPols under API server pressure from chainsaw cleanup.
-RESTORE_TIMEOUT="30s"
-
-# After chainsaw tests, kubectl's in-cluster config discovery breaks
-# (falls back to localhost:8080). Passing explicit credentials bypasses this.
-_kube() {
-  local sa_token="/var/run/secrets/kubernetes.io/serviceaccount"
-  if [[ -z "${KUBERNETES_SERVICE_HOST:-}" || ! -f "${sa_token}/token" ]]; then
-    echo -e "${_RED}_kube: not in-cluster (KUBERNETES_SERVICE_HOST unset or SA token missing)${_NC}" >&2
-    return 1
-  fi
-  kubectl \
-    --server="https://${KUBERNETES_SERVICE_HOST}:${KUBERNETES_SERVICE_PORT:-443}" \
-    --certificate-authority="${sa_token}/ca.crt" \
-    --token="$(cat "${sa_token}/token")" \
-    "$@"
-}
-
-
 # Poll multiple VPol bindings in a single loop instead of waiting for each
 # one sequentially. With N bindings the old approach could block for up to
 # N*TIMEOUT seconds; this caps it at TIMEOUT total.
@@ -174,7 +150,7 @@ quiet_cpols() {
     current="${current:-Audit}"
     SAVED_CPOL_ACTIONS[$cpol]="$current"
     if [ "$current" != "Audit" ]; then
-      if ! _kube patch cpol "$cpol" -p '{"spec":{"validationFailureAction":"Audit"}}' --type=merge; then
+      if ! kubectl patch cpol "$cpol" -p '{"spec":{"validationFailureAction":"Audit"}}' --type=merge; then
         echo -e "${_RED}ERROR: could not quiet ${cpol}, aborting${_NC}"
         return 1
       fi
@@ -183,14 +159,14 @@ quiet_cpols() {
 }
 
 # Restore CPol validationFailureActions from SAVED_CPOL_ACTIONS.
-# Called from EXIT traps; continues on failure (see RESTORE_TIMEOUT).
+# Called from EXIT traps; continues on failure.
 restore_cpols() {
   if [[ ${#SAVED_CPOL_ACTIONS[@]} -eq 0 ]]; then return 0; fi
   echo -e "${_CYN}Cleanup: Restore cpol validationFailureActions${_NC}"
   for cpol in "${!SAVED_CPOL_ACTIONS[@]}"; do
     local original="${SAVED_CPOL_ACTIONS[$cpol]}"
     if [ "$original" != "Audit" ]; then
-      if ! _kube patch cpol "$cpol" --request-timeout="$RESTORE_TIMEOUT" \
+      if ! kubectl patch cpol "$cpol" \
            -p "{\"spec\":{\"validationFailureAction\":\"${original}\"}}" --type=merge; then
         echo -e "${_YEL}Cleanup: could not restore ${cpol}, continuing${_NC}"
       fi
@@ -218,7 +194,7 @@ quiet_vpols() {
     if [ "$current" != "Audit" ]; then
       # JSON patch (not merge) because validationActions is an array —
       # merge-patch appends to arrays instead of replacing them.
-      if ! _kube patch vpol "$vpol" --type=json \
+      if ! kubectl patch vpol "$vpol" --type=json \
            -p '[{"op":"replace","path":"/spec/validationActions","value":["Audit"]}]'; then
         echo -e "${_RED}ERROR: could not quiet ${vpol}, aborting${_NC}"
         return 1
@@ -239,7 +215,7 @@ quiet_vpols() {
 }
 
 # Restore VPol validationActions and remove stale matchConditions from SAVED_VPOL_ACTIONS.
-# Called from EXIT traps; continues on failure (see RESTORE_TIMEOUT).
+# Called from EXIT traps; continues on failure.
 # Parallel chainsaw tests add a scope-to-test-ns matchCondition that must be cleaned up
 # explicitly — chainsaw's built-in cleanup may not fully remove it on partial failure.
 restore_vpols() {
@@ -247,7 +223,7 @@ restore_vpols() {
   echo -e "${_CYN}Cleanup: Restore vpol validationActions${_NC}"
   for vpol in "${!SAVED_VPOL_ACTIONS[@]}"; do
     local original="${SAVED_VPOL_ACTIONS[$vpol]}"
-    if ! _kube patch vpol "$vpol" --request-timeout="$RESTORE_TIMEOUT" --type=json \
+    if ! kubectl patch vpol "$vpol" --type=json \
          -p "[{\"op\":\"replace\",\"path\":\"/spec/validationActions\",\"value\":[\"${original}\"]}]"; then
       echo -e "${_YEL}Cleanup: could not restore ${vpol}, continuing with matchCondition cleanup${_NC}"
     fi
@@ -256,12 +232,12 @@ restore_vpols() {
     # A stale scope-to-test-ns would limit policy enforcement to the test namespace,
     # so we log loudly on failure rather than suppressing errors.
     local idx
-    idx=$(_kube get vpol "$vpol" --request-timeout="$RESTORE_TIMEOUT" \
+    idx=$(kubectl get vpol "$vpol" \
       -o jsonpath='{range .spec.matchConditions[*]}{.name}{"\n"}{end}' \
       | grep -n '^scope-to-test-ns$' | head -1 | cut -d: -f1) || true
     if [[ -n "$idx" ]]; then
       local zero_idx=$((idx - 1))
-      if ! _kube patch vpol "$vpol" --request-timeout="$RESTORE_TIMEOUT" --type=json \
+      if ! kubectl patch vpol "$vpol" --type=json \
            -p "[{\"op\":\"remove\",\"path\":\"/spec/matchConditions/${zero_idx}\"}]"; then
         echo -e "${_RED}WARNING: failed to remove stale scope-to-test-ns from ${vpol} at index ${zero_idx}${_NC}"
         echo -e "${_RED}  This matchCondition may limit enforcement to the test namespace only!${_NC}"

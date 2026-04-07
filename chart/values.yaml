@@ -640,6 +640,13 @@ celPoliciesBeta:
         - user
         - role
 
+  # -- Require containers to drop all Linux capabilities (VPol)
+  # -cel suffix avoids name collision with the CPol during migration
+  require-drop-all-capabilities-cel:
+    enabled: false
+    # -- Empty string falls through to the global validationFailureAction
+    validationFailureAction: ""
+
   # -- Require containers have CPU limits defined (VPol)
   # -cel suffix avoids name collision with the CPol during migration
   require-cpu-limit-cel:

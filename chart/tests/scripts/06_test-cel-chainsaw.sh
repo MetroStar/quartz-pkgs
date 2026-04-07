@@ -133,8 +133,8 @@ if [[ ${#test_dirs[@]} -eq 0 ]]; then
   exit 1
 fi
 
-echo "==> chainsaw: running ${#test_dirs[@]} test(s) in parallel"
-if chainsaw test --apply-timeout 30s --delete-timeout 30s "${test_dirs[@]}"; then
+echo "==> chainsaw: running ${#test_dirs[@]} test(s)"
+if chainsaw test --parallel 4 --apply-timeout 30s --delete-timeout 30s "${test_dirs[@]}"; then
   echo "==> ${#test_dirs[@]} chainsaw test(s) run, 0 failures"
 else
   echo "==> ${#test_dirs[@]} chainsaw test(s) run, FAILURES detected"

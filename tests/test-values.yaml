@@ -150,6 +150,9 @@ kyvernoPolicies:
               value: v1
             - key: "kubernetes\\.io/component"
               value: "frontend|backend"
+      require-drop-all-capabilities-cel:
+        enabled: true
+        validationFailureAction: Audit
       require-cpu-limit-cel:
         enabled: true
         validationFailureAction: Audit

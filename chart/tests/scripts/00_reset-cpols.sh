@@ -27,7 +27,7 @@ for pair in $CPOL_ACTIONS; do
     continue
   fi
   if [[ "$current" != "$expected" ]]; then
-    _kube patch cpol "$name" \
+    kubectl patch cpol "$name" \
       -p "{\"spec\":{\"validationFailureAction\":\"${expected}\"}}" --type=merge
     echo -e "  ${name}: ${current} → ${expected}"
   fi

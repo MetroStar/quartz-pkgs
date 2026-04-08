@@ -1,0 +1,124 @@
+{{- $name := "add-default-capability-drop-cel" }}
+{{- if and .Values.enabled (dig $name "enabled" false .Values.celPoliciesBeta) }}
+apiVersion: policies.kyverno.io/v1
+kind: MutatingPolicy
+metadata:
+  name: {{ $name }}
+  annotations:
+    policies.kyverno.io/title: Add Default Capability Drop
+    policies.kyverno.io/category: Security
+    policies.kyverno.io/severity: {{ default "medium" (dig $name "severity" nil .Values.celPoliciesBeta) }}
+    policies.kyverno.io/subject: Pod
+    policies.kyverno.io/minversion: 1.17.0
+    policies.kyverno.io/description: >-
+      This policy mutates all containers in pods to drop `ALL` capabilities by default.
+    policies.bigbang.dev/lifecycle: beta
+  labels: {{- include "kyverno-policies.labels" . | nindent 4 }}
+spec:
+  failurePolicy: {{ include "bb-kyverno-policies.mpol-failurePolicy" (merge (dict "name" $name) .) }}
+  {{- include "bb-kyverno-policies.cel-webhookTimeoutSeconds" (merge (dict "name" $name) .) | indent 2 }}
+  {{- include "bb-kyverno-policies.cel-autogenControllers" (merge (dict "name" $name) .) | indent 2 }}
+  evaluation:
+    background:
+      enabled: {{ include "bb-kyverno-policies.cel-background" (merge (dict "name" $name) .) }}
+  {{- if dig $name "matchConstraints" nil .Values.celPoliciesBeta }}
+  matchConstraints:
+    {{- toYaml (dig $name "matchConstraints" nil .Values.celPoliciesBeta) | nindent 4 }}
+  {{- else }}
+  matchConstraints:
+    resourceRules:
+      - apiGroups:   [""]
+        apiVersions: ["v1"]
+        operations:  ["CREATE", "UPDATE"]
+        resources:   ["pods"]
+  {{- end }}
+  {{- $nsExclude := include "bb-kyverno-policies.cel-excludeNamespaces" (merge (dict "name" $name) .) }}
+  {{- $userConditions := dig $name "matchConditions" nil .Values.celPoliciesBeta }}
+  {{- if or $nsExclude $userConditions }}
+  matchConditions:
+    {{- if $nsExclude }}
+    {{- $nsExclude | nindent 4 }}
+    {{- end }}
+    {{- with $userConditions }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  {{- end }}
+  {{/* `map()` is the CEL-era replacement for the CPol foreach loops.
+         We split containers/initContainers/ephemeralContainers into separate
+         mutations so absent lists stay absent — returning `[]` would add empty
+         lists that the CPol never created. Preserve an existing drop list when
+         it already contains `ALL`; otherwise replace it with `["ALL"]` to
+         match the legacy CPol's drop-field behavior. */}}
+  mutations:
+    - patchType: ApplyConfiguration
+      applyConfiguration:
+        expression: >-
+          Object{
+            spec: Object.spec{
+              containers: object.spec.containers.map(container,
+                Object.spec.containers{
+                  name: container.name,
+                  securityContext: Object.spec.containers.securityContext{
+                    capabilities: Object.spec.containers.securityContext.capabilities{
+                      drop:
+                        has(container.securityContext) &&
+                        has(container.securityContext.capabilities) &&
+                        has(container.securityContext.capabilities.drop) &&
+                        container.securityContext.capabilities.drop.exists(drop, drop == "ALL")
+                        ? container.securityContext.capabilities.drop
+                        : ["ALL"]
+                    }
+                  }
+                }
+              )
+            }
+          }
+    - patchType: ApplyConfiguration
+      applyConfiguration:
+        expression: >-
+          has(object.spec.initContainers) ?
+          Object{
+            spec: Object.spec{
+              initContainers: object.spec.initContainers.map(container,
+                Object.spec.initContainers{
+                  name: container.name,
+                  securityContext: Object.spec.initContainers.securityContext{
+                    capabilities: Object.spec.initContainers.securityContext.capabilities{
+                      drop:
+                        has(container.securityContext) &&
+                        has(container.securityContext.capabilities) &&
+                        has(container.securityContext.capabilities.drop) &&
+                        container.securityContext.capabilities.drop.exists(drop, drop == "ALL")
+                        ? container.securityContext.capabilities.drop
+                        : ["ALL"]
+                    }
+                  }
+                }
+              )
+            }
+          } : Object{}
+    - patchType: ApplyConfiguration
+      applyConfiguration:
+        expression: >-
+          has(object.spec.ephemeralContainers) ?
+          Object{
+            spec: Object.spec{
+              ephemeralContainers: object.spec.ephemeralContainers.map(container,
+                Object.spec.ephemeralContainers{
+                  name: container.name,
+                  securityContext: Object.spec.ephemeralContainers.securityContext{
+                    capabilities: Object.spec.ephemeralContainers.securityContext.capabilities{
+                      drop:
+                        has(container.securityContext) &&
+                        has(container.securityContext.capabilities) &&
+                        has(container.securityContext.capabilities.drop) &&
+                        container.securityContext.capabilities.drop.exists(drop, drop == "ALL")
+                        ? container.securityContext.capabilities.drop
+                        : ["ALL"]
+                    }
+                  }
+                }
+              )
+            }
+          } : Object{}
+{{- end -}}

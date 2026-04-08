@@ -1,0 +1,7 @@
+apiVersion: policies.kyverno.io/v1
+kind: MutatingPolicy
+metadata:
+  name: add-default-capability-drop-cel
+status:
+  conditionStatus:
+    ready: true

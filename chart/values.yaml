@@ -594,6 +594,11 @@ celPoliciesBeta:
   # -- Merged with per-policy excludeContainers. CEL equivalent of top-level .Values.excludeContainers.
   excludeContainers: []
 
+  # -- Add default capability drops when absent (MutatingPolicy)
+  # -cel suffix avoids name collision with the CPol during migration
+  add-default-capability-drop-cel:
+    enabled: false
+
   # -- Add default pod securityContext fields when absent (MutatingPolicy)
   # -cel suffix avoids name collision with the CPol during migration
   add-default-securitycontext-cel:

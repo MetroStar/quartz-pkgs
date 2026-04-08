@@ -4,11 +4,17 @@
 # ---------------------------------------------------------------------------
 # Discovers deployed ValidatingPolicies, MutatingPolicies, and
 # GeneratingPolicies, reconstructs fixture directories from ConfigMap
-# mounts, then runs `chainsaw test` for all policies in a single parallel
-# invocation.
+# mounts, then runs `chainsaw test` for the deployed CEL policies.
 #
-# Combining VPol + MPol + GPol chainsaw into one script avoids duplicate
-# quiet_cpols/quiet_vpols cycles (~2 min overhead each).
+# This script temporarily patches live policies in-cluster during the test:
+# - quiet_cpols / quiet_vpols keep unrelated validation policies from blocking
+#   fixture resources
+# - quiet_mpols keeps mutating policies from "fixing" resources that VPol live
+#   suites expect to be denied
+#
+# VPol + GPol run first while MPols are quiet, then MPols run in a second
+# phase after restore_mpols. Combining the phases in one script still avoids
+# duplicate quiet_cpols/quiet_vpols cycles (~2 min overhead each).
 #
 # Prerequisites (provided by devops-tester:1.1):
 #   bash, kubectl, chainsaw, jq
@@ -70,7 +76,8 @@ fi
 # VPols not under test could still reject fixtures. quiet_vpols catches that.
 quiet_cpols
 quiet_vpols
-trap 'restore_vpols; restore_cpols' EXIT
+quiet_mpols
+trap 'restore_mpols; restore_vpols; restore_cpols' EXIT
 # On upgrade jobs, CPols start at Enforce. quiet_cpols patches the resources
 # to Audit, but the kyverno admission webhook reloads asynchronously. Without
 # a settle window, chainsaw can fire before the webhook sees Audit and the old
@@ -83,9 +90,11 @@ trap 'restore_vpols; restore_cpols' EXIT
 echo -e "${_CYN}Waiting for webhook to reconcile policy patches...${_NC}"
 sleep 5
 
-# --- Collect test dirs for VPols ------------------------------------------
+# --- Collect test dirs by policy kind -------------------------------------
 
-test_dirs=()
+vpol_test_dirs=()
+mpol_test_dirs=()
+gpol_test_dirs=()
 extract_errors=0
 
 for policy_name in ${VPOL_DEPLOYED}; do
@@ -104,12 +113,12 @@ for policy_name in ${VPOL_DEPLOYED}; do
     continue
   fi
 
-  test_dirs+=("${chainsaw_test_dir}")
+  vpol_test_dirs+=("${chainsaw_test_dir}")
 done
 
 # --- Collect test dirs for MPols ------------------------------------------
-# MPols don't need quiet/restore or namespace-scoped Deny — mutations don't
-# block other resources, so parallel MPol tests can't interfere with each other.
+# MPols run in a second phase after restore_mpols. This keeps mutating policies
+# from "fixing" resources that a VPol live suite expects to be denied.
 
 for policy_name in ${MPOL_DEPLOYED}; do
   chainsaw_test_dir="${MPOL_WORKDIR}/${policy_name}/chainsaw-test"
@@ -127,7 +136,7 @@ for policy_name in ${MPOL_DEPLOYED}; do
     continue
   fi
 
-  test_dirs+=("${chainsaw_test_dir}")
+  mpol_test_dirs+=("${chainsaw_test_dir}")
 done
 
 # --- Collect test dirs for GPols ------------------------------------------
@@ -155,7 +164,7 @@ for policy_name in ${GPOL_DEPLOYED}; do
     continue
   fi
 
-  test_dirs+=("${chainsaw_test_dir}")
+  gpol_test_dirs+=("${chainsaw_test_dir}")
 done
 
 if [[ "${extract_errors}" -gt 0 ]]; then
@@ -163,9 +172,9 @@ if [[ "${extract_errors}" -gt 0 ]]; then
   exit 1
 fi
 
-# --- Run all chainsaw tests in parallel ------------------------------------
+# --- Run VPol/GPol first, then MPol chainsaw after restore -----------------
 
-if [[ ${#test_dirs[@]} -eq 0 ]]; then
+if [[ ${#vpol_test_dirs[@]} -eq 0 && ${#mpol_test_dirs[@]} -eq 0 && ${#gpol_test_dirs[@]} -eq 0 ]]; then
   echo "FAIL: no chainsaw-test directories found for any deployed policy."
   echo "  Either the test ConfigMap is missing fixture dirs, or no VPol/MPol/GPol"
   echo "  policies are deployed. Check VPOL_DEPLOYED='${VPOL_DEPLOYED}',"
@@ -174,12 +183,31 @@ if [[ ${#test_dirs[@]} -eq 0 ]]; then
   exit 1
 fi
 
-echo "==> chainsaw: running ${#test_dirs[@]} test(s)"
-if chainsaw test --parallel 2 --apply-timeout 30s --delete-timeout 30s "${test_dirs[@]}"; then
-  echo "==> ${#test_dirs[@]} chainsaw test(s) run, 0 failures"
-else
-  echo "==> ${#test_dirs[@]} chainsaw test(s) run, FAILURES detected"
-  exit 1
+# Run VPol + GPol live tests first while MPols are quiet.
+vg_total=$(( ${#vpol_test_dirs[@]} + ${#gpol_test_dirs[@]} ))
+if [[ ${vg_total} -gt 0 ]]; then
+  echo "==> chainsaw: running ${vg_total} vpol/gpol test(s)"
+  if ! chainsaw test --parallel 2 --apply-timeout 30s --delete-timeout 30s "${vpol_test_dirs[@]}" "${gpol_test_dirs[@]}"; then
+    echo "==> ${vg_total} vpol/gpol chainsaw test(s) run, FAILURES detected"
+    exit 1
+  fi
+  echo "==> ${vg_total} vpol/gpol chainsaw test(s) run, 0 failures"
+fi
+
+# Re-enable MPols, give the webhook time to reconcile, then run their suites.
+# restore_mpols clears QUIETED_MPOLS so the EXIT trap becomes a no-op for MPols
+# after this point. Why-not-what: normal success path wants MPols live again
+# before chainsaw runs, but error paths still need best-effort restore.
+restore_mpols
+if [[ ${#mpol_test_dirs[@]} -gt 0 ]]; then
+  echo -e "${_CYN}Waiting for mpol webhook to reconcile restored matchConditions...${_NC}"
+  sleep 5
+  echo "==> chainsaw: running ${#mpol_test_dirs[@]} mpol test(s)"
+  if ! chainsaw test --parallel 2 --apply-timeout 30s --delete-timeout 30s "${mpol_test_dirs[@]}"; then
+    echo "==> ${#mpol_test_dirs[@]} mpol chainsaw test(s) run, FAILURES detected"
+    exit 1
+  fi
+  echo "==> ${#mpol_test_dirs[@]} mpol chainsaw test(s) run, 0 failures"
 fi
 
 # No explicit restore here -- the EXIT trap (above) handles both normal and

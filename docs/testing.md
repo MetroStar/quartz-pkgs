@@ -35,9 +35,9 @@ These tests stay as long as the CPols they cover exist. Remove each test only wh
 
 ValidatingPolicy and MutatingPolicy templates have three layers of testing, each catching different classes of bugs:
 
-1. **Helm unit tests** — Fast, offline. Verify template rendering (values, helpers, guards, YAML structure). Run via `helm unittest`.
-2. **Kyverno CLI tests** — Offline CEL evaluation. Verify that CEL expressions admit/reject (VPol) or mutate (MPol) resources correctly. No cluster needed, runs in ~2s.
-3. **Chainsaw integration tests** — Live cluster. Deploy the policy, create good/bad resources, verify admission webhook behavior end-to-end. `06_test-cel-chainsaw.sh` quiets all CPols and VPols before running, then runs VPol and MPol tests together in parallel with namespace-scoped `matchCondition` isolation.
+1. **Helm unit tests** — Fast, offline. Verify template rendering (values, helpers, guards, YAML structure). Run via `helm unittest chart/ -f "unittests/**/*_test.yaml"`.
+2. **Kyverno CLI tests** — Offline CEL evaluation. Verify that CEL expressions admit/reject (VPol) or mutate (MPol) resources correctly. No cluster needed, runs in ~2s. Run one policy via `kyverno test chart/tests/<kind>/<policy>/kyverno-test --detailed-results`.
+3. **Chainsaw integration tests** — Live cluster. Deploy the policy, create good/bad resources, verify admission webhook behavior end-to-end. `06_test-cel-chainsaw.sh` quiets all CPols and VPols before running. It also quiets MPols during the VPol/GPol phase, then restores them and runs MPol chainsaw as a second phase. Why: mutating policies can "fix" resources that live VPol suites expect to be denied. Run one policy via `chainsaw test --apply-timeout 30s --delete-timeout 30s chart/tests/<kind>/<policy>/chainsaw-test`.
 
 The kyverno CLI test is the fastest gate — if CEL expressions are broken, it fails before chainsaw burns time on live admission.
 
@@ -52,9 +52,10 @@ Chainsaw tests are slow (~60-150s each) and fragile (chainsaw 0.2.14 hard-fails 
 | Second boolean field check | `disallow-privilege-escalation-cel` | No | Same pattern as privileged-containers |
 | Label/annotation validation | TBD | No | Same admit/deny mechanic, different field |
 | First MutatingPolicy | `add-default-securitycontext-cel` | Yes | Mutating admission is a separate code path |
+| Mutation over multiple pod container lists | `add-default-capability-drop-cel` | Yes | Proves webhook mutation across `containers`, `initContainers`, and `ephemeralContainers`; keep the permutation-heavy logic offline |
 | First GeneratingPolicy | TBD | Yes | Generating is a separate code path |
 
-**Rule of thumb:** if the new policy's CEL expression uses the same operators and resource shape as a policy that already has chainsaw coverage, skip the chainsaw test. Add one only when the admission pattern is genuinely new.
+**Rule of thumb:** if the new policy's CEL expression uses the same operators and resource shape as a policy that already has chainsaw coverage, skip the chainsaw test. Add one only when the admission pattern is genuinely new. For MPols, "new" can mean a different mutation target shape at admission time, but keep that live suite small and push permutations down to `kyverno test`.
 
 ### What live chainsaw assertions should earn their place
 

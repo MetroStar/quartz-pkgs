@@ -119,7 +119,10 @@ kyvernoPolicies:
     # Every VPol must be enabled here so gluon scripts can test them.
     # Pin to Audit so they don't interfere with CPol test accuracy —
     # chainsaw handles its own Deny patching at test time.
+    # Enable migrated MPols too so gluon exercises their kyverno/chainsaw suites.
     celPoliciesBeta:
+      add-default-capability-drop-cel:
+        enabled: true
       add-default-securitycontext-cel:
         enabled: true
       block-ephemeral-containers-cel:

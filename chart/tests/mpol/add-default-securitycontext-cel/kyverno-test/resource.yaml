@@ -1,3 +1,5 @@
+# Mutation-oriented input fixtures for offline `kyverno test`.
+# The sibling Chainsaw test asserts the explicit post-mutation object shape.
 # Pod with no securityContext — all four fields should get defaults
 apiVersion: v1
 kind: Pod

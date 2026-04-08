@@ -183,13 +183,29 @@ celPoliciesBeta:
   disallow-nodeport-services-cel:
     enabled: true
     validationFailureAction: Audit
-  disallow-selinux-options-cel:
+  disallow-privilege-escalation-cel:
     enabled: true
     validationFailureAction: Audit
   disallow-privileged-containers-cel:
     enabled: true
     validationFailureAction: Audit
-  disallow-privilege-escalation-cel:
+  disallow-selinux-options-cel:
+    enabled: true
+    validationFailureAction: Audit
+  require-annotations-cel:
+    enabled: true
+    validationFailureAction: Audit
+    parameters:
+      require:
+        - key: "kubernetes\\.io/name"
+        - key: "kubernetes\\.io/version"
+          value: v1
+        - key: "kubernetes\\.io/component"
+          value: "frontend|backend"
+  require-cpu-limit-cel:
+    enabled: true
+    validationFailureAction: Audit
+  require-drop-all-capabilities-cel:
     enabled: true
     validationFailureAction: Audit
   require-labels-cel:
@@ -202,22 +218,9 @@ celPoliciesBeta:
           value: v1
         - key: "kubernetes\\.io/component"
           value: "frontend|backend"
-  require-annotations-cel:
-    enabled: true
-    validationFailureAction: Audit
-    parameters:
-      require:
-        - key: "kubernetes\\.io/name"
-        - key: "kubernetes\\.io/version"
-          value: v1
-        - key: "kubernetes\\.io/component"
-          value: "frontend|backend"
-  require-drop-all-capabilities-cel:
-    enabled: true
-    validationFailureAction: Audit
-  require-cpu-limit-cel:
-    enabled: true
-    validationFailureAction: Audit
   require-memory-limit-cel:
+    enabled: true
+    validationFailureAction: Audit
+  require-non-root-group-cel:
     enabled: true
     validationFailureAction: Audit

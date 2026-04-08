@@ -3,6 +3,12 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
+## [3.3.4-bb.38] (2026-04-08)
+
+### Added
+
+- CEL-based ValidatingPolicy: `require-non-root-group-cel`, gated behind `celPoliciesBeta.require-non-root-group-cel.enabled` (disabled by default). Validates that all containers run with non-root group IDs (runAsGroup > 0, fsGroup > 0, supplementalGroups > 0). Part of [Epic 578](https://repo1.dso.mil/groups/big-bang/-/epics/578).
+
 ## [3.3.4-bb.37] (2026-04-07)
 
 ### Added

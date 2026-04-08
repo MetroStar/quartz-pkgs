@@ -3,6 +3,12 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
+## [3.3.4-bb.40] (2026-04-08)
+
+### Added
+
+- CEL-based ValidatingPolicy: `require-non-root-user-cel`, gated behind `celPoliciesBeta.require-non-root-user-cel.enabled` (disabled by default). Validates that all containers either set `runAsNonRoot: true` or `runAsUser > 0`. Part of [Epic 578](https://repo1.dso.mil/groups/big-bang/-/epics/578).
+
 ## [3.3.4-bb.39] (2026-04-08)
 
 ### Added

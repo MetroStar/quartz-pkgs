@@ -6,6 +6,9 @@ policies:
 - ../policy.yaml
 resources:
 - resource.yaml
+# For MPols, `kyverno test` proves the rule evaluates successfully against
+# these fixture shapes offline. The explicit post-mutation object assertions
+# live in the sibling Chainsaw test.
 results:
   # "autogen-mutate" is the rule name kyverno generates for MutatingPolicy pods.
   # The MPol template has no explicit rule name — kyverno synthesizes this during

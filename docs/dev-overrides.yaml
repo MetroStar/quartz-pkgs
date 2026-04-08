@@ -165,6 +165,9 @@ policies:
 # block CPol Enforce/Deny testing. Chainsaw patches to Deny at test time.
 # This section will outlive the CPol overrides above.
 celPoliciesBeta:
+  # Enable the migrated MPols so local `helm test` exercises their kyverno/chainsaw suites.
+  add-default-capability-drop-cel:
+    enabled: true
   add-default-securitycontext-cel:
     enabled: true
   block-ephemeral-containers-cel:

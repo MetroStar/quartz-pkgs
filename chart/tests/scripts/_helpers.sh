@@ -246,6 +246,63 @@ restore_vpols() {
   done
 }
 
+# Append a matchCondition that can never match so MPols stay out of the VPol
+# chainsaw phase. We run MPol chainsaw in a second phase and remove this guard
+# first. Why-not-what: `add-default-capability-drop-cel` can "fix" bad
+# `require-drop-all-capabilities-cel` fixtures before the deny assertion runs.
+# Quieting MPols for the VPol phase preserves clean live validation signals.
+quiet_mpols() {
+  declare -ga QUIETED_MPOLS
+  QUIETED_MPOLS=()
+  local all_mpols
+  all_mpols=$(kubectl get mpol --no-headers -o custom-columns=":metadata.name" 2>/dev/null || true)
+  if [[ -z "$all_mpols" ]]; then return 0; fi
+
+  echo -e "${_CYN}Setup: Quiet mpols during VPol chainsaw phase${_NC}"
+  for mpol in $all_mpols; do
+    local patch
+    if kubectl get mpol "$mpol" -o jsonpath='{.spec.matchConditions}' 2>/dev/null | grep -q .; then
+      patch='[{"op":"add","path":"/spec/matchConditions/-","value":{"name":"disable-during-vpol-phase","expression":"has(object.metadata.namespace) && object.metadata.namespace == \"__bb-never-match__\""}}]'
+    else
+      patch='[{"op":"add","path":"/spec/matchConditions","value":[{"name":"disable-during-vpol-phase","expression":"has(object.metadata.namespace) && object.metadata.namespace == \"__bb-never-match__\""}]}]'
+    fi
+    local patch_output
+    if ! patch_output=$(kubectl patch mpol "$mpol" --type=json -p "$patch" 2>&1); then
+      echo -e "${_RED}ERROR: could not quiet ${mpol}, aborting${_NC}"
+      echo "$patch_output"
+      return 1
+    fi
+    QUIETED_MPOLS+=("$mpol")
+  done
+}
+
+restore_mpols() {
+  if ! declare -p QUIETED_MPOLS >/dev/null 2>&1; then return 0; fi
+  if [[ ${#QUIETED_MPOLS[@]} -eq 0 ]]; then return 0; fi
+  echo -e "${_CYN}Cleanup: Restore mpol matchConditions${_NC}"
+  for mpol in "${QUIETED_MPOLS[@]}"; do
+    local idxs
+    idxs=$(kubectl get mpol "$mpol" \
+      -o jsonpath='{range .spec.matchConditions[*]}{.name}{"\n"}{end}' \
+      | grep -n '^disable-during-vpol-phase$' | cut -d: -f1 | sort -rn) || true
+    if [[ -n "$idxs" ]]; then
+      local idx
+      while read -r idx; do
+        [[ -z "$idx" ]] && continue
+        local zero_idx=$((idx - 1))
+        local patch_output
+        if ! patch_output=$(kubectl patch mpol "$mpol" --type=json \
+             -p "[{\"op\":\"remove\",\"path\":\"/spec/matchConditions/${zero_idx}\"}]" 2>&1); then
+          echo -e "${_YEL}Cleanup: could not restore ${mpol}, continuing${_NC}"
+          echo "$patch_output"
+          break
+        fi
+      done <<< "$idxs"
+    fi
+  done
+  QUIETED_MPOLS=()
+}
+
 # --- Timing ----------------------------------------------------------------
 # Prints a UTC timestamp each time a script sources this file (or when gluon
 # runs it directly). Diff consecutive timestamps to measure script duration.

@@ -3,6 +3,16 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
+## [3.3.4-bb.39] (2026-04-08)
+
+### Added
+
+- CEL-based MutatingPolicy: `add-default-capability-drop-cel`, gated behind `celPoliciesBeta.add-default-capability-drop-cel.enabled` (disabled by default). Mutates Pods so containers, initContainers, and ephemeralContainers drop `ALL` capabilities by default. Part of [Epic 578](https://repo1.dso.mil/groups/big-bang/-/epics/578).
+
+### Changed
+
+- Split `06_test-cel-chainsaw.sh` into two live phases: VPol/GPol first with MPols temporarily quieted, then MPol chainsaw after restore. This prevents mutating policies from "fixing" resources that VPol live suites expect to deny.
+
 ## [3.3.4-bb.38] (2026-04-08)
 
 ### Added

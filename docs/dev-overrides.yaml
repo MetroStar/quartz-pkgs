@@ -227,3 +227,6 @@ celPoliciesBeta:
   require-non-root-group-cel:
     enabled: true
     validationFailureAction: Audit
+  require-non-root-user-cel:
+    enabled: true
+    validationFailureAction: Audit

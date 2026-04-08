@@ -71,25 +71,6 @@ if [[ -z "${VPOL_DEPLOYED}" && -z "${MPOL_DEPLOYED}" && -z "${GPOL_DEPLOYED}" ]]
   exit 0
 fi
 
-# Defang all CPols and VPols so they don't block chainsaw's test resources.
-# Namespace-scoped Deny (matchConditions) isolates each VPol test, but other
-# VPols not under test could still reject fixtures. quiet_vpols catches that.
-quiet_cpols
-quiet_vpols
-quiet_mpols
-trap 'restore_mpols; restore_vpols; restore_cpols' EXIT
-# On upgrade jobs, CPols start at Enforce. quiet_cpols patches the resources
-# to Audit, but the kyverno admission webhook reloads asynchronously. Without
-# a settle window, chainsaw can fire before the webhook sees Audit and the old
-# Enforce action rejects test fixtures. Clean install doesn't hit this because
-# CPols start at Audit from test-values.yaml.
-#
-# There's no API to poll "has the webhook reloaded this policy" for v1 CPols
-# (unlike VPol bindings which have a pollable spec). A fixed settle window is
-# the standard approach in kyverno's own test suites.
-echo -e "${_CYN}Waiting for webhook to reconcile policy patches...${_NC}"
-sleep 5
-
 # --- Collect test dirs by policy kind -------------------------------------
 
 vpol_test_dirs=()
@@ -171,6 +152,26 @@ if [[ "${extract_errors}" -gt 0 ]]; then
   echo "FAIL: ${extract_errors} policy extraction(s) failed — refusing to run with incomplete coverage"
   exit 1
 fi
+
+# --- Quiet policies and settle webhooks before running chainsaw -----------
+# Defang all CPols and VPols so they don't block chainsaw's test resources.
+# Namespace-scoped Deny (matchConditions) isolates each VPol test, but other
+# VPols not under test could still reject fixtures. quiet_vpols catches that.
+quiet_cpols
+quiet_vpols
+quiet_mpols
+trap 'restore_mpols; restore_vpols; restore_cpols' EXIT
+# On upgrade jobs, CPols start at Enforce. quiet_cpols patches the resources
+# to Audit, but the kyverno admission webhook reloads asynchronously. Without
+# a settle window, chainsaw can fire before the webhook sees Audit and the old
+# Enforce action rejects test fixtures. Clean install doesn't hit this because
+# CPols start at Audit from test-values.yaml.
+#
+# There's no API to poll "has the webhook reloaded this policy" for v1 CPols
+# (unlike VPol bindings which have a pollable spec). A fixed settle window is
+# the standard approach in kyverno's own test suites.
+echo -e "${_CYN}Waiting for webhook to reconcile policy patches...${_NC}"
+sleep 5
 
 # --- Run VPol/GPol first, then MPol chainsaw after restore -----------------
 

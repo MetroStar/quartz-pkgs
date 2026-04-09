@@ -6,3 +6,6 @@ upstream:
   imagePullPolicy: "Always"
   imagePullSecrets:
     - private-registry
+  global:
+    networkPolicy:
+      enabled: true

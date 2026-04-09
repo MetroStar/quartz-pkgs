@@ -3,6 +3,11 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
+## [1.29.1-bb.2] (2026-04-08)
+### Changed
+- Enabled upstream ztunnel network policy
+- Switched test values to account for ztunnel being included in Big Bang
+
 ## [1.29.1-bb.1] (2026-03-21)
 ### Changed
 - Location of repository now https://repo1.dso.mil/big-bang/product/packages/ztunnel

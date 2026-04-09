@@ -1,9 +1,9 @@
 apiVersion: v2
-appVersion: v3.3.4
+appVersion: v3.3.6
 kubeVersion: ">=1.25.0-0"
 description: A Helm chart for Argo CD, a declarative, GitOps continuous delivery tool for Kubernetes.
 name: argocd
-version: 9.4.16-bb.0
+version: 9.4.17-bb.0
 home: https://github.com/argoproj/argo-helm
 icon: https://argo-cd.readthedocs.io/en/stable/assets/logo.png
 sources:
@@ -18,7 +18,7 @@ maintainers:
     url: https://argoproj.github.io/
 dependencies:
   - name: argo-cd
-    version: 9.4.16
+    version: 9.4.17
     repository: https://argoproj.github.io/argo-helm
     alias: upstream
   - name: redis
@@ -30,7 +30,7 @@ dependencies:
     version: "0.9.8"
     repository: "oci://registry1.dso.mil/bigbang"
   - name: bb-common
-    version: "0.14.1"
+    version: "0.14.2"
     repository: "oci://registry1.dso.mil/bigbang"
   - name: argocd-apps
     version: "2.0.4"
@@ -39,12 +39,12 @@ dependencies:
 annotations:
   bigbang.dev/maintenanceTrack: bb_integrated
   bigbang.dev/applicationVersions: |
-    - Argocd: v3.3.4
+    - Argocd: v3.3.6
   bigbang.dev/upstreamReleaseNotesMarkdown: |
     The [upstream chart's release notes](https://github.com/argoproj/argo-helm/tree/main/charts/argo-cd#changelog) may help when reviewing this package.
   helm.sh/images: |
     - name: argocd
-      image: registry1.dso.mil/ironbank/big-bang/argocd:v3.3.4
+      image: registry1.dso.mil/ironbank/big-bang/argocd:v3.3.6
     - name: base
       condition: upgradeJob.enabled
       image: registry1.dso.mil/ironbank/big-bang/base:2.1.0

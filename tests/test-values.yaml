@@ -185,3 +185,6 @@ kyvernoPolicies:
       require-non-root-user-cel:
         enabled: true
         validationFailureAction: Audit
+      require-probes-cel:
+        enabled: true
+        validationFailureAction: Audit

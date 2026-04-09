@@ -3,6 +3,12 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
+## [3.3.4-bb.41] (2026-04-09)
+
+### Added
+
+- CEL-based ValidatingPolicy: `require-probes-cel`, gated behind `celPoliciesBeta.require-probes-cel.enabled` (disabled by default). Validates that all containers define the required probes (readinessProbe, livenessProbe by default) with `periodSeconds > 0`. Configurable via `parameters.require`. Only checks `spec.containers` (init and ephemeral containers are exempt). Part of [Epic 578](https://repo1.dso.mil/groups/big-bang/-/epics/578).
+
 ## [3.3.4-bb.40] (2026-04-08)
 
 ### Added

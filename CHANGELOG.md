@@ -4,6 +4,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [9.4.17-bb.0] (2026-04-08)
+
+### Changed
+
+- Upgraded argo-cd 9.4.16 -> 9.4.17
+- Upgraded bb-common 0.14.1 -> 0.14.2
+- Upgraded registry1.dso.mil/ironbank/big-bang/argocd v3.3.4 -> v3.3.6
+
 ## [9.4.16-bb.0] (2026-03-27)
 
 ### Changed

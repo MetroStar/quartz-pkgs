@@ -4,6 +4,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [9.5.0-bb.0] (2026-04-10)
+### Changed
+- argo-cd 9.4.17 -> 9.5.0
+- gluon 0.9.8 -> 1.0.0
+
 ## [9.4.17-bb.0] (2026-04-08)
 
 ### Changed

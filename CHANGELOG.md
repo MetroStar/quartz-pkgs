@@ -3,6 +3,15 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
+## [83.4.0-bb.0] (2026-04-10)
+### Changed
+- gluon 0.9.8 -> 1.0.0
+- kube-prometheus-stack 82.18.0 -> 83.4.0
+- registry1.dso.mil/ironbank/kiwigrid/k8s-sidecar 2.5.4 -> 2.6.0
+- registry1.dso.mil/ironbank/opensource/prometheus/alertmanager v0.31.1 -> v0.32.0
+- registry1.dso.mil/ironbank/opensource/prometheus/node-exporter v1.10.2 -> v1.11.1
+- registry1.dso.mil/ironbank/opensource/prometheus/prometheus v3.11.0 -> v3.11.1
+
 ## [82.18.0-bb.0] (2026-04-05)
 ### Changed
 - bb-common 0.14.1 -> 0.14.2

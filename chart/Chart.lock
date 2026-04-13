@@ -4,7 +4,7 @@ dependencies:
   version: 0.14.2
 - name: kube-prometheus-stack
   repository: https://prometheus-community.github.io/helm-charts
-  version: 82.18.0
+  version: 83.4.0
 - name: prometheus-snmp-exporter
   repository: https://prometheus-community.github.io/helm-charts
   version: 9.13.1
@@ -13,6 +13,6 @@ dependencies:
   version: 11.9.1
 - name: gluon
   repository: oci://registry1.dso.mil/bigbang
-  version: 0.9.8
-digest: sha256:ed127ddb41bed46e24a66940d748474ef7ff933793f345cfe6dc752b15a77902
-generated: "2026-04-05T06:36:25.029574715Z"
+  version: 1.0.0
+digest: sha256:676f722d77a2409ee674335fd04847007525c2b60ba6ee7531bf88f2bc979ea9
+generated: "2026-04-10T06:36:53.148033347Z"

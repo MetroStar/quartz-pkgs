@@ -4,6 +4,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
 
+## [3.7.3-bb.2] (2026-03-20)
+### Changed
+- Added values to support openid auth via keycloak
+- Added sso Service Entry file
+
 ## [3.7.3-bb.1] (2026-03-20)
 ### Changed
 - registry1.dso.mil/ironbank/opensource/kubernetes/kubectl v1.34.5 -> v1.34.6

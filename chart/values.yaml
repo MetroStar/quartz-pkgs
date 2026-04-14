@@ -117,7 +117,7 @@ upstream:
     # -- The Keycloak image repository
     repository: registry1.dso.mil/ironbank/opensource/keycloak/keycloak
     # Overrides the Keycloak image tag whose default is the chart appVersion
-    tag: "26.5.7"
+    tag: "26.6.0"
 
   # -- SecurityContext for the entire Pod. Every container running in the Pod will inherit this SecurityContext. This might be relevant when other components of the environment inject additional containers into running Pods (service meshes are the most prominent example for this)
   podSecurityContext:
@@ -170,6 +170,8 @@ upstream:
         # -- https://www.keycloak.org/server/caching
         JAVA_OPTS_APPEND: -Djgroups.dns.query={{ include "keycloak.fullname" . }}-headless
         KC_HOSTNAME: "keycloak.dev.bigbang.mil"
+        # -- Disable async bootstrap, as keycloak will swallow startup errors when async bootstrap is enabled, which can make it difficult to debug startup issues.
+        KC_SERVER_ASYNC_BOOTSTRAP: "false"
 
   dbchecker:
     # -- If `true`, the dbchecker init container is enabled; this is incompatible with Big Bang

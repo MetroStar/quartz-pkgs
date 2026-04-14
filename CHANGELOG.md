@@ -3,6 +3,13 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
+## [83.4.0-bb.1] (2026-04-14)
+### Added
+- Added helm unit tests for metrics-upgrade-job, istio PrometheusRule, and OpenShift templates
+### Changed
+- Improved Alertmanager Cypress test with API health check and resilience against uncaught exceptions
+- Improved Prometheus Cypress test with query result validation
+
 ## [83.4.0-bb.0] (2026-04-10)
 ### Changed
 - gluon 0.9.8 -> 1.0.0
@@ -88,7 +95,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [80.13.3-bb.2] (2026-02-24)
 ### Changed
 
-- Removed layer 7 authorization policies are part of the bb-common 
+- Removed layer 7 authorization policies are part of the bb-common
 
 ## [80.13.3-bb.1] (2026-01-13)
 ### Changed

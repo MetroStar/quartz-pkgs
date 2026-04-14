@@ -1,13 +1,10 @@
 describe('Basic prometheus', function() {
   it('Visits the prometheus sign in page', function() {
-    
-    // Fetch all required variables asynchronously upfront
+
     cy.env(['prometheus_url', 'keycloak_test_enable', 'tnr_username', 'tnr_password']).then(({ prometheus_url, keycloak_test_enable, tnr_username, tnr_password }) => {
-      
+
       cy.visit(prometheus_url)
-      
-      // Checks if Keycloak_Test_Enable is set in the tests-value.yaml, should only be run for SSO
-      // Note: Env vars often come back as strings. If this evaluates incorrectly, you may need to check for === 'true'
+
       if (keycloak_test_enable === true || keycloak_test_enable === 'true') {
         cy.performKeycloakLogin(tnr_username, tnr_password)
       } else {
@@ -17,16 +14,19 @@ describe('Basic prometheus', function() {
           }
         })
       }
-      
+
       cy.wait(200)
-      
+
       cy.get('div[class="cm-line"]')
         .type('kube_node_info{enter}')
-      
-      // Run a query
+
+      // Run a query and verify it completes without error
       cy.get('button').contains("Execute")
         .click({waitForAnimations: false})
-        
+
+      // Wait for query to complete - verify no error banner appears
+      cy.wait(1000)
+      cy.get('body').should('not.contain', 'Error executing query')
     })
   })
 })

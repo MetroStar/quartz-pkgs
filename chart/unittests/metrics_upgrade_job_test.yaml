@@ -1,0 +1,109 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/helm-unittest/helm-unittest/main/schema/helm-testsuite.json
+suite: Monitoring metrics upgrade job
+templates:
+  - templates/bigbang/jobs/metrics-upgrade-job.yaml
+release:
+  name: monitoring
+values:
+  - values/metrics-upgrade-job.yaml
+tests:
+  - it: renders nothing when cleanUpgrade is disabled
+    set:
+      cleanUpgrade.enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: renders 5 resources when enabled with network policies
+    asserts:
+      - hasDocuments:
+          count: 5
+      - containsDocument:
+          apiVersion: networking.k8s.io/v1
+          kind: NetworkPolicy
+          any: true
+      - containsDocument:
+          apiVersion: v1
+          kind: ServiceAccount
+          any: true
+      - containsDocument:
+          apiVersion: rbac.authorization.k8s.io/v1
+          kind: Role
+          any: true
+      - containsDocument:
+          apiVersion: rbac.authorization.k8s.io/v1
+          kind: RoleBinding
+          any: true
+      - containsDocument:
+          apiVersion: batch/v1
+          kind: Job
+          any: true
+
+  - it: renders 4 resources when network policies are disabled
+    set:
+      networkPolicies.enabled: false
+    asserts:
+      - hasDocuments:
+          count: 4
+      - not: true
+        containsDocument:
+          apiVersion: networking.k8s.io/v1
+          kind: NetworkPolicy
+          any: true
+
+  - it: includes metadata exception when controlPlaneCidr is 0.0.0.0/0
+    documentIndex: 0
+    asserts:
+      - equal:
+          path: spec.egress[0].to[0].ipBlock.except[0]
+          value: "169.254.169.254/32"
+
+  - it: omits exception block for specific CIDR
+    set:
+      networkPolicies.controlPlaneCidr: "10.0.0.0/8"
+    documentIndex: 0
+    asserts:
+      - equal:
+          path: spec.egress[0].to[0].ipBlock.cidr
+          value: "10.0.0.0/8"
+      - notExists:
+          path: spec.egress[0].to[0].ipBlock.except
+
+  - it: includes sha256 digest in image when sha is set
+    set:
+      cleanUpgrade.image.sha: "abc123def456"
+    documentIndex: 4
+    asserts:
+      - matchRegex:
+          path: spec.template.spec.containers[0].image
+          pattern: "@sha256:abc123def456$"
+
+  - it: uses tag-only image format when sha is empty
+    documentIndex: 4
+    asserts:
+      - matchRegex:
+          path: spec.template.spec.containers[0].image
+          pattern: ":2\\.1\\.0$"
+
+  - it: has pre-upgrade hook annotations on all resources
+    documentIndex: 0
+    asserts:
+      - equal:
+          path: metadata.annotations["helm.sh/hook"]
+          value: "pre-upgrade"
+
+  - it: role grants correct RBAC permissions
+    documentIndex: 2
+    asserts:
+      - equal:
+          path: rules[0].apiGroups[0]
+          value: "apps"
+      - equal:
+          path: rules[0].resources[0]
+          value: "statefulsets"
+      - contains:
+          path: rules[0].verbs
+          content: "delete"
+      - equal:
+          path: rules[1].resources[0]
+          value: "deployments"

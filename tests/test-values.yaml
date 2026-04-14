@@ -188,3 +188,6 @@ kyvernoPolicies:
       require-probes-cel:
         enabled: true
         validationFailureAction: Audit
+      require-ro-rootfs-cel:
+        enabled: true
+        validationFailureAction: Audit

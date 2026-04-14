@@ -19,9 +19,10 @@ FAIL=0
 # test-values.yaml sets ENABLED_CPOLS as an environmental variable
 POLICIES=($ENABLED_CPOLS)
 
-# Ensure deployed VPols can't interfere with CPol enforce/audit testing
+# Ensure deployed VPols and MPols can't interfere with CPol enforce/audit testing
 quiet_vpols
-trap restore_vpols EXIT
+quiet_mpols
+trap 'restore_mpols; restore_vpols' EXIT
 
 #######################################
 

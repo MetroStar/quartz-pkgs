@@ -7,8 +7,6 @@ kind: Test
 metadata:
   name: require-labels-cel
 spec:
-  deletionPropagationPolicy: Background
-  forceTerminationGracePeriod: 5s
   timeouts:
     cleanup: 2m
   steps:
@@ -27,21 +25,24 @@ spec:
              - Deny
             matchConditions:
               - name: scope-to-test-ns
-                expression: "object.metadata.namespace == '($namespace)'"
+                expression: (cel; "object.metadata.namespace == '" + string(bindings.resolve("namespace")) + "'")
     - assert:
         file: policy-ready.yaml
-    - sleep:
-        duration: 5s
   - name: step-02
     try:
     - apply:
+        dryRun: true
         expect:
         - check:
             ($error != null): true
+            (contains($error, 'validate.kyverno.svc')): true
+            (contains($error, 'require-labels-cel')): true
         file: pod-bad.yaml
     # Skip the live bad Deployment deny here. This path has been flaky under
     # Chainsaw retries, while `kyverno test` already proves the autogen deny.
     - apply:
+        dryRun: true
         file: pod-good.yaml
     - apply:
+        dryRun: true
         file: podcontroller-good.yaml

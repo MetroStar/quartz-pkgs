@@ -4,8 +4,8 @@ metadata:
   name: goodpod
   labels:
     app.kubernetes.io/name: myapp
-    app.kubernetes.io/instance: myapp
     app.kubernetes.io/version: v1
+    app.kubernetes.io/component: frontend
 spec:
   containers:
   - name: container01

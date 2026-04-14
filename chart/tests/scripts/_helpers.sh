@@ -303,6 +303,74 @@ restore_mpols() {
   QUIETED_MPOLS=()
 }
 
+QUIET_CPOLS_DURING_CEL_TESTS=(
+  "add-default-capability-drop"
+  "add-default-securitycontext"
+)
+
+# Add a precondition to each rule in the QUIET_CPOLS_DURING_CEL_TESTS allowlist
+# that skips chainsaw-* namespaces. CPol mutate rules ignore
+# validationFailureAction (which only governs validate rules), so quiet_cpols
+# can't defang them. Populates SAVED_CPOL_MUTATE_PRECONDITIONS for
+# restore_mutating_cpols.
+quiet_mutating_cpols() {
+  declare -gA SAVED_CPOL_MUTATE_PRECONDITIONS
+
+  echo -e "${_CYN}Setup: Patch mutating cpols to skip chainsaw-* namespaces${_NC}"
+  local skip_pc
+  skip_pc='{"all":[{"key":"{{ starts_with(request.namespace || `\"\"`, `\"chainsaw-\"`) }}","operator":"Equals","value":false}]}'
+
+  for cpol in "${QUIET_CPOLS_DURING_CEL_TESTS[@]}"; do
+    if ! kubectl get cpol "$cpol" >/dev/null 2>&1; then
+      continue
+    fi
+    local rule_indices
+    rule_indices=$(kubectl get cpol "$cpol" -o json \
+      | jq -r '[.spec.rules[] | has("mutate")] | to_entries[] | select(.value) | .key')
+    for idx in $rule_indices; do
+      local key="${cpol}/${idx}"
+      # Save current preconditions; jq returns 'null' if absent.
+      SAVED_CPOL_MUTATE_PRECONDITIONS[$key]=$(kubectl get cpol "$cpol" -o json \
+        | jq -c ".spec.rules[$idx].preconditions // null")
+      # `replace` if the field already exists, otherwise `add`. Tried in that
+      # order because `replace` errors when the path is absent.
+      if ! kubectl patch cpol "$cpol" --type=json \
+           -p "[{\"op\":\"replace\",\"path\":\"/spec/rules/${idx}/preconditions\",\"value\":${skip_pc}}]" 2>/dev/null; then
+        if ! kubectl patch cpol "$cpol" --type=json \
+             -p "[{\"op\":\"add\",\"path\":\"/spec/rules/${idx}/preconditions\",\"value\":${skip_pc}}]"; then
+          echo -e "${_RED}ERROR: could not patch ${cpol} rule ${idx}, aborting${_NC}"
+          return 1
+        fi
+      fi
+    done
+  done
+}
+
+# Restore CPol mutate-rule preconditions from SAVED_CPOL_MUTATE_PRECONDITIONS.
+# Called from EXIT traps; continues on failure.
+restore_mutating_cpols() {
+  if ! declare -p SAVED_CPOL_MUTATE_PRECONDITIONS >/dev/null 2>&1; then return 0; fi
+  if [[ ${#SAVED_CPOL_MUTATE_PRECONDITIONS[@]} -eq 0 ]]; then return 0; fi
+  echo -e "${_CYN}Cleanup: Restore mutating cpol preconditions${_NC}"
+  for key in "${!SAVED_CPOL_MUTATE_PRECONDITIONS[@]}"; do
+    local cpol="${key%/*}"
+    local idx="${key##*/}"
+    local original="${SAVED_CPOL_MUTATE_PRECONDITIONS[$key]}"
+    if [[ "$original" == "null" || -z "$original" ]]; then
+      if ! kubectl patch cpol "$cpol" --type=json \
+           -p "[{\"op\":\"remove\",\"path\":\"/spec/rules/${idx}/preconditions\"}]" 2>/dev/null; then
+        echo -e "${_YEL}Cleanup: could not remove preconditions on ${cpol} rule ${idx}, continuing${_NC}"
+      fi
+    else
+      if ! kubectl patch cpol "$cpol" --type=json \
+           -p "[{\"op\":\"replace\",\"path\":\"/spec/rules/${idx}/preconditions\",\"value\":${original}}]"; then
+        echo -e "${_YEL}Cleanup: could not restore preconditions on ${cpol} rule ${idx}, continuing${_NC}"
+      fi
+    fi
+  done
+  unset SAVED_CPOL_MUTATE_PRECONDITIONS
+}
+
 # --- Timing ----------------------------------------------------------------
 # Prints a UTC timestamp each time a script sources this file (or when gluon
 # runs it directly). Diff consecutive timestamps to measure script duration.

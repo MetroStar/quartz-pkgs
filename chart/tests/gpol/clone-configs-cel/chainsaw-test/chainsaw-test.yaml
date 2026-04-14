@@ -8,8 +8,6 @@ metadata:
   creationTimestamp: null
   name: clone-configs-cel
 spec:
-  deletionPropagationPolicy: Background
-  forceTerminationGracePeriod: 5s
   timeouts:
     cleanup: 2m
   steps:
@@ -45,6 +43,7 @@ spec:
     - name: step-03-cleanup
       try:
         - delete:
+            timeout: 2m
             ref:
               apiVersion: v1
               kind: Namespace

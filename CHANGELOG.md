@@ -3,6 +3,13 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
+## [1.29.2-bb.0] (2026-04-14)
+### Changed
+- bb-common 0.14.1 -> 0.14.2
+- istiod 1.29.1 -> 1.29.2
+- registry1.dso.mil/ironbank/opensource/istio/pilot 1.29.1 -> 1.29.2
+- registry1.dso.mil/ironbank/opensource/istio/proxyv2 1.29.1 -> 1.29.2
+
 ## [1.29.1-bb.0] (2026-03-11)
 ### Changed
 - istiod 1.29.0 -> 1.29.1

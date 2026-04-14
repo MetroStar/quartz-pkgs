@@ -122,4 +122,4 @@ upstream:
 
   global:
     hub: registry1.dso.mil/ironbank/opensource/istio
-    tag: 1.29.1
+    tag: 1.29.2

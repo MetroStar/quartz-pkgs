@@ -1,7 +1,7 @@
 apiVersion: v2
 name: keycloak
-version: 7.1.9-bb.1
-appVersion: 26.5.7
+version: 7.1.9-bb.2
+appVersion: 26.6.0
 description: Keycloak.X - Open Source Identity and Access Management for Modern Applications and Services
 keywords:
 - sso
@@ -34,11 +34,11 @@ dependencies:
   - child: image
     parent: keycloakx.image
 - name: postgresql
-  version: 18.5.15
+  version: 18.5.17
   repository: oci://registry-1.docker.io/bitnamicharts
   condition: postgresql.enabled
 - name: gluon
-  version: 0.9.8
+  version: 1.0.0
   repository: oci://registry1.dso.mil/bigbang
 - name: bb-common
   version: 0.14.2
@@ -46,10 +46,10 @@ dependencies:
 annotations:
   bigbang.dev/maintenanceTrack: bb_integrated
   bigbang.dev/applicationVersions: |
-    - Keycloak: 26.5.7
+    - Keycloak: 26.6.0
   helm.sh/images: |
     - name: keycloak
-      image: registry1.dso.mil/ironbank/opensource/keycloak/keycloak:26.5.7
+      image: registry1.dso.mil/ironbank/opensource/keycloak/keycloak:26.6.0
     - name: postgresql
       condition: postgresql.enabled
       image: registry1.dso.mil/ironbank/bitnami/postgres:17.4.0

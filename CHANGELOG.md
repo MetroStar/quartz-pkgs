@@ -4,6 +4,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [7.1.9-bb.2] (2026-04-13)
+### Changed
+- gluon 0.9.8 -> 1.0.0
+- postgresql 18.5.15 -> 18.5.17
+- registry1.dso.mil/ironbank/opensource/keycloak/keycloak 26.5.7 -> 26.6.0
+
 ## [7.1.9-bb.1] (2026-04-04)
 ### Changed
 - bb-common 0.14.1 -> 0.14.2

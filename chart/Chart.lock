@@ -1,9 +1,9 @@
 dependencies:
 - name: istiod
   repository: https://istio-release.storage.googleapis.com/charts
-  version: 1.29.1
+  version: 1.29.2
 - name: bb-common
   repository: oci://registry1.dso.mil/bigbang
-  version: 0.14.1
-digest: sha256:ae917d557d17c6d267303d4ddbb79a56d43fc39b0f07ce2aa17c6ba9178673fc
-generated: "2026-03-11T14:34:46.524642786Z"
+  version: 0.14.2
+digest: sha256:e747f0d8491e1de3f2a819f7390761deda03c8d95ef9f1662cdf1220838e7279
+generated: "2026-04-14T06:22:45.115143839Z"

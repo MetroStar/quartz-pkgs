@@ -12,9 +12,9 @@ spec:
       labels:
         app: app
       annotations:
-        kubernetes.io/name: myapp
-        kubernetes.io/version: v1
-        kubernetes.io/component: frontend
+        app.kubernetes.io/name: myapp
+        app.kubernetes.io/version: v1
+        app.kubernetes.io/component: frontend
     spec:
       containers:
         - name: container01

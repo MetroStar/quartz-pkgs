@@ -10,8 +10,6 @@ metadata:
   creationTimestamp: null
   name: add-default-securitycontext-cel
 spec:
-  deletionPropagationPolicy: Background
-  forceTerminationGracePeriod: 5s
   timeouts:
     cleanup: 2m
   steps:

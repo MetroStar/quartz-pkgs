@@ -3,6 +3,12 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
+## [3.3.4-bb.42] (2026-04-15)
+
+### Added
+
+- Various stability improvements in the chainsaw tests.
+
 ## [3.3.4-bb.41] (2026-04-09)
 
 ### Added

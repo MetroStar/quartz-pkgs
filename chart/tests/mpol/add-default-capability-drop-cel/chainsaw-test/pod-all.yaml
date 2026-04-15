@@ -3,10 +3,12 @@ kind: Pod
 metadata:
   name: all-pod
 spec:
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 0
   containers:
     - name: test
       image: registry1.dso.mil/ironbank/redhat/ubi/ubi9-micro:9.7
-      command: ["sleep", "30"]
+      command: ["true"]
       securityContext:
         capabilities:
           drop:

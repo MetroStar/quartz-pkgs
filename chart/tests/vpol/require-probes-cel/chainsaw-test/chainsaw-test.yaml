@@ -4,8 +4,6 @@ kind: Test
 metadata:
   name: require-probes-cel
 spec:
-  deletionPropagationPolicy: Background
-  forceTerminationGracePeriod: 5s
   timeouts:
     cleanup: 2m
   steps:
@@ -24,20 +22,23 @@ spec:
              - Deny
             matchConditions:
               - name: scope-to-test-ns
-                expression: "object.metadata.namespace == '($namespace)'"
+                expression: (cel; "object.metadata.namespace == '" + string(bindings.resolve("namespace")) + "'")
     - assert:
         file: policy-ready.yaml
-    - sleep:
-        duration: 5s
   - name: step-02
     try:
     - apply:
+        dryRun: true
         expect:
         - check:
             ($error != null): true
+            (contains($error, 'validate.kyverno.svc')): true
+            (contains($error, 'require-probes-cel')): true
         file: pod-bad.yaml
     # controller negative coverage is in kyverno-test
     - apply:
+        dryRun: true
         file: pod-good.yaml
     - apply:
+        dryRun: true
         file: podcontroller-good.yaml

@@ -160,7 +160,8 @@ fi
 quiet_cpols
 quiet_vpols
 quiet_mpols
-trap 'restore_mpols; restore_vpols; restore_cpols' EXIT
+quiet_mutating_cpols
+trap 'restore_mutating_cpols; restore_mpols; restore_vpols; restore_cpols' EXIT
 # On upgrade jobs, CPols start at Enforce. quiet_cpols patches the resources
 # to Audit, but the kyverno admission webhook reloads asynchronously. Without
 # a settle window, chainsaw can fire before the webhook sees Audit and the old
@@ -173,7 +174,7 @@ trap 'restore_mpols; restore_vpols; restore_cpols' EXIT
 echo -e "${_CYN}Waiting for webhook to reconcile policy patches...${_NC}"
 sleep 5
 
-# --- Run VPol/GPol first, then MPol chainsaw after restore -----------------
+# --- Run VPol, then GPol, then MPol chainsaw after restore -----------------
 
 if [[ ${#vpol_test_dirs[@]} -eq 0 && ${#mpol_test_dirs[@]} -eq 0 && ${#gpol_test_dirs[@]} -eq 0 ]]; then
   echo "FAIL: no chainsaw-test directories found for any deployed policy."
@@ -184,15 +185,24 @@ if [[ ${#vpol_test_dirs[@]} -eq 0 && ${#mpol_test_dirs[@]} -eq 0 && ${#gpol_test
   exit 1
 fi
 
-# Run VPol + GPol live tests first while MPols are quiet.
-vg_total=$(( ${#vpol_test_dirs[@]} + ${#gpol_test_dirs[@]} ))
-if [[ ${vg_total} -gt 0 ]]; then
-  echo "==> chainsaw: running ${vg_total} vpol/gpol test(s)"
-  if ! chainsaw test --parallel 2 --apply-timeout 30s --delete-timeout 30s "${vpol_test_dirs[@]}" "${gpol_test_dirs[@]}"; then
-    echo "==> ${vg_total} vpol/gpol chainsaw test(s) run, FAILURES detected"
+# Run VPol live tests first while MPols are quiet.
+if [[ ${#vpol_test_dirs[@]} -gt 0 ]]; then
+  echo "==> chainsaw: running ${#vpol_test_dirs[@]} vpol test(s)"
+  if ! chainsaw test --parallel 8 --apply-timeout 30s --delete-timeout 30s "${vpol_test_dirs[@]}"; then
+    echo "==> ${#vpol_test_dirs[@]} vpol chainsaw test(s) run, FAILURES detected"
     exit 1
   fi
-  echo "==> ${vg_total} vpol/gpol chainsaw test(s) run, 0 failures"
+  echo "==> ${#vpol_test_dirs[@]} vpol chainsaw test(s) run, 0 failures"
+fi
+
+# Run GPol live tests next, still while MPols are quiet.
+if [[ ${#gpol_test_dirs[@]} -gt 0 ]]; then
+  echo "==> chainsaw: running ${#gpol_test_dirs[@]} gpol test(s)"
+  if ! chainsaw test --parallel 1 --apply-timeout 30s --delete-timeout 30s "${gpol_test_dirs[@]}"; then
+    echo "==> ${#gpol_test_dirs[@]} gpol chainsaw test(s) run, FAILURES detected"
+    exit 1
+  fi
+  echo "==> ${#gpol_test_dirs[@]} gpol chainsaw test(s) run, 0 failures"
 fi
 
 # Re-enable MPols, give the webhook time to reconcile, then run their suites.
@@ -204,7 +214,7 @@ if [[ ${#mpol_test_dirs[@]} -gt 0 ]]; then
   echo -e "${_CYN}Waiting for mpol webhook to reconcile restored matchConditions...${_NC}"
   sleep 5
   echo "==> chainsaw: running ${#mpol_test_dirs[@]} mpol test(s)"
-  if ! chainsaw test --parallel 2 --apply-timeout 30s --delete-timeout 30s "${mpol_test_dirs[@]}"; then
+  if ! chainsaw test --parallel 1 --apply-timeout 30s --delete-timeout 30s "${mpol_test_dirs[@]}"; then
     echo "==> ${#mpol_test_dirs[@]} mpol chainsaw test(s) run, FAILURES detected"
     exit 1
   fi

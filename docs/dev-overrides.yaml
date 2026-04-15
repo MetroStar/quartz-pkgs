@@ -200,10 +200,10 @@ celPoliciesBeta:
     validationFailureAction: Audit
     parameters:
       require:
-        - key: "kubernetes\\.io/name"
-        - key: "kubernetes\\.io/version"
+        - key: "app\\.kubernetes\\.io/name"
+        - key: "app\\.kubernetes\\.io/version"
           value: v1
-        - key: "kubernetes\\.io/component"
+        - key: "app\\.kubernetes\\.io/component"
           value: "frontend|backend"
   require-cpu-limit-cel:
     enabled: true
@@ -216,10 +216,10 @@ celPoliciesBeta:
     validationFailureAction: Audit
     parameters:
       require:
-        - key: "kubernetes\\.io/name"
-        - key: "kubernetes\\.io/version"
+        - key: "app\\.kubernetes\\.io/name"
+        - key: "app\\.kubernetes\\.io/version"
           value: v1
-        - key: "kubernetes\\.io/component"
+        - key: "app\\.kubernetes\\.io/component"
           value: "frontend|backend"
   require-memory-limit-cel:
     enabled: true

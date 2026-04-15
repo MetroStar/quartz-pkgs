@@ -43,82 +43,81 @@ spec:
     {{- toYaml . | nindent 4 }}
     {{- end }}
   {{- end }}
-  {{/* `map()` is the CEL-era replacement for the CPol foreach loops.
-         We split containers/initContainers/ephemeralContainers into separate
-         mutations so absent lists stay absent — returning `[]` would add empty
-         lists that the CPol never created. Preserve an existing drop list when
-         it already contains `ALL`; otherwise replace it with `["ALL"]` to
-         match the legacy CPol's drop-field behavior. */}}
   mutations:
-    - patchType: ApplyConfiguration
-      applyConfiguration:
-        expression: >-
-          Object{
-            spec: Object.spec{
-              containers: object.spec.containers.map(container,
-                Object.spec.containers{
-                  name: container.name,
-                  securityContext: Object.spec.containers.securityContext{
-                    capabilities: Object.spec.containers.securityContext.capabilities{
-                      drop:
-                        has(container.securityContext) &&
-                        has(container.securityContext.capabilities) &&
-                        has(container.securityContext.capabilities.drop) &&
-                        container.securityContext.capabilities.drop.exists(drop, drop == "ALL")
-                        ? container.securityContext.capabilities.drop
-                        : ["ALL"]
-                    }
-                  }
+    - patchType: JSONPatch
+      jsonPatch:
+        expression: |
+          object.spec.containers.map(c,
+            !c.?securityContext.?capabilities.?drop.orValue([]).exists(d, d == "ALL") ?
+              (has(c.securityContext) && has(c.securityContext.capabilities) ?
+                JSONPatch{
+                  op: "add",
+                  path: "/spec/containers/" + string(object.spec.containers.indexOf(c)) + "/securityContext/capabilities/drop",
+                  value: ["ALL"]
                 }
-              )
-            }
-          }
-    - patchType: ApplyConfiguration
-      applyConfiguration:
-        expression: >-
+              : has(c.securityContext) ?
+                JSONPatch{
+                  op: "add",
+                  path: "/spec/containers/" + string(object.spec.containers.indexOf(c)) + "/securityContext/capabilities",
+                  value: {"drop": ["ALL"]}
+                }
+              : JSONPatch{
+                  op: "add",
+                  path: "/spec/containers/" + string(object.spec.containers.indexOf(c)) + "/securityContext",
+                  value: {"capabilities": {"drop": ["ALL"]}}
+                })
+            : null
+          ).filter(p, p != null)
+    - patchType: JSONPatch
+      jsonPatch:
+        expression: |
           has(object.spec.initContainers) ?
-          Object{
-            spec: Object.spec{
-              initContainers: object.spec.initContainers.map(container,
-                Object.spec.initContainers{
-                  name: container.name,
-                  securityContext: Object.spec.initContainers.securityContext{
-                    capabilities: Object.spec.initContainers.securityContext.capabilities{
-                      drop:
-                        has(container.securityContext) &&
-                        has(container.securityContext.capabilities) &&
-                        has(container.securityContext.capabilities.drop) &&
-                        container.securityContext.capabilities.drop.exists(drop, drop == "ALL")
-                        ? container.securityContext.capabilities.drop
-                        : ["ALL"]
-                    }
-                  }
+          object.spec.initContainers.map(c,
+            !c.?securityContext.?capabilities.?drop.orValue([]).exists(d, d == "ALL") ?
+              (has(c.securityContext) && has(c.securityContext.capabilities) ?
+                JSONPatch{
+                  op: "add",
+                  path: "/spec/initContainers/" + string(object.spec.initContainers.indexOf(c)) + "/securityContext/capabilities/drop",
+                  value: ["ALL"]
                 }
-              )
-            }
-          } : Object{}
-    - patchType: ApplyConfiguration
-      applyConfiguration:
-        expression: >-
+              : has(c.securityContext) ?
+                JSONPatch{
+                  op: "add",
+                  path: "/spec/initContainers/" + string(object.spec.initContainers.indexOf(c)) + "/securityContext/capabilities",
+                  value: {"drop": ["ALL"]}
+                }
+              : JSONPatch{
+                  op: "add",
+                  path: "/spec/initContainers/" + string(object.spec.initContainers.indexOf(c)) + "/securityContext",
+                  value: {"capabilities": {"drop": ["ALL"]}}
+                })
+            : null
+          ).filter(p, p != null)
+          : []
+    - patchType: JSONPatch
+      jsonPatch:
+        expression: |
           has(object.spec.ephemeralContainers) ?
-          Object{
-            spec: Object.spec{
-              ephemeralContainers: object.spec.ephemeralContainers.map(container,
-                Object.spec.ephemeralContainers{
-                  name: container.name,
-                  securityContext: Object.spec.ephemeralContainers.securityContext{
-                    capabilities: Object.spec.ephemeralContainers.securityContext.capabilities{
-                      drop:
-                        has(container.securityContext) &&
-                        has(container.securityContext.capabilities) &&
-                        has(container.securityContext.capabilities.drop) &&
-                        container.securityContext.capabilities.drop.exists(drop, drop == "ALL")
-                        ? container.securityContext.capabilities.drop
-                        : ["ALL"]
-                    }
-                  }
+          object.spec.ephemeralContainers.map(c,
+            !c.?securityContext.?capabilities.?drop.orValue([]).exists(d, d == "ALL") ?
+              (has(c.securityContext) && has(c.securityContext.capabilities) ?
+                JSONPatch{
+                  op: "add",
+                  path: "/spec/ephemeralContainers/" + string(object.spec.ephemeralContainers.indexOf(c)) + "/securityContext/capabilities/drop",
+                  value: ["ALL"]
                 }
-              )
-            }
-          } : Object{}
+              : has(c.securityContext) ?
+                JSONPatch{
+                  op: "add",
+                  path: "/spec/ephemeralContainers/" + string(object.spec.ephemeralContainers.indexOf(c)) + "/securityContext/capabilities",
+                  value: {"drop": ["ALL"]}
+                }
+              : JSONPatch{
+                  op: "add",
+                  path: "/spec/ephemeralContainers/" + string(object.spec.ephemeralContainers.indexOf(c)) + "/securityContext",
+                  value: {"capabilities": {"drop": ["ALL"]}}
+                })
+            : null
+          ).filter(p, p != null)
+          : []
 {{- end -}}

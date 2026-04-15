@@ -14,8 +14,8 @@ kind: Pod
 metadata:
   name: badpod-missing-name
   annotations:
-    kubernetes.io/version: v1
-    kubernetes.io/component: frontend
+    app.kubernetes.io/version: v1
+    app.kubernetes.io/component: frontend
 spec:
   containers:
   - name: container01
@@ -26,9 +26,9 @@ kind: Pod
 metadata:
   name: badpod-wrong-version
   annotations:
-    kubernetes.io/name: myapp
-    kubernetes.io/version: v2
-    kubernetes.io/component: frontend
+    app.kubernetes.io/name: myapp
+    app.kubernetes.io/version: v2
+    app.kubernetes.io/component: frontend
 spec:
   containers:
   - name: container01
@@ -39,8 +39,8 @@ kind: Pod
 metadata:
   name: badpod-missing-version
   annotations:
-    kubernetes.io/name: myapp
-    kubernetes.io/component: backend
+    app.kubernetes.io/name: myapp
+    app.kubernetes.io/component: backend
 spec:
   containers:
   - name: container01
@@ -51,9 +51,9 @@ kind: Pod
 metadata:
   name: badpod-empty-name
   annotations:
-    kubernetes.io/name: ""
-    kubernetes.io/version: v1
-    kubernetes.io/component: frontend
+    app.kubernetes.io/name: ""
+    app.kubernetes.io/version: v1
+    app.kubernetes.io/component: frontend
 spec:
   containers:
   - name: container01
@@ -64,9 +64,9 @@ kind: Pod
 metadata:
   name: badpod-regex-no-match
   annotations:
-    kubernetes.io/name: myapp
-    kubernetes.io/version: v1
-    kubernetes.io/component: middleware
+    app.kubernetes.io/name: myapp
+    app.kubernetes.io/version: v1
+    app.kubernetes.io/component: middleware
 spec:
   containers:
   - name: container01
@@ -78,9 +78,9 @@ kind: Pod
 metadata:
   name: goodpod-frontend
   annotations:
-    kubernetes.io/name: myapp
-    kubernetes.io/version: v1
-    kubernetes.io/component: frontend
+    app.kubernetes.io/name: myapp
+    app.kubernetes.io/version: v1
+    app.kubernetes.io/component: frontend
 spec:
   containers:
   - name: container01
@@ -91,9 +91,9 @@ kind: Pod
 metadata:
   name: goodpod-backend
   annotations:
-    kubernetes.io/name: otherapp
-    kubernetes.io/version: v1
-    kubernetes.io/component: backend
+    app.kubernetes.io/name: otherapp
+    app.kubernetes.io/version: v1
+    app.kubernetes.io/component: backend
 spec:
   containers:
   - name: container01
@@ -104,9 +104,9 @@ kind: Pod
 metadata:
   name: goodpod-with-extras
   annotations:
-    kubernetes.io/name: myapp
-    kubernetes.io/version: v1
-    kubernetes.io/component: frontend
+    app.kubernetes.io/name: myapp
+    app.kubernetes.io/version: v1
+    app.kubernetes.io/component: frontend
     extra: irrelevant
 spec:
   containers:
@@ -147,9 +147,9 @@ spec:
       labels:
         app: app
       annotations:
-        kubernetes.io/name: myapp
-        kubernetes.io/version: v1
-        kubernetes.io/component: frontend
+        app.kubernetes.io/name: myapp
+        app.kubernetes.io/version: v1
+        app.kubernetes.io/component: frontend
     spec:
       containers:
       - name: container01

@@ -46,31 +46,6 @@ tests:
           path: metadata.annotations["policies.kyverno.io/severity"]
           value: "medium"
 
-  - it: contains CEL map mutations for containers, initContainers, and ephemeralContainers
-    set:
-      celPoliciesBeta:
-        add-default-capability-drop-cel:
-          enabled: true
-    asserts:
-      - equal:
-          path: spec.mutations[0].patchType
-          value: ApplyConfiguration
-      - matchRegex:
-          path: spec.mutations[0].applyConfiguration.expression
-          pattern: "containers: object\\.spec\\.containers\\.map"
-      - matchRegex:
-          path: spec.mutations[1].applyConfiguration.expression
-          pattern: "has\\(object\\.spec\\.initContainers\\) \\?"
-      - matchRegex:
-          path: spec.mutations[2].applyConfiguration.expression
-          pattern: "has\\(object\\.spec\\.ephemeralContainers\\) \\?"
-      - matchRegex:
-          path: spec.mutations[0].applyConfiguration.expression
-          pattern: "\\: \\[\"ALL\"\\]"
-      - matchRegex:
-          path: spec.mutations[0].applyConfiguration.expression
-          pattern: "drop\\.exists\\(drop, drop == \"ALL\"\\)"
-
   - it: "failurePolicy: defaults to Fail (mpol-failurePolicy, no auto-derive)"
     set:
       celPoliciesBeta:

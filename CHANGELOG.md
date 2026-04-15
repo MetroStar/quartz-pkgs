@@ -5,6 +5,9 @@ and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
+## [1.5.1-bb.1] (2026-04-15)
+### Added
+- Add bigbang.dev/maintenanceTrack annotation
 
 ## [1.5.1-bb.0] (2026-04-06)
 ### Changed

@@ -1,0 +1,41 @@
+# Test case: Multiple ClusterRoles and ClusterRoleBindings with Group subjects
+# This tests the RBAC template with multiple CRs to verify proper YAML document separators
+# and correct apiGroup field name in ClusterRoleBinding subjects (issue #81)
+bigbang:
+  rbac:
+    enabled: true
+    clusterRoles:
+      - name: headlamp-readonly
+        create: true
+        rules:
+          - apiGroups: [""]
+            resources:
+              - pods
+              - services
+              - configmaps
+              - namespaces
+            verbs: ["get", "list", "watch"]
+          - apiGroups: ["apps"]
+            resources:
+              - deployments
+              - statefulsets
+            verbs: ["get", "list", "watch"]
+      - name: headlamp-developer
+        create: true
+        rules:
+          - apiGroups: [""]
+            resources:
+              - pods
+              - services
+            verbs: ["get", "list", "watch", "create", "update", "delete"]
+    clusterRoleBindings:
+      - name: headlamp-keycloak-readonly
+        roleRef: headlamp-readonly
+        subjects:
+          - kind: Group
+            name: "headlamp-readers"
+      - name: headlamp-keycloak-admin
+        roleRef: cluster-admin
+        subjects:
+          - kind: Group
+            name: "headlamp-admins"

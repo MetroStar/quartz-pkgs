@@ -197,3 +197,9 @@ kyvernoPolicies:
         parameters:
           allow:
             - '192\.168\.0\.1'
+      restrict-image-registries-cel:
+        enabled: true
+        validationFailureAction: Audit
+        parameters:
+          allow:
+            - registry1.dso.mil/

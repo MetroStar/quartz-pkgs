@@ -14,7 +14,7 @@ metadata:
   name: {{ printf "%s" $r.name | trunc 63 | trimSuffix "-" }}
 rules:
 {{- toYaml $rules | nindent 2 }}
-{{- end }}
+{{ end }}
 {{- end }}
 {{- range $b := (.Values.bigbang.rbac.clusterRoleBindings | default list) }}
 ---
@@ -34,7 +34,7 @@ subjects:
   namespace: {{ default $.Release.Namespace $s.namespace }}
   {{- else if or (eq $s.kind "Group") (eq $s.kind "User") }}
   name: {{ $s.name }}
-  apiGroups: rbac.authorization.k8s.io
+  apiGroup: rbac.authorization.k8s.io
   {{- end }}
 {{- end }}
 {{- end }}

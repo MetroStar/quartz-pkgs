@@ -236,3 +236,9 @@ celPoliciesBeta:
   require-ro-rootfs-cel:
     enabled: true
     validationFailureAction: Audit
+  restrict-external-ips-cel:
+    enabled: true
+    validationFailureAction: Audit
+    parameters:
+      allow:
+        - '192\.168\.0\.1'

@@ -22,7 +22,9 @@
 #   Each test gets a transient policy.yaml rendered next to chainsaw-test/.
 #   All rendered files are cleaned up on exit (even on failure) via trap.
 #
-# Usage: tests/scripts/vpol-chainsaw-test.sh
+# Usage: tests/scripts/vpol-chainsaw-test.sh [policy-name]
+#   policy-name: optional; if given, only that policy's chainsaw test runs.
+#                Must match the directory name under chart/tests/vpol/.
 # ---------------------------------------------------------------------------
 set -euo pipefail
 
@@ -30,6 +32,8 @@ REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 CHART_DIR="${REPO_ROOT}/chart"
 TESTS_DIR="${REPO_ROOT}/chart/tests/vpol"
 TEST_VALUES="${REPO_ROOT}/tests/test-values.yaml"
+
+FILTER="${1:-}"
 
 failures=0
 tested=0
@@ -47,6 +51,10 @@ trap cleanup EXIT
 
 for test_dir in $(find "${TESTS_DIR}" -name 'chainsaw-test' -type d 2>/dev/null); do
   policy_dir="$(dirname "${test_dir}")"
+
+  if [[ -n "${FILTER}" && "$(basename "${policy_dir}")" != "${FILTER}" ]]; then
+    continue
+  fi
 
   # The policy name comes from the sibling kyverno-test.yaml, which is the
   # single source of truth shared by both the kyverno CLI and chainsaw tests.
@@ -97,7 +105,11 @@ done
 # --- Summary --------------------------------------------------------------
 
 if [[ "${tested}" -eq 0 ]]; then
-  echo "ERROR: no VPol chainsaw-test directories found under ${TESTS_DIR}"
+  if [[ -n "${FILTER}" ]]; then
+    echo "ERROR: no VPol chainsaw-test directory matched '${FILTER}' under ${TESTS_DIR}"
+  else
+    echo "ERROR: no VPol chainsaw-test directories found under ${TESTS_DIR}"
+  fi
   exit 1
 fi
 

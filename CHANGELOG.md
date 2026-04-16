@@ -3,6 +3,12 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
+## [3.3.4-bb.44] (2026-04-16)
+
+### Added
+
+- CEL-based ValidatingPolicy: `restrict-external-ips-cel`, gated behind `celPoliciesBeta.restrict-external-ips-cel.enabled` (disabled by default). Validates Service `spec.externalIPs` against an allow-list using RE2 regexes (auto-anchored with `^` and `$` so plain strings are exact matches). Part of [Epic 578](https://repo1.dso.mil/groups/big-bang/-/epics/578).
+
 ## [3.3.4-bb.43] (2026-04-15)
 
 ### Added

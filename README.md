@@ -1,7 +1,7 @@
 <!-- Warning: Do not manually edit this file. See notes on gluon + helm-docs at the end of this file for more information. -->
 # sonarqube
 
-![Version: 2025.6.1-bb.4](https://img.shields.io/badge/Version-2025.6.1--bb.4-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2025.6.1](https://img.shields.io/badge/AppVersion-2025.6.1-informational?style=flat-square) ![Maintenance Track: bb_integrated](https://img.shields.io/badge/Maintenance_Track-bb_integrated-green?style=flat-square)
+![Version: 2026.2.1-bb.0](https://img.shields.io/badge/Version-2026.2.1--bb.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2026.2.1](https://img.shields.io/badge/AppVersion-2026.2.1-informational?style=flat-square) ![Maintenance Track: bb_integrated](https://img.shields.io/badge/Maintenance_Track-bb_integrated-green?style=flat-square)
 
 SonarQube is a self-managed, automatic code review tool that systematically helps you deliver clean code. As a core element of our Sonar solution, SonarQube integrates into your existing workflow and detects issues in your code to help you perform continuous code inspections of your projects. The tool analyses 30+ different programming languages and integrates into your CI pipeline and DevOps platform to ensure that your code meets high-quality standards.
 
@@ -14,8 +14,8 @@ SonarQube is a self-managed, automatic code review tool that systematically help
 
 ## Upstream Release Notes
 
-- [Find our upstream chart's CHANGELOG here](https://github.com/SonarSource/helm-chart-sonarqube/blob/sonarqube-2026.1.0-sonarqube-dce-2026.1.0/charts/sonarqube/CHANGELOG.md)
-- [and our upstream application release notes here](https://github.com/SonarSource/helm-chart-sonarqube/blob/sonarqube-2026.1.0-sonarqube-dce-2026.1.0/charts/sonarqube/README.md)
+- [Find our upstream chart's CHANGELOG here](https://github.com/SonarSource/helm-chart-sonarqube/blob/sonarqube-2026.2.1-sonarqube-dce-2026.2.1/charts/sonarqube/CHANGELOG.md)
+- [and our upstream application release notes here](https://github.com/SonarSource/helm-chart-sonarqube/blob/sonarqube-2026.2.1-sonarqube-dce-2026.2.1/charts/sonarqube/README.md)
 
 ## Learn More
 
@@ -69,9 +69,9 @@ helm install sonarqube chart/
 | upstream.fullnameOverride | string | `"sonarqube-sonarqube"` |  |
 | upstream.nameOverride | string | `"sonarqube"` |  |
 | upstream.community.enabled | bool | `true` |  |
-| upstream.community.buildNumber | string | `"26.2.0.119303"` |  |
+| upstream.community.buildNumber | string | `"26.3.0.120487"` |  |
 | upstream.image.repository | string | `"registry1.dso.mil/ironbank/sonarsource/sonarqube/sonarqube-community-build"` |  |
-| upstream.image.tag | string | `"26.2.0.119303-community"` |  |
+| upstream.image.tag | string | `"26.3.0.120487-community"` |  |
 | upstream.image.pullSecrets | list | `[]` |  |
 | upstream.securityContext.fsGroup | int | `1000` |  |
 | upstream.securityContext.runAsUser | int | `1000` |  |
@@ -98,7 +98,7 @@ helm install sonarqube chart/
 | upstream.initSysctl.securityContext.capabilities.drop[0] | string | `"ALL"` |  |
 | upstream.prometheusExporter.image | string | `"registry1.dso.mil/ironbank/opensource/prometheus/jmx-exporter:1.0.1"` |  |
 | upstream.prometheusExporter.downloadURL | string | `"file:///opt/jmx_exporter/jmx_prometheus_javaagent-1.0.1.jar"` |  |
-| upstream.plugins.image | string | `"registry1.dso.mil/ironbank/sonarsource/sonarqube/sonarqube-community-build:26.2.0.119303-community"` |  |
+| upstream.plugins.image | string | `"registry1.dso.mil/ironbank/sonarsource/sonarqube/sonarqube-community-build:26.3.0.120487-community"` |  |
 | upstream.monitoringPasscode | string | `"define_it"` |  |
 | upstream.env[0].name | string | `"JDK_JAVA_OPTIONS"` |  |
 | upstream.env[0].value | string | `"-Dcom.redhat.fips=false"` |  |

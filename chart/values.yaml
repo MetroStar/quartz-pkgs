@@ -58,11 +58,11 @@ upstream:
   # Set the chart to use the latest released SonarQube Community Build
   community:
     enabled: true
-    buildNumber: "26.2.0.119303"
+    buildNumber: "26.3.0.120487"
 
   image:
     repository: registry1.dso.mil/ironbank/sonarsource/sonarqube/sonarqube-community-build
-    tag: 26.2.0.119303-community
+    tag: 26.3.0.120487-community
     pullSecrets: []
 
   # Set security context for sonarqube pod.
@@ -142,7 +142,7 @@ upstream:
     downloadURL: "file:///opt/jmx_exporter/jmx_prometheus_javaagent-1.0.1.jar"
 
   plugins:
-    image: registry1.dso.mil/ironbank/sonarsource/sonarqube/sonarqube-community-build:26.2.0.119303-community
+    image: registry1.dso.mil/ironbank/sonarsource/sonarqube/sonarqube-community-build:26.3.0.120487-community
 
   monitoringPasscode: "define_it"
 

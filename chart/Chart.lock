@@ -1,12 +1,12 @@
 dependencies:
 - name: sonarqube
   repository: https://SonarSource.github.io/helm-chart-sonarqube
-  version: 2026.1.0
+  version: 2026.2.1
 - name: gluon
   repository: oci://registry1.dso.mil/bigbang
-  version: 0.9.8
+  version: 1.0.0
 - name: bb-common
   repository: oci://registry1.dso.mil/bigbang
-  version: 0.14.0
-digest: sha256:30be03e13c9b0e5d015f1a13a0a0d55f7221e99837b271999e7d11244f08b47a
-generated: "2026-02-17T15:09:08.218121249Z"
+  version: 0.14.2
+digest: sha256:8466ee3ad80a6a09e637bc58bdbaff83d548cccb6b2890f442c5181dd972ca52
+generated: "2026-04-09T06:40:52.362359396Z"

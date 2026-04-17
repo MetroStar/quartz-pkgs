@@ -120,14 +120,6 @@ describe('Basic Sonarqube', function() {
         cy.contains("I understand the risk").click()
       }
     })
-    
-    cy.scrollTo('topRight', { duration: 500 })
-    cy.get('button[aria-label="Account"]', { timeout: customTimeout })
-      .should('be.visible')
-      .click();
-    cy.contains("My Account", { timeout: customTimeout }).click();
-    cy.contains("Security", { timeout: customTimeout }).click();
-    cy.wait(2000);
 
     // Visit account security to create a token
     cy.visit(Cypress.env('url') + '/account/security')

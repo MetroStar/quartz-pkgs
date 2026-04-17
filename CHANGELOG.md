@@ -4,6 +4,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [2026.2.1-bb.0] - 2026-04-14
+
+### Updated
+
+- Updated bb-common 0.14.0 -> 0.14.2
+- Updated gluon 0.9.8 -> 1.0.0
+- Updated ironbank/sonarsource/sonarqube/sonarqube-community-build (source) 26.2.0.119303-community -> 26.3.0.120487-community
+- Updated registry1.dso.mil/ironbank/sonarsource/sonarqube/sonarqube-community-build (source) 26.2.0.119303-community -> 26.3.0.120487-community
+- Updated sonarqube (source) 2026.1.0 -> 2026.2.1
+
 ## [2025.6.1-bb.4] - 2026-02-17
 
 ### Updated

@@ -3,6 +3,12 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
+## [3.3.4-bb.46] (2026-04-17)
+
+### Added
+
+- Added `.values.bbtests.chainsawEnabled` flag to allow disabling of chainsaw tests during the policy migration period.
+
 ## [3.3.4-bb.45] (2026-04-16)
 
 ### Added

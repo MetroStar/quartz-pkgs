@@ -15,7 +15,7 @@ tests:
       bbtests.scripts.image: "registry1.dso.mil/ironbank/big-bang/devops-tester:1.1"
     asserts:
       - matchRegex:
-          path: spec.containers[0].env[2].value
+          path: spec.containers[0].env[3].value
           pattern: "disallow-privileged-containers=Enforce"
 
   - it: "per-policy: Audit policies render name=Audit"
@@ -27,7 +27,7 @@ tests:
       bbtests.scripts.image: "registry1.dso.mil/ironbank/big-bang/devops-tester:1.1"
     asserts:
       - matchRegex:
-          path: spec.containers[0].env[2].value
+          path: spec.containers[0].env[3].value
           pattern: "disallow-deprecated-apis=Audit"
 
   # ── Global override ──────────────────────────────────────────────────
@@ -42,10 +42,10 @@ tests:
       validationFailureAction: Audit
     asserts:
       - matchRegex:
-          path: spec.containers[0].env[2].value
+          path: spec.containers[0].env[3].value
           pattern: "disallow-privileged-containers=Audit"
       - matchRegex:
-          path: spec.containers[0].env[2].value
+          path: spec.containers[0].env[3].value
           pattern: "disallow-host-namespaces=Audit"
 
   # ── Disabled policies excluded ───────────────────────────────────────
@@ -60,5 +60,5 @@ tests:
       policies.disallow-privileged-containers.enabled: false
     asserts:
       - notMatchRegex:
-          path: spec.containers[0].env[2].value
+          path: spec.containers[0].env[3].value
           pattern: "disallow-privileged-containers="

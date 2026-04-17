@@ -29,6 +29,7 @@ kyvernoPolicies:
   values:
     bbtests:
       enabled: true
+      chainsawEnabled: true
     # Test fixtures use these container names to test excludeContainers behavior
     excludeContainers:
       - not-me

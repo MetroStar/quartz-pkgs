@@ -21,6 +21,11 @@
 # ---------------------------------------------------------------------------
 set -euo pipefail
 
+if [[ "${CHAINSAW_ENABLED:-true}" != "true" ]]; then
+  echo "Chainsaw disabled via bbtests.chainsawEnabled=false; skipping."
+  exit 0
+fi
+
 source "$(dirname "$0")/_helpers.sh"
 preflight_vpol
 

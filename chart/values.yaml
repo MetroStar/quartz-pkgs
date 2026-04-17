@@ -876,6 +876,7 @@ istio:
 # -- Reserved values for Big Bang test automation
 bbtests:
   enabled: false
+  chainsawEnabled: false
   scripts:
     # VPol test scripts need kyverno, chainsaw, and jq — kubectl image lacks them
     image: registry1.dso.mil/ironbank/big-bang/devops-tester:1.1
@@ -898,6 +899,7 @@ bbtests:
       # templates (default returns its second arg when non-empty, first arg is fallback).
       CPOL_ACTIONS: '{{ $pairs := list }}{{ range $k, $v := .Values.policies }}{{ if $v.enabled }}{{ $action := default (dig $k "validationFailureAction" "Audit" $.Values.policies) $.Values.validationFailureAction }}{{ $pairs = append $pairs (printf "%s=%s" $k $action) }}{{ end }}{{ end }}{{ join " " $pairs }}'
       IMAGE_PULL_SECRET: '{{ .Values.bbtests.imagePullSecret }}'
+      CHAINSAW_ENABLED: '{{ .Values.bbtests.chainsawEnabled }}'
     additionalVolumeMounts:
       - name: "kyverno-policies-bbtest-manifests"
         mountPath: /yaml

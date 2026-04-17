@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kyverno/chainsaw/main/.schemas/json/test-chainsaw-v1alpha1.json
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  creationTimestamp: null
+  name: update-automountserviceaccounttokens-cel
+spec:
+  timeouts:
+    cleanup: 2m
+  steps:
+  - name: step-01-policy-ready
+    try:
+    - apply:
+        file: namespace.yaml
+    - apply:
+        file: ../policy.yaml
+    - assert:
+        file: policy-ready.yaml
+
+  - name: step-02-pod-deny
+    try:
+    - apply:
+        file: pod-denied.yaml
+    - assert:
+        file: pod-denied-mutated.yaml
+
+  - name: step-03-pod-allow
+    try:
+    - apply:
+        file: pod-allowed.yaml
+    - assert:
+        file: pod-allowed-mutated.yaml
+
+  - name: step-04-pod-overlap-deny-wins
+    try:
+    - apply:
+        file: pod-overlap.yaml
+    - assert:
+        file: pod-overlap-mutated.yaml
+
+  - name: step-05-pod-unmatched-in-configured-ns
+    try:
+    - apply:
+        file: pod-unmatched.yaml
+    - assert:
+        file: pod-unmatched-unchanged.yaml
+
+  - name: step-06-pod-in-unconfigured-ns
+    try:
+    - apply:
+        file: pod-other-ns.yaml
+    - assert:
+        file: pod-other-ns-unchanged.yaml
+
+  - name: step-07-deployment-allow
+    try:
+    - apply:
+        file: deployment-allowed.yaml
+    - assert:
+        file: deployment-allowed-mutated.yaml
+
+  - name: step-08-deployment-deny
+    try:
+    - apply:
+        file: deployment-denied.yaml
+    - assert:
+        file: deployment-denied-mutated.yaml
+
+  - name: step-09-statefulset-allow
+    try:
+    - apply:
+        file: statefulset-allowed.yaml
+    - assert:
+        file: statefulset-allowed-mutated.yaml
+
+  - name: step-10-statefulset-deny
+    try:
+    - apply:
+        file: statefulset-denied.yaml
+    - assert:
+        file: statefulset-denied-mutated.yaml
+
+  - name: step-11-daemonset-not-in-autogen-scope
+    try:
+    - apply:
+        file: daemonset-allowed.yaml
+    - assert:
+        file: daemonset-allowed-unchanged.yaml

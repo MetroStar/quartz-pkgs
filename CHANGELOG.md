@@ -3,6 +3,12 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
+## [3.3.4-bb.47] (2026-04-17)
+
+### Added
+
+- CEL-based MutatingPolicy set: `update-automountserviceaccounttokens-cel`, gated behind `celPoliciesBeta.update-automountserviceaccounttokens-cel.enabled` (disabled by default). Renders one ServiceAccount MutatingPolicy and one Pod MutatingPolicy with autogen for `Deployment` and `StatefulSet`, so `automountServiceAccountToken` defaults to `false` across the supported resource kinds while preserving explicit allowlists. Part of [Epic 578](https://repo1.dso.mil/groups/big-bang/-/epics/578).
+
 ## [3.3.4-bb.46] (2026-04-17)
 
 ### Added

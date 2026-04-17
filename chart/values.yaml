@@ -781,6 +781,16 @@ celPoliciesBeta:
       # in 192.168.0.0/24.
       allow: []
 
+  # -- Restricts container images to registries in the specified list (VPol)
+  # -cel suffix avoids name collision with the CPol during migration
+  restrict-image-registries-cel:
+    enabled: false
+    # -- Empty string falls through to the global validationFailureAction
+    validationFailureAction: ""
+    parameters:
+      # -- List of allowed registries that images may use
+      allow: []
+
 # -- Adds custom policies.  See https://kyverno.io/docs/introduction/quick-start/ .
 additionalPolicies:
   # -- Name of the policy.  Addtional policies can be added by adding a key.

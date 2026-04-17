@@ -3,6 +3,12 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
+## [3.3.4-bb.45] (2026-04-16)
+
+### Added
+
+- CEL-based ValidatingPolicy: `restrict-image-registries-cel`, gated behind `celPoliciesBeta.restrict-image-registries-cel.enabled` (disabled by default). Validates that every container, initContainer, and ephemeralContainer image comes from a registry in `parameters.allow`. Template fails if enabled with an empty allow list. Part of [Epic 578](https://repo1.dso.mil/groups/big-bang/-/epics/578).
+
 ## [3.3.4-bb.44] (2026-04-16)
 
 ### Added

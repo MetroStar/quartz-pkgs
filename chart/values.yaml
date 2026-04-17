@@ -610,6 +610,28 @@ celPoliciesBeta:
       runAsGroup: 65534
       fsGroup: 65534
 
+  # -- Disable ServiceAccount token automount on configured ServiceAccounts and
+  # -- Pods under one shared values key. This renders two CEL MutatingPolicies:
+  # -- one for ServiceAccounts and one for Pods. The Pod policy uses Kyverno
+  # -- autogen to extend the same mutation to workload Pod templates. Resource
+  # -- names are interpreted as anchored RE2 regexes.
+  update-automountserviceaccounttokens-cel:
+    enabled: false
+    # -- Pinned to the kinds covered by the legacy ClusterPolicy. Override
+    # only if you also want DaemonSet / Job / CronJob template coverage.
+    autogenControllers: "Deployment,StatefulSet"
+#   namespaces:
+#     - namespace: istio-system
+#       serviceAccounts:
+#         - istiod
+#       pods:
+#         # Resource names are interpreted as RE2 regexes and auto-anchored
+#         # with `^` and `$`, so plain strings remain exact matches.
+#         allow:
+#           - istiod-[0-9]+
+#         deny:
+#           - istiod-debug-[0-9]+
+
   # -- Block ephemeral (debug) containers (VPol)
   # -cel suffix avoids name collision with the CPol during migration
   block-ephemeral-containers-cel:

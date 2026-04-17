@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kyverno/chainsaw/main/.schemas/json/test-chainsaw-v1alpha1.json
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  creationTimestamp: null
+  name: update-automountserviceaccounttokens-cel-serviceaccounts
+spec:
+  timeouts:
+    cleanup: 2m
+  steps:
+  - name: step-01-policy-ready
+    try:
+    - apply:
+        file: namespace.yaml
+    - apply:
+        file: ../policy.yaml
+    - assert:
+        file: policy-ready.yaml
+
+  - name: step-02-sa-configured-regex-match
+    try:
+    - apply:
+        file: sa-target.yaml
+    - assert:
+        file: sa-target-mutated.yaml
+
+  - name: step-03-sa-default-excluded
+    try:
+    - apply:
+        file: sa-default.yaml
+    - assert:
+        file: sa-default-unchanged.yaml
+
+  - name: step-04-sa-not-in-regex
+    try:
+    - apply:
+        file: sa-unmatched.yaml
+    - assert:
+        file: sa-unmatched-unchanged.yaml
+
+  - name: step-05-sa-regex-match-in-unconfigured-ns
+    try:
+    - apply:
+        file: sa-other-ns.yaml
+    - assert:
+        file: sa-other-ns-unchanged.yaml

@@ -126,6 +126,21 @@ kyvernoPolicies:
         enabled: true
       add-default-securitycontext-cel:
         enabled: true
+      update-automountserviceaccounttokens-cel:
+        enabled: true
+        autogenControllers: "Deployment,StatefulSet"
+        namespaces:
+          - namespace: update-automountserviceaccounttokens-2
+            serviceAccounts:
+              - update-token-automount-2
+              - update-token-automount-wild-.*
+            pods:
+              allow:
+                - api-access-allowed-.*
+                - api-access-overlap-.*
+              deny:
+                - api-access-denied-.*
+                - api-access-overlap-.*
       block-ephemeral-containers-cel:
         enabled: true
         validationFailureAction: Audit

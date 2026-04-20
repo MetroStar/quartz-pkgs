@@ -677,6 +677,18 @@ celPoliciesBeta:
         - user
         - role
 
+  # -- Restrict mounting /proc to the specified mask (VPol)
+  # -cel suffix avoids name collision with the CPol during migration
+  restrict-proc-mount-cel:
+    enabled: false
+    # -- Empty string falls through to the global validationFailureAction
+    validationFailureAction: ""
+    parameters:
+      # -- Allow containers to set `procMount: Default`.
+      default: true
+      # -- Allow containers to set `procMount: Unmasked`.
+      unmasked: false
+
   # -- Require specified annotations on all pods (VPol)
   # -cel suffix avoids name collision with the CPol during migration
   require-annotations-cel:

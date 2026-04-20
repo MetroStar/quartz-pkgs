@@ -189,6 +189,9 @@ kyvernoPolicies:
       require-probes-cel:
         enabled: true
         validationFailureAction: Audit
+      restrict-proc-mount-cel:
+        enabled: true
+        validationFailureAction: Audit
       require-ro-rootfs-cel:
         enabled: true
         validationFailureAction: Audit

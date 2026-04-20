@@ -3,6 +3,13 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
+## [3.3.4-bb.48] (2026-04-20)
+
+### Changed
+
+- Parallelized the `MutatingPolicy` chainsaw tests.
+- Added `.Values.bbtests.legacyEnabled` and `.Values.bbtests.kyvernoCliEnabled` toggles to assist with dev workflows.
+
 ## [3.3.4-bb.47] (2026-04-17)
 
 ### Added

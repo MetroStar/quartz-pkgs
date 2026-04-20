@@ -12,6 +12,11 @@
 # ---------------------------------------------------------------------------
 set -euo pipefail
 
+if [[ "${KYVERNO_CLI_TESTS_ENABLED:-true}" != "true" ]]; then
+  echo "Kyverno CLI tests disabled via bbtests.kyvernoCliEnabled=false; skipping."
+  exit 0
+fi
+
 source "$(dirname "$0")/_helpers.sh"
 preflight_vpol
 

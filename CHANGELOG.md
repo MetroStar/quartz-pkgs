@@ -3,6 +3,12 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
+## [3.3.4-bb.50] (2026-04-20)
+
+### Added
+
+- CEL-based ValidatingPolicy: `restrict-external-names-cel`, gated behind `celPoliciesBeta.restrict-external-names-cel.enabled` (disabled by default). Validates Service `ExternalName` usage against `parameters.allow` using RE2 regexes (auto-anchored with `^` and `$`, so plain strings are exact matches); when the allow-list is empty, all `ExternalName` Services are denied. Part of [Epic 578](https://repo1.dso.mil/groups/big-bang/-/epics/578).
+
 ## [3.3.4-bb.49] (2026-04-20)
 
 ### Added

@@ -79,7 +79,7 @@ for test_dir in $(find "${TESTS_DIR}" -name 'chainsaw-test' -type d 2>/dev/null)
   helm template kp "${CHART_DIR}" \
     --values <(yq "{\"celPoliciesBeta\": (.kyvernoPolicies.values.celPoliciesBeta | pick([\"${values_key}\"]))}" "${TEST_VALUES}") \
     --set "celPoliciesBeta.${values_key}.enabled=true" \
-    | yq "select(.kind == \"MutatingPolicy\" and .metadata.name == \"${policy_name}\")" \
+    | yq "select(.kind == \"MutatingPolicy\" and (.metadata.name | test(\"^${values_key}\")))" \
     > "${rendered}"
   rendered_files+=("${rendered}")
 

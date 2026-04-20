@@ -610,28 +610,6 @@ celPoliciesBeta:
       runAsGroup: 65534
       fsGroup: 65534
 
-  # -- Disable ServiceAccount token automount on configured ServiceAccounts and
-  # -- Pods under one shared values key. This renders two CEL MutatingPolicies:
-  # -- one for ServiceAccounts and one for Pods. The Pod policy uses Kyverno
-  # -- autogen to extend the same mutation to workload Pod templates. Resource
-  # -- names are interpreted as anchored RE2 regexes.
-  update-automountserviceaccounttokens-cel:
-    enabled: false
-    # -- Pinned to the kinds covered by the legacy ClusterPolicy. Override
-    # only if you also want DaemonSet / Job / CronJob template coverage.
-    autogenControllers: "Deployment,StatefulSet"
-#   namespaces:
-#     - namespace: istio-system
-#       serviceAccounts:
-#         - istiod
-#       pods:
-#         # Resource names are interpreted as RE2 regexes and auto-anchored
-#         # with `^` and `$`, so plain strings remain exact matches.
-#         allow:
-#           - istiod-[0-9]+
-#         deny:
-#           - istiod-debug-[0-9]+
-
   # -- Block ephemeral (debug) containers (VPol)
   # -cel suffix avoids name collision with the CPol during migration
   block-ephemeral-containers-cel:
@@ -813,6 +791,28 @@ celPoliciesBeta:
       # -- List of allowed registries that images may use
       allow: []
 
+  # -- Disable ServiceAccount token automount on configured ServiceAccounts and
+  # -- Pods under one shared values key. This renders two CEL MutatingPolicies:
+  # -- one for ServiceAccounts and one for Pods. The Pod policy uses Kyverno
+  # -- autogen to extend the same mutation to workload Pod templates. Resource
+  # -- names are interpreted as anchored RE2 regexes.
+  update-automountserviceaccounttokens-cel:
+    enabled: false
+    # -- Pinned to the kinds covered by the legacy ClusterPolicy. Override
+    # only if you also want DaemonSet / Job / CronJob template coverage.
+    autogenControllers: "Deployment,StatefulSet"
+#   namespaces:
+#     - namespace: istio-system
+#       serviceAccounts:
+#         - istiod
+#       pods:
+#         # Resource names are interpreted as RE2 regexes and auto-anchored
+#         # with `^` and `$`, so plain strings remain exact matches.
+#         allow:
+#           - istiod-[0-9]+
+#         deny:
+#           - istiod-debug-[0-9]+
+
 # -- Adds custom policies.  See https://kyverno.io/docs/introduction/quick-start/ .
 additionalPolicies:
   # -- Name of the policy.  Addtional policies can be added by adding a key.
@@ -899,6 +899,8 @@ istio:
 bbtests:
   enabled: false
   chainsawEnabled: false
+  kyvernoCliEnabled: true
+  legacyEnabled: true
   scripts:
     # VPol test scripts need kyverno, chainsaw, and jq — kubectl image lacks them
     image: registry1.dso.mil/ironbank/big-bang/devops-tester:1.1
@@ -922,6 +924,8 @@ bbtests:
       CPOL_ACTIONS: '{{ $pairs := list }}{{ range $k, $v := .Values.policies }}{{ if $v.enabled }}{{ $action := default (dig $k "validationFailureAction" "Audit" $.Values.policies) $.Values.validationFailureAction }}{{ $pairs = append $pairs (printf "%s=%s" $k $action) }}{{ end }}{{ end }}{{ join " " $pairs }}'
       IMAGE_PULL_SECRET: '{{ .Values.bbtests.imagePullSecret }}'
       CHAINSAW_ENABLED: '{{ .Values.bbtests.chainsawEnabled }}'
+      KYVERNO_CLI_TESTS_ENABLED: '{{ .Values.bbtests.kyvernoCliEnabled }}'
+      LEGACY_TESTS_ENABLED: '{{ .Values.bbtests.legacyEnabled }}'
     additionalVolumeMounts:
       - name: "kyverno-policies-bbtest-manifests"
         mountPath: /yaml

@@ -299,6 +299,21 @@ restore_mpols() {
         fi
       done <<< "$idxs"
     fi
+    # Remove scope-to-test-ns matchCondition left by parallel chainsaw tests.
+    # A stale scope-to-test-ns would limit the mutator to the (now-deleted)
+    # chainsaw namespace, so we log loudly on failure.
+    local scope_idx
+    scope_idx=$(kubectl get mpol "$mpol" \
+      -o jsonpath='{range .spec.matchConditions[*]}{.name}{"\n"}{end}' \
+      | grep -n '^scope-to-test-ns$' | head -1 | cut -d: -f1) || true
+    if [[ -n "$scope_idx" ]]; then
+      local zero_idx=$((scope_idx - 1))
+      if ! kubectl patch mpol "$mpol" --type=json \
+           -p "[{\"op\":\"remove\",\"path\":\"/spec/matchConditions/${zero_idx}\"}]"; then
+        echo -e "${_RED}WARNING: failed to remove stale scope-to-test-ns from ${mpol} at index ${zero_idx}${_NC}"
+        echo -e "${_RED}  This matchCondition may limit the mutator to the test namespace only!${_NC}"
+      fi
+    fi
   done
   QUIETED_MPOLS=()
 }

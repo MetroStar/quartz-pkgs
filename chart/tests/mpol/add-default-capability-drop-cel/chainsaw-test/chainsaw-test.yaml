@@ -16,6 +16,16 @@ spec:
     try:
     - apply:
         file: ../policy.yaml
+    - patch:
+        resource:
+          apiVersion: policies.kyverno.io/v1
+          kind: MutatingPolicy
+          metadata:
+            name: add-default-capability-drop-cel
+          spec:
+            matchConditions:
+              - name: scope-to-test-ns
+                expression: (cel; "object.metadata.namespace == '" + string(bindings.resolve("namespace")) + "'")
     - assert:
         file: policy-ready.yaml
   - name: step-02

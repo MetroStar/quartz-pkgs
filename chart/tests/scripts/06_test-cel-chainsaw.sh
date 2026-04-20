@@ -219,7 +219,7 @@ if [[ ${#mpol_test_dirs[@]} -gt 0 ]]; then
   echo -e "${_CYN}Waiting for mpol webhook to reconcile restored matchConditions...${_NC}"
   sleep 5
   echo "==> chainsaw: running ${#mpol_test_dirs[@]} mpol test(s)"
-  if ! chainsaw test --parallel 1 --apply-timeout 30s --delete-timeout 30s "${mpol_test_dirs[@]}"; then
+  if ! chainsaw test --parallel 8 --apply-timeout 30s --delete-timeout 30s "${mpol_test_dirs[@]}"; then
     echo "==> ${#mpol_test_dirs[@]} mpol chainsaw test(s) run, FAILURES detected"
     exit 1
   fi

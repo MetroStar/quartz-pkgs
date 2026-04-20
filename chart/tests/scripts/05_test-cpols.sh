@@ -5,6 +5,11 @@
 
 source "$(dirname "$0")/_helpers.sh"
 
+if [[ "${LEGACY_TESTS_ENABLED:-true}" != "true" ]]; then
+  echo "Legacy CPol tests disabled via bbtests.legacyEnabled=false; skipping."
+  exit 0
+fi
+
 # Colors
 RED='\033[0;31m'
 GRN='\033[0;32m'

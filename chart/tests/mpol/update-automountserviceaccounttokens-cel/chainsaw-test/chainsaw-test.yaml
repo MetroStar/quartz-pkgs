@@ -16,71 +16,101 @@ spec:
         file: ../policy.yaml
     - assert:
         file: policy-ready.yaml
+    - assert:
+        file: policy-ready-serviceaccounts.yaml
 
-  - name: step-02-pod-deny
+  - name: step-02-sa-configured-regex-match
+    try:
+    - apply:
+        file: sa-target.yaml
+    - assert:
+        file: sa-target-mutated.yaml
+
+  - name: step-03-sa-default-excluded
+    try:
+    - apply:
+        file: sa-default.yaml
+    - assert:
+        file: sa-default-unchanged.yaml
+
+  - name: step-04-sa-not-in-regex
+    try:
+    - apply:
+        file: sa-unmatched.yaml
+    - assert:
+        file: sa-unmatched-unchanged.yaml
+
+  - name: step-05-sa-regex-match-in-unconfigured-ns
+    try:
+    - apply:
+        file: sa-other-ns.yaml
+    - assert:
+        file: sa-other-ns-unchanged.yaml
+
+  - name: step-06-pod-deny
     try:
     - apply:
         file: pod-denied.yaml
     - assert:
         file: pod-denied-mutated.yaml
 
-  - name: step-03-pod-allow
+  - name: step-07-pod-allow
     try:
     - apply:
         file: pod-allowed.yaml
     - assert:
         file: pod-allowed-mutated.yaml
 
-  - name: step-04-pod-overlap-deny-wins
+  - name: step-08-pod-overlap-deny-wins
     try:
     - apply:
         file: pod-overlap.yaml
     - assert:
         file: pod-overlap-mutated.yaml
 
-  - name: step-05-pod-unmatched-in-configured-ns
+  - name: step-09-pod-unmatched-in-configured-ns
     try:
     - apply:
         file: pod-unmatched.yaml
     - assert:
         file: pod-unmatched-unchanged.yaml
 
-  - name: step-06-pod-in-unconfigured-ns
+  - name: step-10-pod-in-unconfigured-ns
     try:
     - apply:
         file: pod-other-ns.yaml
     - assert:
         file: pod-other-ns-unchanged.yaml
 
-  - name: step-07-deployment-allow
+  - name: step-11-deployment-allow
     try:
     - apply:
         file: deployment-allowed.yaml
     - assert:
         file: deployment-allowed-mutated.yaml
 
-  - name: step-08-deployment-deny
+  - name: step-12-deployment-deny
     try:
     - apply:
         file: deployment-denied.yaml
     - assert:
         file: deployment-denied-mutated.yaml
 
-  - name: step-09-statefulset-allow
+  - name: step-13-statefulset-allow
     try:
     - apply:
         file: statefulset-allowed.yaml
     - assert:
         file: statefulset-allowed-mutated.yaml
 
-  - name: step-10-statefulset-deny
+  - name: step-14-statefulset-deny
     try:
     - apply:
         file: statefulset-denied.yaml
     - assert:
         file: statefulset-denied-mutated.yaml
 
-  - name: step-11-daemonset-not-in-autogen-scope
+  - name: step-15-daemonset-not-in-autogen-scope
     try:
     - apply:
         file: daemonset-allowed.yaml

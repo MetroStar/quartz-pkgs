@@ -3,6 +3,12 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
+## [3.3.4-bb.49] (2026-04-20)
+
+### Added
+
+- CEL-based ValidatingPolicy: `restrict-proc-mount-cel`, gated behind `celPoliciesBeta.restrict-proc-mount-cel.enabled` (disabled by default). Validates that every container, initContainer, and ephemeralContainer with `securityContext.procMount` set uses an allowed value. Containers that omit `procMount` pass. Each enum value has its own toggle under `parameters` (`default: true`, `unmasked: false`), defaulting to the same behavior as the legacy `restrict-proc-mount` ClusterPolicy. Part of [Epic 578](https://repo1.dso.mil/groups/big-bang/-/epics/578).
+
 ## [3.3.4-bb.48] (2026-04-20)
 
 ### Changed

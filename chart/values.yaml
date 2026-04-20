@@ -793,6 +793,18 @@ celPoliciesBeta:
       # in 192.168.0.0/24.
       allow: []
 
+  # -- Restrict services with External Names to an allow-list (VPol)
+  # -cel suffix avoids name collision with the CPol during migration
+  restrict-external-names-cel:
+    enabled: false
+    # -- Empty string falls through to the global validationFailureAction
+    validationFailureAction: ""
+    parameters:
+      # -- List of allowed external names as RE2 regex patterns (auto-anchored ^...$).
+      # Plain strings remain exact matches. Empty, missing, null, or empty-string
+      # input denies all ExternalName Services.
+      allow: []
+
   # -- Restricts container images to registries in the specified list (VPol)
   # -cel suffix avoids name collision with the CPol during migration
   restrict-image-registries-cel:

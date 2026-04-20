@@ -242,6 +242,12 @@ celPoliciesBeta:
     parameters:
       allow:
         - '192\.168\.0\.1'
+  restrict-external-names-cel:
+    enabled: true
+    validationFailureAction: Audit
+    parameters:
+      allow:
+        - '.*\.allowed\.internal'
   restrict-image-registries-cel:
     enabled: true
     validationFailureAction: Audit

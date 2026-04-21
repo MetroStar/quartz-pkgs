@@ -192,6 +192,9 @@ kyvernoPolicies:
       restrict-proc-mount-cel:
         enabled: true
         validationFailureAction: Audit
+      restrict-seccomp-cel:
+        enabled: true
+        validationFailureAction: Audit
       require-ro-rootfs-cel:
         enabled: true
         validationFailureAction: Audit

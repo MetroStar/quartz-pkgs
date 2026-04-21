@@ -219,6 +219,9 @@ kyvernoPolicies:
         parameters:
           allow:
             - registry1.dso.mil/
+      restrict-volume-types-cel:
+        enabled: true
+        validationFailureAction: Audit
       update-automountserviceaccounttokens-cel:
         enabled: true
         autogenControllers: "Deployment,StatefulSet"

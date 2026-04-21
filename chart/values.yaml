@@ -851,6 +851,25 @@ celPoliciesBeta:
       # -- List of allowed registries that images may use
       allow: []
 
+  # -- Restrict volume types to the specified list (VPol)
+  # -cel suffix avoids name collision with the CPol during migration
+  restrict-volume-types-cel:
+    enabled: false
+    # -- Empty string falls through to the global validationFailureAction
+    validationFailureAction: ""
+    parameters:
+      # -- List of allowed Volume types.  Valid values are the volume types listed here: https://kubernetes.io/docs/concepts/storage/volumes/#volume-types
+      # Defaults pulled from https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted
+      allow:
+        - configMap
+        - csi
+        - downwardAPI
+        - emptyDir
+        - ephemeral
+        - persistentVolumeClaim
+        - projected
+        - secret
+
   # -- Disable ServiceAccount token automount on configured ServiceAccounts and
   # -- Pods under one shared values key. This renders two CEL MutatingPolicies:
   # -- one for ServiceAccounts and one for Pods. The Pod policy uses Kyverno

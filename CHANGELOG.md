@@ -3,6 +3,12 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
+## [3.3.4-bb.51] (2026-04-21)
+
+### Added
+
+- CEL-based ValidatingPolicy: `restrict-seccomp-cel`, gated behind `celPoliciesBeta.restrict-seccomp-cel.enabled` (disabled by default). Validates `seccompProfile.type` at both pod and container (including init and ephemeral) levels. Each enum value has its own toggle under `parameters` (`localhost: true`, `runtimeDefault: true`, `unconfined: false`), defaulting to the same behavior as the legacy `restrict-seccomp` ClusterPolicy. Part of [Epic 578](https://repo1.dso.mil/groups/big-bang/-/epics/578).
+
 ## [3.3.4-bb.50] (2026-04-20)
 
 ### Added

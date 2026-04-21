@@ -689,6 +689,20 @@ celPoliciesBeta:
       # -- Allow containers to set `procMount: Unmasked`.
       unmasked: false
 
+  # -- Restrict seccomp profile types to the specified list (VPol)
+  # -cel suffix avoids name collision with the CPol during migration
+  restrict-seccomp-cel:
+    enabled: false
+    # -- Empty string falls through to the global validationFailureAction
+    validationFailureAction: ""
+    parameters:
+      # -- Allow pods and containers to set `seccompProfile.type: Localhost`.
+      localhost: true
+      # -- Allow pods and containers to set `seccompProfile.type: RuntimeDefault`.
+      runtimeDefault: true
+      # -- Allow pods and containers to set `seccompProfile.type: Unconfined`.
+      unconfined: false
+
   # -- Require specified annotations on all pods (VPol)
   # -cel suffix avoids name collision with the CPol during migration
   require-annotations-cel:

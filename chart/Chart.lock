@@ -4,12 +4,12 @@ dependencies:
   version: 7.1.9
 - name: postgresql
   repository: oci://registry-1.docker.io/bitnamicharts
-  version: 18.5.17
+  version: 18.5.24
 - name: gluon
   repository: oci://registry1.dso.mil/bigbang
-  version: 1.0.0
+  version: 1.0.1
 - name: bb-common
   repository: oci://registry1.dso.mil/bigbang
   version: 0.14.2
-digest: sha256:b82723982cfbae5c35187cf84d638600b0d30a066f7b7bfbddb4b5c6e708b96b
-generated: "2026-04-13T06:35:12.611141778Z"
+digest: sha256:1c96db59be2e29f2c6bc8611f118c07567762be2f8b6db17bac97d6f5e7b164f
+generated: "2026-04-19T06:33:58.264372831Z"

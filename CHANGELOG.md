@@ -3,6 +3,12 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
+## [3.3.4-bb.53] (2026-04-22)
+
+### Added
+
+- CEL-based ValidatingPolicy: `restrict-volume-types-cel`, gated behind `celPoliciesBeta.restrict-volume-types-cel.enabled` (disabled by default). Validates that every entry in `spec.volumes[*]` uses one of the volume-type fields listed in `parameters.allow`; pods without volumes pass. Defaults to the eight PSS Restricted volume types used by the legacy `restrict-volume-types` ClusterPolicy. Part of [Epic 578](https://repo1.dso.mil/groups/big-bang/-/epics/578).
+
 ## [3.3.4-bb.52] (2026-04-21)
 
 ### Added

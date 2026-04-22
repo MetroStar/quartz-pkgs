@@ -703,6 +703,28 @@ celPoliciesBeta:
       # -- Allow pods and containers to set `seccompProfile.type: Unconfined`.
       unconfined: false
 
+  # -- Restrict sysctls to the specified list (VPol)
+  # -cel suffix avoids name collision with the CPol during migration
+  restrict-sysctls-cel:
+    enabled: false
+    # -- Empty string falls through to the global validationFailureAction
+    validationFailureAction: ""
+    parameters:
+      # -- List of allowed sysctls as RE2 regex patterns (auto-anchored ^...$).
+      # Example: "net\\.ipv4\\..+" to allow any sysctl under net.ipv4.
+      # Defaults pulled from https://kubernetes.io/docs/concepts/security/pod-security-standards
+      allow:
+        - 'kernel\.shm_rmid_forced'
+        - 'net\.ipv4\.ip_local_port_range'
+        - 'net\.ipv4\.ip_unprivileged_port_start'
+        - 'net\.ipv4\.tcp_syncookies'
+        - 'net\.ipv4\.ping_group_range'
+        - 'net\.ipv4\.ip_local_reserved_ports'
+        - 'net\.ipv4\.tcp_keepalive_time'
+        - 'net\.ipv4\.tcp_fin_timeout'
+        - 'net\.ipv4\.tcp_keepalive_intvl'
+        - 'net\.ipv4\.tcp_keepalive_probes'
+
   # -- Require specified annotations on all pods (VPol)
   # -cel suffix avoids name collision with the CPol during migration
   require-annotations-cel:

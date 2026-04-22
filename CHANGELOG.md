@@ -3,6 +3,12 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
+## [3.3.4-bb.52] (2026-04-21)
+
+### Added
+
+- CEL-based ValidatingPolicy: `restrict-sysctls-cel`, gated behind `celPoliciesBeta.restrict-sysctls-cel.enabled` (disabled by default). Validates `spec.securityContext.sysctls[*].name` against `parameters.allow` using RE2 regexes (auto-anchored with `^` and `$`, so plain strings with escaped dots are exact matches); pods without sysctls pass. Defaults to the ten PSS Baseline sysctl names used by the legacy `restrict-sysctls` ClusterPolicy, with dots pre-escaped so each entry matches literally. Part of [Epic 578](https://repo1.dso.mil/groups/big-bang/-/epics/578).
+
 ## [3.3.4-bb.51] (2026-04-21)
 
 ### Added

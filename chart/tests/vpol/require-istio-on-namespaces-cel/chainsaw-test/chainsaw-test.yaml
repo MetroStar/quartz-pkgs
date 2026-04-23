@@ -25,7 +25,7 @@ spec:
             validationActions:
              - Deny
             matchConditions:
-              - name: scope-to-test-namespaces
+              - name: scope-to-test-ns
                 expression: object.metadata.name.startsWith('require-istio-on-namespaces-')
     - assert:
         file: policy-ready.yaml

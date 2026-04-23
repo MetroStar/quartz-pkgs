@@ -47,6 +47,7 @@ rules:
   - cronjobs
   - daemonsets
   - deployments
+  - ingresses
   - leases
   - namespaces
   - pods

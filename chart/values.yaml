@@ -636,6 +636,13 @@ celPoliciesBeta:
     # -- Keep cloned resources in sync with the source
     synchronize: true
 
+  # -- Disallow deprecated Kubernetes APIs (VPol)
+  # -cel suffix avoids name collision with the CPol during migration
+  disallow-deprecated-apis-cel:
+    enabled: false
+    # -- Empty string falls through to the global validationFailureAction
+    validationFailureAction: ""
+
   # -- Disallow host namespaces (VPol)
   # -cel suffix avoids name collision with the CPol during migration
   disallow-host-namespaces-cel:

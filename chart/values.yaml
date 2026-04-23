@@ -756,6 +756,13 @@ celPoliciesBeta:
     # -- Empty string falls through to the global validationFailureAction
     validationFailureAction: ""
 
+  # -- Require Istio sidecar injection label on namespaces (VPol)
+  # -cel suffix avoids name collision with the CPol during migration
+  require-istio-on-namespaces-cel:
+    enabled: false
+    # -- Empty string falls through to the global validationFailureAction
+    validationFailureAction: ""
+
   # -- Require specified labels on all pods (VPol)
   # -cel suffix avoids name collision with the CPol during migration
   require-labels-cel:

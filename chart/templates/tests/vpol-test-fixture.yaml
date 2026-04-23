@@ -41,7 +41,7 @@ spec:
         operations:  ["CREATE", "UPDATE"]
         resources:   ["pods"]
   {{- end }}
-  {{- $nsExclude := include "bb-kyverno-policies.cel-excludeNamespaces" (merge (dict "name" $name) .) -}}
+  {{- $nsExclude := include "bb-kyverno-policies.cel-excludeNamespacesBy" (merge (dict "name" $name "field" (dig $name "excludeNamespacesField" nil .Values.celPoliciesBeta)) .) -}}
   {{- $userConditions := dig $name "matchConditions" nil .Values.celPoliciesBeta -}}
   {{- if or $nsExclude $userConditions }}
   matchConditions:

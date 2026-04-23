@@ -66,6 +66,10 @@ policies:
   require-istio-on-namespaces:
     enabled: true
     validationFailureAction: Audit
+  celPoliciesBeta:
+    require-istio-on-namespaces-cel:
+      enabled: true
+      validationFailureAction: Audit
 
   # Mutate policy — disables automountServiceAccountToken on the `default`
   # ServiceAccount in listed namespaces. Test fixture creates its own

@@ -372,22 +372,34 @@ autogen:
      default is exclude.any[].resources.namespaces: [kube-system], which maps directly to
      excludeNamespaces: [kube-system].
 
+     Most policies need to compare against object.metadata.namespace because they validate
+     namespaced resources. Namespace-targeting policies are the special case: the resource is
+     cluster-scoped, so callers can override the compared field to object.metadata.name while
+     reusing the same merged values wiring.
+
      NOT COVERED by this helper (use celPoliciesBeta.<name>.matchConditions instead):
      - exclude.all semantics (AND logic across multiple conditions)
      - exclude.any[].resources.names (resource name exclusions)
      - exclude.any[].subjects / clusterRoles / roles (user-based exclusions)
-     Shared across VPol/MPol — all three kinds use matchConditions for namespace exclusion.
+     Shared across VPol/MPol/GPol — all three kinds use matchConditions for namespace exclusion.
      Precedence: celPoliciesBeta.<name>.excludeNamespaces + celPoliciesBeta.excludeNamespaces (merged).
      Tests: vpol-shared-helpers_test.yaml */}}
-{{- define "bb-kyverno-policies.cel-excludeNamespaces" -}}
+{{- define "bb-kyverno-policies.cel-excludeNamespacesBy" -}}
 {{- $name := .name -}}
+{{- $field := default "object.metadata.namespace" .field -}}
 {{- $global := default (list) .Values.celPoliciesBeta.excludeNamespaces -}}
 {{- $perPolicy := default (list) (dig $name "excludeNamespaces" nil .Values.celPoliciesBeta) -}}
 {{- $merged := concat $global $perPolicy | uniq -}}
 {{- if $merged }}
 - name: exclude-namespaces
-  expression: {{ printf "!(object.metadata.namespace in %s)" ($merged | toJson) | quote }}
+  expression: {{ printf "!(%s in %s)" $field ($merged | toJson) | quote }}
 {{- end }}
+{{- end -}}
+
+{{/* Preserve the original helper name for namespaced-resource callers.
+     Namespace-targeting policies opt into cel-excludeNamespacesBy with object.metadata.name. */}}
+{{- define "bb-kyverno-policies.cel-excludeNamespaces" -}}
+{{- include "bb-kyverno-policies.cel-excludeNamespacesBy" . -}}
 {{- end -}}
 
 {{/* Build the allContainers CEL variable expression, with optional container name filtering.

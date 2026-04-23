@@ -167,6 +167,9 @@ kyvernoPolicies:
       require-drop-all-capabilities-cel:
         enabled: true
         validationFailureAction: Audit
+      require-istio-on-namespaces-cel:
+        enabled: true
+        validationFailureAction: Audit
       require-labels-cel:
         enabled: true
         validationFailureAction: Audit

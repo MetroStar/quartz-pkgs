@@ -3,6 +3,12 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
+## [3.3.4-bb.56] (2026-04-23)
+
+### Added
+
+- CEL-based ValidatingPolicy: `disallow-annotations-cel`, gated behind `celPoliciesBeta.disallow-annotations-cel.enabled` (disabled by default). Rejects pods with annotations matching entries in `parameters.disallow`. Each entry has a `key` (RE2 regex) and an optional `value` (RE2 regex). If `value` is omitted, any pod with a matching key is rejected regardless of value. Mirrors the legacy `disallow-annotations` ClusterPolicy. Part of [Epic 578](https://repo1.dso.mil/groups/big-bang/-/epics/578).
+
 ## [3.3.4-bb.55] (2026-04-23)
 
 ### Added

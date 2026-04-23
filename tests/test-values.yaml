@@ -136,6 +136,14 @@ kyvernoPolicies:
             - name: clone-source
               kind: ConfigMap
               namespace: default
+      disallow-annotations-cel:
+        enabled: true
+        validationFailureAction: Audit
+        parameters:
+          disallow:
+            - key: "kyverno-policies-bbtest/disallowed"
+            - key: "kyverno-policies-bbtest/test"
+              value: disallowed
       disallow-deprecated-apis-cel:
         enabled: true
         validationFailureAction: Audit

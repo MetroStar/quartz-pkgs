@@ -150,6 +150,9 @@ kyvernoPolicies:
       disallow-host-namespaces-cel:
         enabled: true
         validationFailureAction: Audit
+      disallow-istio-injection-bypass-cel:
+        enabled: true
+        validationFailureAction: Audit
       disallow-nodeport-services-cel:
         enabled: true
         validationFailureAction: Audit

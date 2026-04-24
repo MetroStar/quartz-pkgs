@@ -18,6 +18,12 @@
 #   Auto-discovers chart/tests/vpol/**/chainsaw-test/ directories. Each must have
 #   a sibling kyverno-test/kyverno-test.yaml to provide the policy name.
 #
+# Values-key resolution:
+#   One values key can produce multiple named VPols (e.g.
+#   disallow-auto-mount-service-account-token-cel renders both the Pod VPol by
+#   that name and a -serviceaccounts variant). The script strips the
+#   `-serviceaccounts` / `-controllers` suffix to find the shared values key.
+#
 # Rendered artifacts:
 #   Each test gets a transient policy.yaml rendered next to chainsaw-test/.
 #   All rendered files are cleaned up on exit (even on failure) via trap.
@@ -71,16 +77,16 @@ for test_dir in $(find "${TESTS_DIR}" -name 'chainsaw-test' -type d 2>/dev/null)
     continue
   fi
 
-  echo "==> Chainsaw test: ${policy_name}"
+  values_key="${policy_name%-serviceaccounts}"
+  values_key="${values_key%-controllers}"
 
-  # Render the VPol from the Helm chart with only this policy enabled.
-  # yq filters to the single ValidatingPolicy document — helm template
-  # emits all chart resources, we only want the one under test.
+  echo "==> Chainsaw test: ${policy_name} (values key: ${values_key})"
+
   rendered="${policy_dir}/policy.yaml"
   helm template kp "${CHART_DIR}" \
-    --values <(yq "{\"celPoliciesBeta\": (.kyvernoPolicies.values.celPoliciesBeta | pick([\"${policy_name}\"]))}" "${TEST_VALUES}") \
-    --set "celPoliciesBeta.${policy_name}.enabled=true" \
-    | yq "select(.kind == \"ValidatingPolicy\" and .metadata.name == \"${policy_name}\")" \
+    --values <(yq "{\"celPoliciesBeta\": (.kyvernoPolicies.values.celPoliciesBeta | pick([\"${values_key}\"]))}" "${TEST_VALUES}") \
+    --set "celPoliciesBeta.${values_key}.enabled=true" \
+    | yq "select(.kind == \"ValidatingPolicy\" and (.metadata.name | test(\"^${values_key}\")))" \
     > "${rendered}"
   rendered_files+=("${rendered}")
 

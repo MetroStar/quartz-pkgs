@@ -3,6 +3,12 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
+## [3.3.4-bb.58] (2026-04-24)
+
+### Added
+
+- CEL-based ValidatingPolicy: `disallow-auto-mount-service-account-token-cel`, gated behind `celPoliciesBeta.disallow-auto-mount-service-account-token-cel.enabled` (disabled by default). Renders two ValidatingPolicies. One validates that Pods either omit `spec.automountServiceAccountToken` or set it to `false`. The other validates that ServiceAccounts set `automountServiceAccountToken: false` explicitly. Mirrors the legacy `disallow-auto-mount-service-account-token` ClusterPolicy. Part of [Epic 578](https://repo1.dso.mil/groups/big-bang/-/epics/578).
+
 ## [3.3.4-bb.57] (2026-04-24)
 
 ### Added

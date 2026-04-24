@@ -662,6 +662,13 @@ celPoliciesBeta:
     # -- Empty string falls through to the global validationFailureAction
     validationFailureAction: ""
 
+  # -- Disallow Istio sidecar injection bypass (VPol)
+  # -cel suffix avoids name collision with the CPol during migration
+  disallow-istio-injection-bypass-cel:
+    enabled: false
+    # -- Empty string falls through to the global validationFailureAction
+    validationFailureAction: ""
+
   # -- Disallow NodePort Services (VPol)
   # -cel suffix avoids name collision with the CPol during migration
   disallow-nodeport-services-cel:

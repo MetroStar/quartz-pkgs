@@ -170,6 +170,13 @@ kyvernoPolicies:
             - key: "kyverno-policies-bbtest/disallowed"
             - key: "kyverno-policies-bbtest/test"
               value: disallowed
+      disallow-namespaces-cel:
+        enabled: false
+        validationFailureAction: Audit
+        parameters:
+          disallow:
+            - bigbang
+            - default
       disallow-nodeport-services-cel:
         enabled: false
         validationFailureAction: Audit

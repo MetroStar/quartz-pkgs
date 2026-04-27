@@ -198,6 +198,12 @@ celPoliciesBeta:
   disallow-host-namespaces-cel:
     enabled: true
     validationFailureAction: Audit
+  disallow-image-tags-cel:
+    enabled: true
+    validationFailureAction: Audit
+    parameters:
+      disallow:
+        - latest
   disallow-istio-injection-bypass-cel:
     enabled: true
     validationFailureAction: Audit

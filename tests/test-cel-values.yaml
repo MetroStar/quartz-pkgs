@@ -215,6 +215,14 @@ kyvernoPolicies:
       disallow-istio-injection-bypass-cel:
         enabled: true
         validationFailureAction: Audit
+      disallow-labels-cel:
+        enabled: true
+        validationFailureAction: Audit
+        parameters:
+          disallow:
+            - key: "kyverno-policies-bbtest/disallowed"
+            - key: "kyverno-policies-bbtest/test"
+              value: disallowed
       disallow-nodeport-services-cel:
         enabled: true
         validationFailureAction: Audit

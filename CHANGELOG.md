@@ -3,6 +3,12 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
+## [3.3.4-bb.59] (2026-04-27)
+
+### Added
+
+- CEL-based ValidatingPolicy: `disallow-image-tags-cel`, gated behind `celPoliciesBeta.disallow-image-tags-cel.enabled` (disabled by default). Validates that every container image carries a tag and that the tag is not in `parameters.disallow` (defaults to `[latest]`). Mirrors the legacy `disallow-image-tags` ClusterPolicy. Part of [Epic 578](https://repo1.dso.mil/groups/big-bang/-/epics/578).
+
 ## [3.3.4-bb.58] (2026-04-24)
 
 ### Added

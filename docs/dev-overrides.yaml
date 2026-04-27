@@ -189,6 +189,9 @@ celPoliciesBeta:
         - key: "kyverno-policies-bbtest/disallowed"
         - key: "kyverno-policies-bbtest/test"
           value: disallowed
+  disallow-auto-mount-service-account-token-cel:
+    enabled: true
+    validationFailureAction: Audit
   disallow-deprecated-apis-cel:
     enabled: true
     validationFailureAction: Audit

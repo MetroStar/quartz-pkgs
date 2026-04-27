@@ -655,6 +655,13 @@ celPoliciesBeta:
     # -- Empty string falls through to the global validationFailureAction
     validationFailureAction: ""
 
+  # -- Prevent automounting of Kubernetes API credentials on Pods and ServiceAccounts (VPol)
+  # -cel suffix avoids name collision with the CPol during migration
+  disallow-auto-mount-service-account-token-cel:
+    enabled: false
+    # -- Empty string falls through to the global validationFailureAction
+    validationFailureAction: ""
+
   # -- Disallow host namespaces (VPol)
   # -cel suffix avoids name collision with the CPol during migration
   disallow-host-namespaces-cel:

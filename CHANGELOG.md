@@ -3,6 +3,12 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
+## [3.3.4-bb.60] (2026-04-27)
+
+### Changed
+
+- Split package tests into two CI lanes. `tests/test-values.yaml` now runs only the legacy ClusterPolicy-era tests, while `tests/test-cel-values.yaml` runs only the CEL-era `kyverno test` and `chainsaw` coverage. Also hardened the CEL test helper cleanup path for empty saved-state arrays under Bash `nounset`.
+
 ## [3.3.4-bb.59] (2026-04-27)
 
 ### Added

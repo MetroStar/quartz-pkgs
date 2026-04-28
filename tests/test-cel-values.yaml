@@ -1,0 +1,318 @@
+monitoring:
+  enabled: false
+grafana:
+  enabled: false
+kyvernoReporter:
+  enabled: false
+neuvector:
+  enabled: false
+loki:
+  enabled: false
+tempo:
+  enabled: false
+kiali:
+  enabled: false
+addons:
+  minioOperator:
+    enabled: false
+kyverno:
+  values:
+    bbtests:
+      enabled: true
+kyvernoPolicies:
+  values:
+    bbtests:
+      enabled: true
+      chainsawEnabled: true
+      legacyEnabled: false
+      kyvernoCliEnabled: true
+    excludeContainers:
+    - not-me
+    - or-me
+    policies:
+      require-image-signature:
+        enabled: false
+      require-non-root-user:
+        enabled: false
+      require-non-root-group:
+        enabled: false
+      add-default-capability-drop:
+        exclude:
+          any:
+          - resources:
+              namespaces:
+              - default
+              names:
+              - require-drop-all-capabilities*
+        enabled: false
+      disallow-annotations:
+        parameters:
+          disallow:
+          - 'kyverno-policies-bbtest/test: disallowed'
+          - kyverno-policies-bbtest/disallowed
+        enabled: false
+      disallow-labels:
+        parameters:
+          disallow:
+          - 'kyverno-policies-bbtest/test: disallowed'
+          - kyverno-policies-bbtest/disallowed
+        enabled: false
+      require-annotations:
+        parameters:
+          require:
+          - 'kyverno-policies-bbtest/test: required'
+          - kyverno-policies-bbtest/required
+        enabled: false
+      require-labels:
+        parameters:
+          require:
+          - 'kyverno-policies-bbtest/test: required'
+          - kyverno-policies-bbtest/required
+        enabled: false
+      restrict-external-ips:
+        parameters:
+          allow:
+          - 192.168.0.1
+        enabled: false
+      restrict-external-names:
+        parameters:
+          allow:
+          - allowed
+        enabled: false
+      restrict-host-path-mount:
+        parameters:
+          allow:
+          - /tmp/allowed
+        enabled: false
+      restrict-host-path-mount-pv:
+        parameters:
+          allow:
+          - /tmp/allowed
+          - /var/lib/rancher/k3s/storage/pvc-*
+        enabled: false
+      restrict-host-path-write:
+        parameters:
+          allow:
+          - /tmp/allowed
+        enabled: false
+      restrict-host-ports:
+        parameters:
+          allow:
+          - '63999'
+          - '>= 64000 & < 65000'
+          - '> 65000'
+        enabled: false
+      restrict-image-registries:
+        exclude:
+          any:
+          - resources:
+              namespaces:
+              - gitlab
+        enabled: false
+      sample:
+        enabled: false
+      block-ephemeral-containers:
+        enabled: false
+      clone-configs:
+        enabled: false
+      disallow-deprecated-apis:
+        enabled: false
+      disallow-host-namespaces:
+        enabled: false
+      disallow-image-tags:
+        enabled: false
+      disallow-istio-injection-bypass:
+        enabled: false
+      disallow-namespaces:
+        enabled: false
+      disallow-nodeport-services:
+        enabled: false
+      disallow-pod-exec:
+        enabled: false
+      disallow-privilege-escalation:
+        enabled: false
+      disallow-auto-mount-service-account-token:
+        enabled: false
+      disallow-privileged-containers:
+        enabled: false
+      disallow-selinux-options:
+        enabled: false
+      disallow-tolerations:
+        enabled: false
+      disallow-rbac-on-default-serviceaccounts:
+        enabled: false
+      require-cpu-limit:
+        enabled: false
+      require-drop-all-capabilities:
+        enabled: false
+      require-istio-on-namespaces:
+        enabled: false
+      require-memory-limit:
+        enabled: false
+      add-default-securitycontext:
+        enabled: false
+      require-probes:
+        enabled: false
+      require-requests-equal-limits:
+        enabled: false
+      require-ro-rootfs:
+        enabled: false
+      restrict-apparmor:
+        enabled: false
+      restrict-capabilities:
+        enabled: false
+      restrict-group-id:
+        enabled: false
+      restrict-proc-mount:
+        enabled: false
+      restrict-seccomp:
+        enabled: false
+      restrict-selinux-type:
+        enabled: false
+      restrict-sysctls:
+        enabled: false
+      restrict-user-id:
+        enabled: false
+      restrict-volume-types:
+        enabled: false
+      update-image-pull-policy:
+        enabled: false
+      update-image-registry:
+        enabled: false
+      update-automountserviceaccounttokens-default:
+        enabled: false
+      update-automountserviceaccounttokens:
+        enabled: false
+    celPoliciesBeta:
+      add-default-capability-drop-cel:
+        enabled: true
+      add-default-securitycontext-cel:
+        enabled: true
+      block-ephemeral-containers-cel:
+        enabled: true
+        validationFailureAction: Audit
+      clone-configs-cel:
+        enabled: true
+        parameters:
+          clone:
+          - name: clone-source
+            kind: ConfigMap
+            namespace: default
+      disallow-annotations-cel:
+        enabled: true
+        validationFailureAction: Audit
+        parameters:
+          disallow:
+          - key: kyverno-policies-bbtest/disallowed
+          - key: kyverno-policies-bbtest/test
+            value: disallowed
+      disallow-deprecated-apis-cel:
+        enabled: true
+        validationFailureAction: Audit
+      disallow-host-namespaces-cel:
+        enabled: true
+        validationFailureAction: Audit
+      disallow-istio-injection-bypass-cel:
+        enabled: true
+        validationFailureAction: Audit
+      disallow-nodeport-services-cel:
+        enabled: true
+        validationFailureAction: Audit
+      disallow-privilege-escalation-cel:
+        enabled: true
+        validationFailureAction: Audit
+      disallow-privileged-containers-cel:
+        enabled: true
+        validationFailureAction: Audit
+      disallow-selinux-options-cel:
+        enabled: true
+        validationFailureAction: Audit
+      require-annotations-cel:
+        enabled: true
+        validationFailureAction: Audit
+        parameters:
+          require:
+          - key: app\.kubernetes\.io/name
+          - key: app\.kubernetes\.io/version
+            value: v1
+          - key: app\.kubernetes\.io/component
+            value: frontend|backend
+      require-cpu-limit-cel:
+        enabled: true
+        validationFailureAction: Audit
+      require-drop-all-capabilities-cel:
+        enabled: true
+        validationFailureAction: Audit
+      require-istio-on-namespaces-cel:
+        enabled: true
+        validationFailureAction: Audit
+      require-labels-cel:
+        enabled: true
+        validationFailureAction: Audit
+        parameters:
+          require:
+          - key: app\.kubernetes\.io/name
+          - key: app\.kubernetes\.io/version
+            value: v1
+          - key: app\.kubernetes\.io/component
+            value: frontend|backend
+      require-memory-limit-cel:
+        enabled: true
+        validationFailureAction: Audit
+      require-non-root-group-cel:
+        enabled: true
+        validationFailureAction: Audit
+      require-non-root-user-cel:
+        enabled: true
+        validationFailureAction: Audit
+      require-probes-cel:
+        enabled: true
+        validationFailureAction: Audit
+      restrict-proc-mount-cel:
+        enabled: true
+        validationFailureAction: Audit
+      restrict-seccomp-cel:
+        enabled: true
+        validationFailureAction: Audit
+      restrict-sysctls-cel:
+        enabled: true
+        validationFailureAction: Audit
+      require-ro-rootfs-cel:
+        enabled: true
+        validationFailureAction: Audit
+      restrict-external-ips-cel:
+        enabled: true
+        validationFailureAction: Audit
+        parameters:
+          allow:
+          - 192\.168\.0\.1
+      restrict-external-names-cel:
+        enabled: true
+        validationFailureAction: Audit
+        parameters:
+          allow:
+          - .*\.allowed\.internal
+      restrict-image-registries-cel:
+        enabled: true
+        validationFailureAction: Audit
+        parameters:
+          allow:
+          - registry1.dso.mil/
+      restrict-volume-types-cel:
+        enabled: true
+        validationFailureAction: Audit
+      update-automountserviceaccounttokens-cel:
+        enabled: true
+        autogenControllers: Deployment,StatefulSet
+        namespaces:
+        - namespace: update-automountserviceaccounttokens-2
+          serviceAccounts:
+          - update-token-automount-2
+          - update-token-automount-wild-.*
+          pods:
+            allow:
+            - api-access-allowed-.*
+            - api-access-overlap-.*
+            deny:
+            - api-access-denied-.*
+            - api-access-overlap-.*

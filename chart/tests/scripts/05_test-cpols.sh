@@ -10,6 +10,17 @@ if [[ "${LEGACY_TESTS_ENABLED:-true}" != "true" ]]; then
   exit 0
 fi
 
+echo "05_test-cpols.sh env:"
+echo "  LEGACY_TESTS_ENABLED=${LEGACY_TESTS_ENABLED:-unset}"
+echo "  KYVERNO_CLI_TESTS_ENABLED=${KYVERNO_CLI_TESTS_ENABLED:-unset}"
+echo "  CHAINSAW_ENABLED=${CHAINSAW_ENABLED:-unset}"
+echo "  ENABLED_CPOLS=${ENABLED_CPOLS:-}"
+echo "05_test-cpols.sh policy counts:"
+echo "  cpol=$(kubectl get cpol --no-headers 2>/dev/null | wc -l | tr -d ' ')"
+echo "  vpol=$(kubectl get validatingpolicies --no-headers 2>/dev/null | wc -l | tr -d ' ')"
+echo "  mpol=$(kubectl get mutatingpolicies --no-headers 2>/dev/null | wc -l | tr -d ' ')"
+echo "  gpol=$(kubectl get generatingpolicies --no-headers 2>/dev/null | wc -l | tr -d ' ')"
+
 # Colors
 RED='\033[0;31m'
 GRN='\033[0;32m'

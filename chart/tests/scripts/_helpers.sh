@@ -161,7 +161,11 @@ quiet_cpols() {
 # Restore CPol validationFailureActions from SAVED_CPOL_ACTIONS.
 # Called from EXIT traps; continues on failure.
 restore_cpols() {
-  if [[ ${#SAVED_CPOL_ACTIONS[@]} -eq 0 ]]; then return 0; fi
+  local saved_count
+  set +u
+  saved_count=${#SAVED_CPOL_ACTIONS[@]}
+  set -u
+  if [[ ${saved_count} -eq 0 ]]; then return 0; fi
   echo -e "${_CYN}Cleanup: Restore cpol validationFailureActions${_NC}"
   for cpol in "${!SAVED_CPOL_ACTIONS[@]}"; do
     local original="${SAVED_CPOL_ACTIONS[$cpol]}"
@@ -219,7 +223,11 @@ quiet_vpols() {
 # Parallel chainsaw tests add a scope-to-test-ns matchCondition that must be cleaned up
 # explicitly — chainsaw's built-in cleanup may not fully remove it on partial failure.
 restore_vpols() {
-  if [[ ${#SAVED_VPOL_ACTIONS[@]} -eq 0 ]]; then return 0; fi
+  local saved_count
+  set +u
+  saved_count=${#SAVED_VPOL_ACTIONS[@]}
+  set -u
+  if [[ ${saved_count} -eq 0 ]]; then return 0; fi
   echo -e "${_CYN}Cleanup: Restore vpol validationActions${_NC}"
   for vpol in "${!SAVED_VPOL_ACTIONS[@]}"; do
     local original="${SAVED_VPOL_ACTIONS[$vpol]}"
@@ -278,7 +286,11 @@ quiet_mpols() {
 
 restore_mpols() {
   if ! declare -p QUIETED_MPOLS >/dev/null 2>&1; then return 0; fi
-  if [[ ${#QUIETED_MPOLS[@]} -eq 0 ]]; then return 0; fi
+  local quieted_count
+  set +u
+  quieted_count=${#QUIETED_MPOLS[@]}
+  set -u
+  if [[ ${quieted_count} -eq 0 ]]; then return 0; fi
   echo -e "${_CYN}Cleanup: Restore mpol matchConditions${_NC}"
   for mpol in "${QUIETED_MPOLS[@]}"; do
     local idxs
@@ -333,6 +345,7 @@ quiet_mutating_cpols() {
 
   echo -e "${_CYN}Setup: Patch mutating cpols to skip chainsaw-* namespaces${_NC}"
   local skip_pc
+  # shellcheck disable=SC2016
   skip_pc='{"all":[{"key":"{{ starts_with(request.namespace || `\"\"`, `\"chainsaw-\"`) }}","operator":"Equals","value":false}]}'
 
   for cpol in "${QUIET_CPOLS_DURING_CEL_TESTS[@]}"; do
@@ -365,7 +378,11 @@ quiet_mutating_cpols() {
 # Called from EXIT traps; continues on failure.
 restore_mutating_cpols() {
   if ! declare -p SAVED_CPOL_MUTATE_PRECONDITIONS >/dev/null 2>&1; then return 0; fi
-  if [[ ${#SAVED_CPOL_MUTATE_PRECONDITIONS[@]} -eq 0 ]]; then return 0; fi
+  local saved_count
+  set +u
+  saved_count=${#SAVED_CPOL_MUTATE_PRECONDITIONS[@]}
+  set -u
+  if [[ ${saved_count} -eq 0 ]]; then return 0; fi
   echo -e "${_CYN}Cleanup: Restore mutating cpol preconditions${_NC}"
   for key in "${!SAVED_CPOL_MUTATE_PRECONDITIONS[@]}"; do
     local cpol="${key%/*}"

@@ -29,7 +29,9 @@ kyvernoPolicies:
   values:
     bbtests:
       enabled: true
-      chainsawEnabled: true
+      chainsawEnabled: false
+      kyvernoCliEnabled: false
+      legacyEnabled: true
     # Test fixtures use these container names to test excludeContainers behavior
     excludeContainers:
       - not-me
@@ -117,27 +119,25 @@ kyvernoPolicies:
             - resources:
                 namespaces:
                   - gitlab
-    # Every VPol must be enabled here so gluon scripts can test them.
-    # Pin to Audit so they don't interfere with CPol test accuracy —
-    # chainsaw handles its own Deny patching at test time.
-    # Enable migrated MPols too so gluon exercises their kyverno/chainsaw suites.
+    # Keep default package tests focused on the legacy CPol harness.
+    # CEL-only coverage lives in tests/test-cel-values.yaml.
     celPoliciesBeta:
       add-default-capability-drop-cel:
-        enabled: true
+        enabled: false
       add-default-securitycontext-cel:
-        enabled: true
+        enabled: false
       block-ephemeral-containers-cel:
-        enabled: true
+        enabled: false
         validationFailureAction: Audit
       clone-configs-cel:
-        enabled: true
+        enabled: false
         parameters:
           clone:
             - name: clone-source
               kind: ConfigMap
               namespace: default
       disallow-annotations-cel:
-        enabled: true
+        enabled: false
         validationFailureAction: Audit
         parameters:
           disallow:
@@ -148,10 +148,10 @@ kyvernoPolicies:
         enabled: true
         validationFailureAction: Audit
       disallow-deprecated-apis-cel:
-        enabled: true
+        enabled: false
         validationFailureAction: Audit
       disallow-host-namespaces-cel:
-        enabled: true
+        enabled: false
         validationFailureAction: Audit
       disallow-image-tags-cel:
         enabled: true
@@ -160,22 +160,22 @@ kyvernoPolicies:
           disallow:
             - latest
       disallow-istio-injection-bypass-cel:
-        enabled: true
+        enabled: false
         validationFailureAction: Audit
       disallow-nodeport-services-cel:
-        enabled: true
+        enabled: false
         validationFailureAction: Audit
       disallow-privilege-escalation-cel:
-        enabled: true
+        enabled: false
         validationFailureAction: Audit
       disallow-privileged-containers-cel:
-        enabled: true
+        enabled: false
         validationFailureAction: Audit
       disallow-selinux-options-cel:
-        enabled: true
+        enabled: false
         validationFailureAction: Audit
       require-annotations-cel:
-        enabled: true
+        enabled: false
         validationFailureAction: Audit
         parameters:
           require:
@@ -185,16 +185,16 @@ kyvernoPolicies:
             - key: "app\\.kubernetes\\.io/component"
               value: "frontend|backend"
       require-cpu-limit-cel:
-        enabled: true
+        enabled: false
         validationFailureAction: Audit
       require-drop-all-capabilities-cel:
-        enabled: true
+        enabled: false
         validationFailureAction: Audit
       require-istio-on-namespaces-cel:
-        enabled: true
+        enabled: false
         validationFailureAction: Audit
       require-labels-cel:
-        enabled: true
+        enabled: false
         validationFailureAction: Audit
         parameters:
           require:
@@ -204,52 +204,52 @@ kyvernoPolicies:
             - key: "app\\.kubernetes\\.io/component"
               value: "frontend|backend"
       require-memory-limit-cel:
-        enabled: true
+        enabled: false
         validationFailureAction: Audit
       require-non-root-group-cel:
-        enabled: true
+        enabled: false
         validationFailureAction: Audit
       require-non-root-user-cel:
-        enabled: true
+        enabled: false
         validationFailureAction: Audit
       require-probes-cel:
-        enabled: true
+        enabled: false
         validationFailureAction: Audit
       restrict-proc-mount-cel:
-        enabled: true
+        enabled: false
         validationFailureAction: Audit
       restrict-seccomp-cel:
-        enabled: true
+        enabled: false
         validationFailureAction: Audit
       restrict-sysctls-cel:
-        enabled: true
+        enabled: false
         validationFailureAction: Audit
       require-ro-rootfs-cel:
-        enabled: true
+        enabled: false
         validationFailureAction: Audit
       restrict-external-ips-cel:
-        enabled: true
+        enabled: false
         validationFailureAction: Audit
         parameters:
           allow:
             - '192\.168\.0\.1'
       restrict-external-names-cel:
-        enabled: true
+        enabled: false
         validationFailureAction: Audit
         parameters:
           allow:
             - '.*\.allowed\.internal'
       restrict-image-registries-cel:
-        enabled: true
+        enabled: false
         validationFailureAction: Audit
         parameters:
           allow:
             - registry1.dso.mil/
       restrict-volume-types-cel:
-        enabled: true
+        enabled: false
         validationFailureAction: Audit
       update-automountserviceaccounttokens-cel:
-        enabled: true
+        enabled: false
         autogenControllers: "Deployment,StatefulSet"
         namespaces:
           - namespace: update-automountserviceaccounttokens-2

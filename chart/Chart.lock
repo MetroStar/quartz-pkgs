@@ -4,15 +4,15 @@ dependencies:
   version: 7.1.1-bb.15
 - name: grafana-agent-operator
   repository: https://grafana.github.io/helm-charts
-  version: 0.5.1
+  version: 0.5.2
 - name: gluon
   repository: oci://registry1.dso.mil/bigbang
-  version: 0.9.7
+  version: 0.9.8
 - name: bb-common
   repository: oci://registry1.dso.mil/bigbang
-  version: 0.12.2
+  version: 0.14.1
 - name: rollout-operator
   repository: https://grafana.github.io/helm-charts
-  version: 0.33.2
-digest: sha256:dcd784a6efd275c66d38b85bdb286314ea08b714cf78c1f35a1b0a0dd1abd963
-generated: "2026-01-06T15:11:24.553017-07:00"
+  version: 0.46.0
+digest: sha256:373fbb6f1049d3a00a53255b264b437988b8f7bb61a8a04ed6def5655e86f4a2
+generated: "2026-03-28T06:28:42.995399188Z"

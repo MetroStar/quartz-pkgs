@@ -5,7 +5,7 @@ metadata:
 upstream:
   type: git
   git:
-    commit: c47d18950badb87c9e3b7ca0fca8a36ef51d7db1
+    commit: e22a9bed508b1fdda24aa7ecb5d16e618770d97b
     repo: https://github.com/grafana/loki
     directory: /production/helm/loki
-    ref: helm-loki-6.46.0
+    ref: helm-loki-6.55.0

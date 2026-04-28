@@ -47,7 +47,7 @@ spec:
       hostUsers: {{ .hostUsers }}
       {{- end }}
       securityContext:
-        {{- toYaml $.Values.loki.podSecurityContext | nindent 8 }}
+        {{- include "loki.podSecurityContext" $ | nindent 8 }}
       containers:
         - name: loki-canary
           image: {{ include "loki-canary.image" $ }}
@@ -105,8 +105,16 @@ spec:
           envFrom:
             {{- toYaml . | nindent 12 }}
           {{- end }}
+          {{- with .livenessProbe }}
+          livenessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           {{- with .readinessProbe }}
           readinessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .startupProbe }}
+          startupProbe:
             {{- toYaml . | nindent 12 }}
           {{- end }}
           {{- with .resources}}

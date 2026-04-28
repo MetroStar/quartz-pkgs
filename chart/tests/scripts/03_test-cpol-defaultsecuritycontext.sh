@@ -6,6 +6,12 @@ if [[ "${LEGACY_TESTS_ENABLED:-true}" != "true" ]]; then
   exit 0
 fi
 
+echo "03_test-cpol-defaultsecuritycontext.sh env:"
+echo "  LEGACY_TESTS_ENABLED=${LEGACY_TESTS_ENABLED:-unset}"
+echo "  KYVERNO_CLI_TESTS_ENABLED=${KYVERNO_CLI_TESTS_ENABLED:-unset}"
+echo "  CHAINSAW_ENABLED=${CHAINSAW_ENABLED:-unset}"
+echo "  ENABLED_CPOLS=${ENABLED_CPOLS:-}"
+
 # Colors
 RED='\033[0;31m'
 GRN='\033[0;32m'

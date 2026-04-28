@@ -1,6 +1,6 @@
 dependencies:
 - name: prometheus-operator-crds
   repository: https://prometheus-community.github.io/helm-charts
-  version: 28.0.0
-digest: sha256:87c0f63b63a6d4f5ac1b5794e2dcb2c44e131f3b45cc1e89cc9310863d56cfac
-generated: "2026-03-20T06:06:04.448314704Z"
+  version: 28.0.1
+digest: sha256:04d5dc8ed86df7aadd2de54f0e0af5c9a0a2499e1d4666281be2dbbc25924e45
+generated: "2026-03-27T06:06:18.739231287Z"

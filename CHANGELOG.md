@@ -3,6 +3,12 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
+## [3.3.4-bb.61] (2026-04-28)
+
+### Added
+
+- CEL-based ValidatingPolicy: `disallow-labels-cel`, gated behind `celPoliciesBeta.disallow-labels-cel.enabled` (disabled by default). Rejects pods that carry labels matching entries in `parameters.disallow`. Each entry has a `key` (RE2 regex) and an optional `value` (RE2 regex). If `value` is omitted, any pod with a matching key is rejected regardless of value. Mirrors the legacy `disallow-labels` ClusterPolicy. Part of [Epic 578](https://repo1.dso.mil/groups/big-bang/-/epics/578).
+
 ## [3.3.4-bb.60] (2026-04-27)
 
 ### Changed

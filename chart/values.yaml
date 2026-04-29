@@ -689,6 +689,18 @@ celPoliciesBeta:
     # -- Empty string falls through to the global validationFailureAction
     validationFailureAction: ""
 
+  # -- Disallow specified labels on all pods (VPol)
+  # -cel suffix avoids name collision with the CPol during migration
+  disallow-labels-cel:
+    enabled: false
+    # -- Empty string falls through to the global validationFailureAction
+    validationFailureAction: ""
+    parameters:
+      # -- Labels disallowed on all pods. Each entry has a `key` (RE2 regex)
+      # and an optional `value` (RE2 regex). Both are auto-anchored with ^ and $.
+      # If `value` is omitted, any pod with a matching key is rejected regardless of value.
+      disallow: []
+
   # -- Disallow NodePort Services (VPol)
   # -cel suffix avoids name collision with the CPol during migration
   disallow-nodeport-services-cel:

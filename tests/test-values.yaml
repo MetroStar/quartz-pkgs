@@ -145,7 +145,7 @@ kyvernoPolicies:
             - key: "kyverno-policies-bbtest/test"
               value: disallowed
       disallow-auto-mount-service-account-token-cel:
-        enabled: true
+        enabled: false
         validationFailureAction: Audit
       disallow-deprecated-apis-cel:
         enabled: false
@@ -154,7 +154,7 @@ kyvernoPolicies:
         enabled: false
         validationFailureAction: Audit
       disallow-image-tags-cel:
-        enabled: true
+        enabled: false
         validationFailureAction: Audit
         parameters:
           disallow:
@@ -162,6 +162,14 @@ kyvernoPolicies:
       disallow-istio-injection-bypass-cel:
         enabled: false
         validationFailureAction: Audit
+      disallow-labels-cel:
+        enabled: false
+        validationFailureAction: Audit
+        parameters:
+          disallow:
+            - key: "kyverno-policies-bbtest/disallowed"
+            - key: "kyverno-policies-bbtest/test"
+              value: disallowed
       disallow-nodeport-services-cel:
         enabled: false
         validationFailureAction: Audit

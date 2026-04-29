@@ -3,6 +3,22 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
+## [2.8.13-bb.0] (2026-04-25)
+
+### Added
+- Added a Big Bang-specific full-template override for `neuvector-updater-pod` to restore `automountServiceAccountToken: true`, which the upstream updater requires for its in-cluster scanner restart PATCH call.
+
+### Changed
+- bb-common 0.14.1 -> 0.14.2
+- core 2.8.12 -> 2.8.13
+- crd 2.8.12 -> 2.8.13
+- gluon 0.9.8 -> 1.0.1
+- monitor 2.8.12 -> 2.8.13
+- registry1.dso.mil/ironbank/neuvector/neuvector/controller 5.5.0 -> 5.5.1
+- registry1.dso.mil/ironbank/neuvector/neuvector/enforcer 5.5.0 -> 5.5.1
+- registry1.dso.mil/ironbank/neuvector/neuvector/manager 5.5.0 -> 5.5.1
+- registry1.dso.mil/ironbank/opensource/neuvector/registry-adapter v0.2.4 -> v0.2.6
+
 ## [2.8.12-bb.0] (2026-03-20)
 ### Changed
 - bb-common 0.14.0 -> 0.14.1

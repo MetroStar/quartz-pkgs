@@ -110,6 +110,9 @@ NOTE: This list may not be complete yet - it should be updated as updates are wo
 ## chart/templates/updater-cronjob.yaml
 
 - Added tpl function in pod template section near line 27
+- Big Bang carries a full copy of the upstream updater cronjob template so it can restore `automountServiceAccountToken: true` for `neuvector-updater-pod`
+- Preserve upstream updater behavior where practical when updating this file, especially `upstream.leastPrivilege`. The updater enable/disable gate is owned by `bigbang.cveUpdater.enabled` to avoid duplicate `neuvector-updater-pod` resources from the upstream subchart and the Big Bang override.
+- Compare this file against upstream `core/templates/updater-cronjob.yaml` on every core chart bump
 
 ## chart/templates/upgrader-cronjob.yaml
 

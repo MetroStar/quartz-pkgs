@@ -1,18 +1,18 @@
 dependencies:
 - name: crd
   repository: https://neuvector.github.io/neuvector-helm/
-  version: 2.8.12
+  version: 2.8.13
 - name: core
   repository: https://neuvector.github.io/neuvector-helm/
-  version: 2.8.12
+  version: 2.8.13
 - name: monitor
   repository: https://neuvector.github.io/neuvector-helm/
-  version: 2.8.12
+  version: 2.8.13
 - name: bb-common
   repository: oci://registry1.dso.mil/bigbang
-  version: 0.14.1
+  version: 0.14.2
 - name: gluon
   repository: oci://registry1.dso.mil/bigbang
-  version: 0.9.8
-digest: sha256:bf2b99c6c24431349a8c806cefb070047a3425bee32daab7ee496c572b240827
-generated: "2026-03-20T06:29:08.073051424Z"
+  version: 1.0.1
+digest: sha256:1fb28ac88bc505ef00766726257d82211dfed92231f5d50db9d652f996b132a7
+generated: "2026-04-25T06:29:34.931191308Z"

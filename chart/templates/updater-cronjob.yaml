@@ -1,0 +1,121 @@
+{{/*
+BIG BANG OVERRIDE NOTICE
+
+why: keep a Big Bang-specific full copy of the upstream updater cronjob so we
+can restore `automountServiceAccountToken: true` for this one workload.
+
+See metadata annotations on this object for the upstream source, exact override
+field, rationale, and maintenance expectations.
+*/}}
+{{- if .Values.bigbang.cveUpdater.enabled -}}
+kind: CronJob
+{{- if (semverCompare ">=1.21-0" (substr 1 -1 .Capabilities.KubeVersion.GitVersion)) }}
+apiVersion: batch/v1
+{{- else if (semverCompare ">=1.8-0" (substr 1 -1 .Capabilities.KubeVersion.GitVersion)) }}
+apiVersion: batch/v1beta1
+{{- else }}
+apiVersion: batch/v2alpha1
+{{- end }}
+metadata:
+  name: neuvector-updater-pod
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    bigbang.dev/origin: https://github.com/neuvector/neuvector-helm/blob/master/charts/core/templates/updater-cronjob.yaml
+    bigbang.dev/override: "true"
+    bigbang.dev/override-type: full-template-copy
+    bigbang.dev/override-field: spec.jobTemplate.spec.template.spec.automountServiceAccountToken
+    bigbang.dev/override-reason: upstream updater reads the mounted service account token for its in-cluster scanner restart PATCH call
+    bigbang.dev/override-maintenance: compare with upstream updater-cronjob template on every core chart bump
+  labels:
+    chart: {{ template "neuvector.chart" . }}
+    release: {{ .Release.Name }}
+spec:
+  schedule: {{ .Values.upstream.cve.updater.schedule | quote }}
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: neuvector-updater-pod
+            release: {{ .Release.Name }}
+            {{- with .Values.upstream.cve.updater.podLabels }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          {{- with .Values.upstream.cve.updater.podAnnotations }}
+          annotations:
+          {{- toYaml . | nindent 12 }}
+          {{- end }}
+        spec:
+          # ==================================================================
+          # BIG BANG OVERRIDE START
+          # ==================================================================
+          automountServiceAccountToken: true
+          # ==================================================================
+          # BIG BANG OVERRIDE END
+          # ==================================================================
+        {{- if .Values.upstream.imagePullSecrets }}
+          imagePullSecrets:
+            - name: {{ .Values.upstream.imagePullSecrets }}
+        {{- end }}
+        {{- if .Values.upstream.cve.updater.tolerations }}
+          tolerations:
+{{ toYaml .Values.upstream.cve.updater.tolerations | indent 12 }}
+        {{- end }}
+        {{- if .Values.upstream.cve.updater.nodeSelector }}
+          nodeSelector:
+{{ toYaml .Values.upstream.cve.updater.nodeSelector | indent 12 }}
+        {{- end }}
+        {{- if .Values.upstream.cve.updater.priorityClassName }}
+          priorityClassName: {{ .Values.upstream.cve.updater.priorityClassName }}
+        {{- end }}
+        {{- if .Values.upstream.leastPrivilege }}
+          serviceAccountName: updater
+          serviceAccount: updater
+        {{- else }}
+          serviceAccountName: {{ .Values.upstream.serviceAccount }}
+          serviceAccount: {{ .Values.upstream.serviceAccount }}
+        {{- end }}
+          {{- if .Values.upstream.cve.updater.runAsUser }}
+          securityContext:
+            runAsUser: {{ .Values.upstream.cve.updater.runAsUser }}
+          {{- end }}
+          containers:
+            - name: neuvector-updater-pod
+              {{- if eq .Values.upstream.registry "registry.neuvector.com" }}
+              {{- if .Values.upstream.oem }}
+              image: "{{ .Values.upstream.registry }}/{{ .Values.upstream.oem }}/updater:{{ .Values.upstream.cve.updater.image.tag }}"
+              {{- else }}
+              image: "{{ .Values.upstream.registry }}/updater:{{ .Values.upstream.cve.updater.image.tag }}"
+              {{- end }}
+              {{- else }}
+              {{- if .Values.upstream.cve.updater.image.hash }}
+              image: "{{ .Values.upstream.registry }}/{{ .Values.upstream.cve.updater.image.repository }}@{{ .Values.upstream.cve.updater.image.hash }}"
+              {{- else if .Values.upstream.cve.updater.image.registry }}
+              image: "{{ .Values.upstream.cve.updater.image.registry }}/{{ .Values.upstream.cve.updater.image.repository }}:{{ .Values.upstream.cve.updater.image.tag }}"
+              {{- else }}
+              image: "{{ .Values.upstream.registry }}/{{ .Values.upstream.cve.updater.image.repository }}:{{ .Values.upstream.cve.updater.image.tag }}"
+              {{- end }}
+              {{- end }}
+              imagePullPolicy: {{ .Values.upstream.cve.updater.image.imagePullPolicy }}
+              resources:
+{{ toYaml .Values.upstream.cve.updater.resources | indent 16 }}
+          {{- if .Values.upstream.cve.scanner.enabled }}
+              command:
+              - /bin/sh
+              - -c
+            {{- if (semverCompare ">=1.9-0" (substr 1 -1 .Capabilities.KubeVersion.GitVersion)) }}
+              {{- if .Values.upstream.cve.updater.secure }}
+              {{- if .Values.upstream.cve.updater.cacert }}
+              - /usr/bin/curl -v --cacert {{ .Values.upstream.cve.updater.cacert }} -X PATCH -H "Authorization:Bearer $(cat /var/run/secrets/kubernetes.io/serviceaccount/token)" -H "Content-Type:application/strategic-merge-patch+json" -d '{"spec":{"template":{"metadata":{"annotations":{"kubectl.kubernetes.io/restartedAt":"'`date +%Y-%m-%dT%H:%M:%S%z`'"}}}}}' 'https://kubernetes.default/apis/apps/v1/namespaces/{{ .Release.Namespace }}/deployments/neuvector-scanner-pod' 2>&1 | grep -v Bearer
+              {{- else }}
+              - /usr/bin/curl -v -X PATCH -H "Authorization:Bearer $(cat /var/run/secrets/kubernetes.io/serviceaccount/token)" -H "Content-Type:application/strategic-merge-patch+json" -d '{"spec":{"template":{"metadata":{"annotations":{"kubectl.kubernetes.io/restartedAt":"'`date +%Y-%m-%dT%H:%M:%S%z`'"}}}}}' 'https://kubernetes.default/apis/apps/v1/namespaces/{{ .Release.Namespace }}/deployments/neuvector-scanner-pod' 2>&1 | grep -v Bearer
+              {{- end }}
+              {{- else }}
+              - /usr/bin/curl -kv -X PATCH -H "Authorization:Bearer $(cat /var/run/secrets/kubernetes.io/serviceaccount/token)" -H "Content-Type:application/strategic-merge-patch+json" -d '{"spec":{"template":{"metadata":{"annotations":{"kubectl.kubernetes.io/restartedAt":"'`date +%Y-%m-%dT%H:%M:%S%z`'"}}}}}' 'https://kubernetes.default/apis/apps/v1/namespaces/{{ .Release.Namespace }}/deployments/neuvector-scanner-pod' 2>&1 | grep -v Bearer
+              {{- end }}
+            {{- else }}
+              - /usr/bin/curl -kv -X PATCH -H "Authorization:Bearer $(cat /var/run/secrets/kubernetes.io/serviceaccount/token)" -H "Content-Type:application/strategic-merge-patch+json" -d '{"spec":{"template":{"metadata":{"annotations":{"kubectl.kubernetes.io/restartedAt":"'`date +%Y-%m-%dT%H:%M:%S%z`'"}}}}}' 'https://kubernetes.default/apis/extensions/v1beta1/namespaces/{{ .Release.Namespace }}/deployments/neuvector-scanner-pod' 2>&1 | grep -v Bearer
+            {{- end }}
+          {{- end }}
+          restartPolicy: Never
+{{- end }}

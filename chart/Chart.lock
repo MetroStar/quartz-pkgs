@@ -1,6 +1,6 @@
 dependencies:
 - name: gluon
   repository: oci://registry1.dso.mil/bigbang
-  version: 0.9.7
-digest: sha256:b6237af1218826a5b94c4a1f4856c934b4955404a035274f28dfd8d3f7a63f21
-generated: "2026-01-07T17:15:49.418564-05:00"
+  version: 1.0.1
+digest: sha256:f78b009665c1e78f544eceeb4324c6927b914c7b97afb8d08322d759b0c47ed2
+generated: "2026-04-28T06:30:29.61546769Z"

@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/helm-unittest/helm-unittest/main/schema/helm-testsuite.json
+suite: updater cronjob override
+templates:
+  - templates/updater-cronjob.yaml
+tests:
+  - it: renders by default to preserve historical updater behavior
+    asserts:
+      - hasDocuments:
+          count: 1
+      - equal:
+          path: metadata.name
+          value: neuvector-updater-pod
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.automountServiceAccountToken
+          value: true
+
+  - it: does not render when Big Bang cve updater override is disabled
+    set:
+      bigbang.cveUpdater.enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: renders cronjob with automount token override when updater is enabled
+    set:
+      bigbang.cveUpdater.enabled: true
+    asserts:
+      - hasDocuments:
+          count: 1
+      - isKind:
+          of: CronJob
+      - equal:
+          path: metadata.name
+          value: neuvector-updater-pod
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.automountServiceAccountToken
+          value: true
+
+  - it: preserves upstream leastPrivilege service account behavior
+    set:
+      bigbang.cveUpdater.enabled: true
+      upstream.leastPrivilege: true
+    asserts:
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.serviceAccountName
+          value: updater
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.serviceAccount
+          value: updater
+
+  - it: preserves upstream serviceAccount when leastPrivilege is disabled
+    set:
+      bigbang.cveUpdater.enabled: true
+      upstream.leastPrivilege: false
+      upstream.serviceAccount: default
+    asserts:
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.serviceAccountName
+          value: default
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.serviceAccount
+          value: default

@@ -128,6 +128,13 @@ bbtests:
     envs:
       URL: "http://neuvector-service-webui.{{ .Release.Namespace }}.svc.cluster.local:8443"
 
+bigbang:
+  cveUpdater:
+    # why: controls whether Big Bang renders its replacement updater CronJob
+    # from `chart/templates/updater-cronjob.yaml`. Keep this enabled by default
+    # to preserve this chart's historical updater behavior.
+    enabled: true
+
 global: # required for rancher authentication (https://<Rancher_URL>/)
     imagePullSecrets:
     images:
@@ -137,15 +144,15 @@ global: # required for rancher authentication (https://<Rancher_URL>/)
         registry: registry.suse.de/suse/sle-15-sp5/update/pubclouds/images
         imagePullPolicy: Always
       controller:
-        tag: 5.5.0
+        tag: 5.5.1
         image: controller
         registry: registry1.dso.mil/ironbank/neuvector/neuvector
       manager:
-        tag: 5.5.0
+        tag: 5.5.1
         image: manager
         registry: registry1.dso.mil/ironbank/neuvector/neuvector
       enforcer:
-        tag: 5.5.0
+        tag: 5.5.1
         image: enforcer
         registry: registry1.dso.mil/ironbank/neuvector/neuvector
 
@@ -159,7 +166,7 @@ upstream:
 
   openshift: false
   registry: registry1.dso.mil
-  tag: 5.5.0
+  tag: 5.5.1
   imagePullSecrets: private-registry
   crdwebhook:
     enabled: false
@@ -247,7 +254,7 @@ upstream:
       enabled: false
       image:
         repository: ironbank/opensource/neuvector/registry-adapter
-        tag: v0.2.4
+        tag: v0.2.6
       podAnnotations:
         traffic.sidecar.istio.io/excludeInboundPorts: "18500"
       securityContext:
@@ -256,7 +263,12 @@ upstream:
         fsGroup: 1000
         runAsNonRoot: true
     updater:
-      enabled: true
+      # why: suppress upstream CronJob emission to avoid duplicate
+      # `neuvector-updater-pod` resources.
+      #
+      # IMPORTANT: Big Bang still reuses the remaining values in this block to
+      # configure its replacement updater CronJob.
+      enabled: false
       secure: false
       cacert: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
       image:

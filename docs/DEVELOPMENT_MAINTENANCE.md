@@ -71,7 +71,20 @@ monitoring:
 - Assets pages: Should show nodes/containers, "System Components" should show connected controllers and enforcers (and several scanners up)
 
 1. Under the Assets -> Containers page run a scan on a few images. You may just want to enable the `Auto Scan` option on the top right. Validate that scans finish and vulnerabilities are found on the vulnerabilities tab for a given image. You can also try the same scan on Assets -> Hosts to scan the k3d hosts.
-1. If the big-bang/base image has been updated, the "updater" functionality should be verified - this updates the CVE database by forcing a pull of the `scanner` image. The updater job is run via the cronjob `neuvector-updater-pod`, so check that this runs successfully.
+1. If the big-bang/base image has been updated, the "updater" functionality should be verified - this updates the CVE database by forcing a pull of the `scanner` image. Prefer the dedicated Helm test:
+
+```bash
+helm test neuvector -n neuvector --logs --filter name=neuvector-updater-pod-helm-test
+```
+
+This test restarts the scanner deployment, so it requires both `bbtests.enabled=true` and `bbtests.updater.enabled=true`.
+
+If creating a manual job instead, preserve the `neuvector-updater-pod-*` name prefix. Big Bang's Kyverno hardening uses that prefix to allow token automount for updater pods; other names can fail with a false-negative `401 Unauthorized`.
+
+```bash
+kubectl create job --from=cronjob/neuvector-updater-pod -n neuvector neuvector-updater-pod-manual
+```
+
 1. Ensure integration tests are passing by following the[test-package-against-bb](https://repo1.dso.mil/big-bang/bigbang/-/blob/master/docs/developer/test-package-against-bb.md?ref_type=heads) doc and modify test-values with the robust overrides values listed in [Deploy NeuVector as part of Big Bang](#deploy-neuvector-as-part-of-big-bang)
 
 # Modifications made to upstream chart
@@ -106,13 +119,6 @@ NOTE: This list may not be complete yet - it should be updated as updates are wo
 ## chart/templates/scanner-deployment.yaml
 
 - Added tpl function in pod template section near line 27 for version labels
-
-## chart/templates/updater-cronjob.yaml
-
-- Added tpl function in pod template section near line 27
-- Big Bang carries a full copy of the upstream updater cronjob template so it can restore `automountServiceAccountToken: true` for `neuvector-updater-pod`
-- Preserve upstream updater behavior where practical when updating this file, especially `upstream.leastPrivilege`. The updater enable/disable gate is owned by `bigbang.cveUpdater.enabled` to avoid duplicate `neuvector-updater-pod` resources from the upstream subchart and the Big Bang override.
-- Compare this file against upstream `core/templates/updater-cronjob.yaml` on every core chart bump
 
 ## chart/templates/upgrader-cronjob.yaml
 
@@ -178,6 +184,8 @@ NOTE: This list may not be complete yet - it should be updated as updates are wo
   # Bigbang helm test values default disabled
   bbtests:
     enabled: false
+    updater:
+      enabled: false
     cypress:
       artifacts: true
       envs:

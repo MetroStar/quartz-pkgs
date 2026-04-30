@@ -249,7 +249,7 @@ redis-bb:
 global:
   image:
     repository: registry1.dso.mil/ironbank/big-bang/argocd
-    tag: v3.3.6
+    tag: v3.3.8
     imagePullPolicy: IfNotPresent
   imagePullSecrets:
     - name: private-registry

@@ -1,12 +1,12 @@
 dependencies:
 - name: policy-reporter
   repository: https://kyverno.github.io/policy-reporter
-  version: 3.7.3
+  version: 3.7.4
 - name: gluon
   repository: oci://registry1.dso.mil/bigbang
-  version: 0.9.8
+  version: 1.0.1
 - name: bb-common
   repository: oci://registry1.dso.mil/bigbang
-  version: 0.14.1
-digest: sha256:58da3603c7e62fbe2907534ea8f634e1f1d562f2ebbd95f0fdc428fc8ee403ea
-generated: "2026-03-05T19:03:25.238161936Z"
+  version: 0.14.2
+digest: sha256:fc7597ca48570941880123d8693b7601a15e7be35a0f0ee97da265b81b899ed4
+generated: "2026-04-28T06:25:55.652369218Z"

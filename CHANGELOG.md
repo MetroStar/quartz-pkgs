@@ -4,6 +4,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
 
+## [3.7.4-bb.0] (2026-04-28)
+### Changed
+- bb-common 0.14.1 -> 0.14.2
+- gluon 0.9.8 -> 1.0.1
+- policy-reporter 3.7.3 -> 3.7.4
+- registry1.dso.mil/ironbank/nirmata/policy-reporter/policy-reporter-ui 2.5.1 -> 2.5.2
+- registry1.dso.mil/ironbank/opensource/kubernetes/kubectl v1.34.6 -> v1.34.7
+- registry1.dso.mil/ironbank/opensource/kyverno/policy-reporter 3.7.3 -> 3.7.4
+
 ## [3.7.3-bb.2] (2026-03-20)
 ### Changed
 - Added values to support openid auth via keycloak

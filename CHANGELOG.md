@@ -3,6 +3,13 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
+## [2.8.13-bb.1] (2026-04-30)
+
+### Changed
+- Removed the unnecessary Big Bang-specific updater CronJob override introduced in `2.8.13-bb.0`; the upstream `neuvector-updater-pod` CronJob remains the package updater path.
+- Clarified maintainer validation for manual updater jobs so test jobs preserve the `neuvector-updater-pod-*` Kyverno exception pattern.
+- Added a Helm test hook that verifies the updater can restart the scanner deployment through the Kubernetes API.
+
 ## [2.8.13-bb.0] (2026-04-25)
 
 ### Added

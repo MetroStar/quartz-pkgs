@@ -113,6 +113,8 @@ monitoring:
 # Bigbang helm test values default disabled
 bbtests:
   enabled: false
+  updater:
+    enabled: false
   cypress:
     artifacts: true
     envs:
@@ -127,13 +129,6 @@ bbtests:
   scripts:
     envs:
       URL: "http://neuvector-service-webui.{{ .Release.Namespace }}.svc.cluster.local:8443"
-
-bigbang:
-  cveUpdater:
-    # why: controls whether Big Bang renders its replacement updater CronJob
-    # from `chart/templates/updater-cronjob.yaml`. Keep this enabled by default
-    # to preserve this chart's historical updater behavior.
-    enabled: true
 
 global: # required for rancher authentication (https://<Rancher_URL>/)
     imagePullSecrets:
@@ -263,12 +258,7 @@ upstream:
         fsGroup: 1000
         runAsNonRoot: true
     updater:
-      # why: suppress upstream CronJob emission to avoid duplicate
-      # `neuvector-updater-pod` resources.
-      #
-      # IMPORTANT: Big Bang still reuses the remaining values in this block to
-      # configure its replacement updater CronJob.
-      enabled: false
+      enabled: true
       secure: false
       cacert: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
       image:

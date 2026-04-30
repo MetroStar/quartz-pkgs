@@ -24,6 +24,10 @@ addons:
 ########################
 neuvector:
   enabled: true
+  values:
+    bbtests:
+      updater:
+        enabled: true
 kyvernoPolicies:
   values:
     bbtests:

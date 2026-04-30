@@ -539,7 +539,7 @@ istio:
       #         name: https
       #     resolution: DNS
   authorizationPolicies:
-    enabled: false
+    enabled: true
     generateFromNetpol: true
     custom: []
   # Toggle to disable all rules via the enabled: false

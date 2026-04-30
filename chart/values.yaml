@@ -701,6 +701,20 @@ celPoliciesBeta:
       # If `value` is omitted, any pod with a matching key is rejected regardless of value.
       disallow: []
 
+  # -- Disallow workloads in specified namespaces (VPol)
+  # -cel suffix avoids name collision with the CPol during migration
+  disallow-namespaces-cel:
+    enabled: false
+    # -- Empty string falls through to the global validationFailureAction
+    validationFailureAction: ""
+    # -- Default autogen list adds Job and CronJob so workload kinds the CPol
+    # matched directly are still covered.
+    autogenControllers: "Deployment,ReplicaSet,DaemonSet,StatefulSet,Job,CronJob"
+    parameters:
+      # -- Namespace names workloads must not be deployed into. Match is exact.
+      disallow:
+        - default
+
   # -- Disallow NodePort Services (VPol)
   # -cel suffix avoids name collision with the CPol during migration
   disallow-nodeport-services-cel:

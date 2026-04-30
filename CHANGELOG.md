@@ -3,6 +3,12 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
+## [3.3.4-bb.63] (2026-04-29)
+
+### Added
+
+- CEL-based ValidatingPolicy: `disallow-namespaces-cel`, gated behind `celPoliciesBeta.disallow-namespaces-cel.enabled` (disabled by default). Rejects pods and pod controllers (Deployment, ReplicaSet, DaemonSet, StatefulSet, Job, CronJob) whose namespace appears in `parameters.disallow` (defaults to `[default]`). Mirrors the legacy `disallow-namespaces` ClusterPolicy. Part of [Epic 578](https://repo1.dso.mil/groups/big-bang/-/epics/578).
+
 ## [3.3.4-bb.62] (2026-04-28)
 
 ### Changed

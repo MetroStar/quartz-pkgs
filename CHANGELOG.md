@@ -3,6 +3,12 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
+## [3.3.4-bb.64] (2026-04-30)
+
+### Changed
+
+- Updated `require-istio-on-namespaces` policy to support Istio ambient mode (`istio.io/dataplane-mode: ambient`)
+
 ## [3.3.4-bb.63] (2026-04-29)
 
 ### Added

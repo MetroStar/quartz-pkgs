@@ -31,3 +31,15 @@ metadata:
   annotations:
     kyverno-policies-bbtest/type: validate
     kyverno-policies-bbtest/expected: pass
+---
+# Test 4: Namespaces with istio ambient mode are allowed
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: require-istio-on-namespaces-4
+  namespace: default
+  labels:
+    istio.io/dataplane-mode: ambient
+  annotations:
+    kyverno-policies-bbtest/type: validate
+    kyverno-policies-bbtest/expected: pass

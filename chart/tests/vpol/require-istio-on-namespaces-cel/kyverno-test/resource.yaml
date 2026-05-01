@@ -16,3 +16,10 @@ metadata:
   name: goodnamespace-enabled
   labels:
     istio-injection: enabled
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: goodnamespace-ambient
+  labels:
+    istio.io/dataplane-mode: ambient

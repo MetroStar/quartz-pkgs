@@ -1,8 +1,8 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/kyverno/chainsaw/main/.schemas/json/test-chainsaw-v1alpha1.json
 #
 # BB policy: require-istio-on-namespaces-cel
-# Verifies that Namespace resources missing the required istio-injection label
-# are rejected by live admission.
+# Verifies that Namespace resources missing either the istio-injection label
+# or the istio.io/dataplane-mode ambient label are rejected by live admission.
 apiVersion: chainsaw.kyverno.io/v1alpha1
 kind: Test
 metadata:

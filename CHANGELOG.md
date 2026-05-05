@@ -4,8 +4,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
 
+## [3.7.2-bb.1] (2026-05-05)
+### Changed
+
+- Enable PolicyExceptions for "kyverno" namespace
+
 ## [3.7.2-bb.0] (2026-04-25)
 ### Changed
+
 - bb-common 0.14.1 -> 0.14.2
 - gluon 0.9.8 -> 1.0.1
 - kyverno 3.7.1 -> 3.7.2
@@ -20,6 +26,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ## [3.7.1-bb.0] (2026-02-25)
 ### Changed
+
 - bb-common 0.14.0 -> 0.14.1
 - gluon 0.9.7 -> 0.9.8
 - kyverno 3.7.0 -> 3.7.1

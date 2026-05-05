@@ -224,7 +224,7 @@ upstream:
     enabled: false
   features:
     policyExceptions:
-      enabled: false
+      enabled: true
       namespace: 'kyverno'
     clusterAdmissionReports:
       # -- Enable cleanup cronjob

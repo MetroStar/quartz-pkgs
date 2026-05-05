@@ -4,6 +4,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [9.5.11-bb.0] (2026-05-05)
+### Changed
+- argo-cd 9.5.9 -> 9.5.11
+- bb-common 0.14.2 -> 0.15.0
+- registry1.dso.mil/ironbank/big-bang/argocd v3.3.8 -> v3.3.9
+- registry1.dso.mil/ironbank/bitnami/analytics/redis-exporter v1.82.0 -> v1.83.0
+
 ## [9.5.9-bb.0] (2026-04-30)
 ### Changed
 - argo-cd 9.5.0 -> 9.5.9

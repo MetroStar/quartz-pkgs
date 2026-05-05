@@ -4,6 +4,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
 
+## [3.7.2-bb.0] (2026-04-25)
+### Changed
+- bb-common 0.14.1 -> 0.14.2
+- gluon 0.9.8 -> 1.0.1
+- kyverno 3.7.1 -> 3.7.2
+- registry1.dso.mil/ironbank/opensource/kubernetes/kubectl v1.34.4 -> v1.34.7
+- registry1.dso.mil/ironbank/opensource/kyverno v1.17.1 -> v1.17.2
+- registry1.dso.mil/ironbank/opensource/kyverno/kyverno/background-controller v1.17.1 -> v1.17.2
+- registry1.dso.mil/ironbank/opensource/kyverno/kyverno/cleanup-controller v1.17.1 -> v1.17.2
+- registry1.dso.mil/ironbank/opensource/kyverno/kyverno/readiness-checker v0.1.0 -> v1.17.2
+- registry1.dso.mil/ironbank/opensource/kyverno/kyverno/reports-controller v1.17.1 -> v1.17.2
+- registry1.dso.mil/ironbank/opensource/kyverno/kyvernocli v1.17.1 -> v1.17.2
+- registry1.dso.mil/ironbank/opensource/kyverno/kyvernopre v1.17.1 -> v1.17.2
+
 ## [3.7.1-bb.0] (2026-02-25)
 ### Changed
 - bb-common 0.14.0 -> 0.14.1

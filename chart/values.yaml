@@ -71,7 +71,7 @@ openshift: false
 bbtests:
   enabled: false
   scripts:
-    image: registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.34.4
+    image: registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.34.7
     additionalVolumeMounts:
       - name: "kyverno-bbtest-manifest"
         mountPath: /yaml
@@ -117,7 +117,7 @@ upstream:
         registry: ~
         defaultRegistry: registry1.dso.mil
         repository: ironbank/opensource/kyverno/kyvernocli
-        tag: 'v1.17.1'
+        tag: 'v1.17.2'
         pullPolicy: ~
       imagePullSecrets:
         - name: private-registry
@@ -126,7 +126,7 @@ upstream:
       image:
         defaultRegistry: registry1.dso.mil
         repository: ironbank/opensource/kyverno/kyvernocli
-        tag: 'v1.17.1'
+        tag: 'v1.17.2'
       imagePullSecrets:
         - name: private-registry
     # -- Security context for the pod
@@ -150,114 +150,6 @@ upstream:
   # Configuration
   config:
     defaultRegistry: registry1.dso.mil
-    resourceFilters:
-      - '[Event,*,*]'
-      - '[*/*,kube-system,*]'
-      - '[*/*,kube-public,*]'
-      - '[*/*,kube-node-lease,*]'
-      - '[Node,*,*]'
-      - '[Node/*,*,*]'
-      - '[APIService,*,*]'
-      - '[APIService/*,*,*]'
-      - '[TokenReview,*,*]'
-      - '[SubjectAccessReview,*,*]'
-      - '[SelfSubjectAccessReview,*,*]'
-      - '[Binding,*,*]'
-      - '[Pod/binding,*,*]'
-      - '[ReplicaSet,*,*]'
-      - '[ReplicaSet/*,*,*]'
-      - '[EphemeralReport,*,*]'
-      - '[ClusterEphemeralReport,*,*]'
-      # exclude resources from the chart
-      - '[ClusterRole,*,{{ template "kyverno.admission-controller.roleName" . }}]'
-      - '[ClusterRole,*,{{ template "kyverno.admission-controller.roleName" . }}:core]'
-      - '[ClusterRole,*,{{ template "kyverno.admission-controller.roleName" . }}:additional]'
-      - '[ClusterRole,*,{{ template "kyverno.background-controller.roleName" . }}]'
-      - '[ClusterRole,*,{{ template "kyverno.background-controller.roleName" . }}:core]'
-      - '[ClusterRole,*,{{ template "kyverno.background-controller.roleName" . }}:additional]'
-      - '[ClusterRole,*,{{ template "kyverno.cleanup-controller.roleName" . }}]'
-      - '[ClusterRole,*,{{ template "kyverno.cleanup-controller.roleName" . }}:core]'
-      - '[ClusterRole,*,{{ template "kyverno.cleanup-controller.roleName" . }}:additional]'
-      - '[ClusterRole,*,{{ template "kyverno.reports-controller.roleName" . }}]'
-      - '[ClusterRole,*,{{ template "kyverno.reports-controller.roleName" . }}:core]'
-      - '[ClusterRole,*,{{ template "kyverno.reports-controller.roleName" . }}:additional]'
-      - '[ClusterRoleBinding,*,{{ template "kyverno.admission-controller.roleName" . }}]'
-      - '[ClusterRoleBinding,*,{{ template "kyverno.background-controller.roleName" . }}]'
-      - '[ClusterRoleBinding,*,{{ template "kyverno.cleanup-controller.roleName" . }}]'
-      - '[ClusterRoleBinding,*,{{ template "kyverno.reports-controller.roleName" . }}]'
-      - '[ServiceAccount,{{ include "kyverno.namespace" . }},{{ template "kyverno.admission-controller.serviceAccountName" . }}]'
-      - '[ServiceAccount/*,{{ include "kyverno.namespace" . }},{{ template "kyverno.admission-controller.serviceAccountName" . }}]'
-      - '[ServiceAccount,{{ include "kyverno.namespace" . }},{{ template "kyverno.background-controller.serviceAccountName" . }}]'
-      - '[ServiceAccount/*,{{ include "kyverno.namespace" . }},{{ template "kyverno.background-controller.serviceAccountName" . }}]'
-      - '[ServiceAccount,{{ include "kyverno.namespace" . }},{{ template "kyverno.cleanup-controller.serviceAccountName" . }}]'
-      - '[ServiceAccount/*,{{ include "kyverno.namespace" . }},{{ template "kyverno.cleanup-controller.serviceAccountName" . }}]'
-      - '[ServiceAccount,{{ include "kyverno.namespace" . }},{{ template "kyverno.reports-controller.serviceAccountName" . }}]'
-      - '[ServiceAccount/*,{{ include "kyverno.namespace" . }},{{ template "kyverno.reports-controller.serviceAccountName" . }}]'
-      - '[Role,{{ include "kyverno.namespace" . }},{{ template "kyverno.admission-controller.roleName" . }}]'
-      - '[Role,{{ include "kyverno.namespace" . }},{{ template "kyverno.background-controller.roleName" . }}]'
-      - '[Role,{{ include "kyverno.namespace" . }},{{ template "kyverno.cleanup-controller.roleName" . }}]'
-      - '[Role,{{ include "kyverno.namespace" . }},{{ template "kyverno.reports-controller.roleName" . }}]'
-      - '[RoleBinding,{{ include "kyverno.namespace" . }},{{ template "kyverno.admission-controller.roleName" . }}]'
-      - '[RoleBinding,{{ include "kyverno.namespace" . }},{{ template "kyverno.background-controller.roleName" . }}]'
-      - '[RoleBinding,{{ include "kyverno.namespace" . }},{{ template "kyverno.cleanup-controller.roleName" . }}]'
-      - '[RoleBinding,{{ include "kyverno.namespace" . }},{{ template "kyverno.reports-controller.roleName" . }}]'
-      - '[ConfigMap,{{ include "kyverno.namespace" . }},{{ template "kyverno.config.configMapName" . }}]'
-      - '[ConfigMap,{{ include "kyverno.namespace" . }},{{ template "kyverno.config.metricsConfigMapName" . }}]'
-      - '[Deployment,{{ include "kyverno.namespace" . }},{{ template "kyverno.admission-controller.name" . }}]'
-      - '[Deployment/*,{{ include "kyverno.namespace" . }},{{ template "kyverno.admission-controller.name" . }}]'
-      - '[Deployment,{{ include "kyverno.namespace" . }},{{ template "kyverno.background-controller.name" . }}]'
-      - '[Deployment/*,{{ include "kyverno.namespace" . }},{{ template "kyverno.background-controller.name" . }}]'
-      - '[Deployment,{{ include "kyverno.namespace" . }},{{ template "kyverno.cleanup-controller.name" . }}]'
-      - '[Deployment/*,{{ include "kyverno.namespace" . }},{{ template "kyverno.cleanup-controller.name" . }}]'
-      - '[Deployment,{{ include "kyverno.namespace" . }},{{ template "kyverno.reports-controller.name" . }}]'
-      - '[Deployment/*,{{ include "kyverno.namespace" . }},{{ template "kyverno.reports-controller.name" . }}]'
-      - '[Pod,{{ include "kyverno.namespace" . }},{{ template "kyverno.admission-controller.name" . }}-*]'
-      - '[Pod/*,{{ include "kyverno.namespace" . }},{{ template "kyverno.admission-controller.name" . }}-*]'
-      - '[Pod,{{ include "kyverno.namespace" . }},{{ template "kyverno.background-controller.name" . }}-*]'
-      - '[Pod/*,{{ include "kyverno.namespace" . }},{{ template "kyverno.background-controller.name" . }}-*]'
-      - '[Pod,{{ include "kyverno.namespace" . }},{{ template "kyverno.cleanup-controller.name" . }}-*]'
-      - '[Pod/*,{{ include "kyverno.namespace" . }},{{ template "kyverno.cleanup-controller.name" . }}-*]'
-      - '[Pod,{{ include "kyverno.namespace" . }},{{ template "kyverno.reports-controller.name" . }}-*]'
-      - '[Pod/*,{{ include "kyverno.namespace" . }},{{ template "kyverno.reports-controller.name" . }}-*]'
-      - '[Job,{{ include "kyverno.namespace" . }},{{ template "kyverno.fullname" . }}-hook-pre-delete]'
-      - '[Job/*,{{ include "kyverno.namespace" . }},{{ template "kyverno.fullname" . }}-hook-pre-delete]'
-      - '[Job,{{ include "kyverno.namespace" . }},{{ template "kyverno.fullname" . }}-clean-reports]'
-      - '[Job/*,{{ include "kyverno.namespace" . }},{{ template "kyverno.fullname" . }}-clean-reports]'
-      - '[NetworkPolicy,{{ include "kyverno.namespace" . }},{{ template "kyverno.admission-controller.name" . }}]'
-      - '[NetworkPolicy/*,{{ include "kyverno.namespace" . }},{{ template "kyverno.admission-controller.name" . }}]'
-      - '[NetworkPolicy,{{ include "kyverno.namespace" . }},{{ template "kyverno.background-controller.name" . }}]'
-      - '[NetworkPolicy/*,{{ include "kyverno.namespace" . }},{{ template "kyverno.background-controller.name" . }}]'
-      - '[NetworkPolicy,{{ include "kyverno.namespace" . }},{{ template "kyverno.cleanup-controller.name" . }}]'
-      - '[NetworkPolicy/*,{{ include "kyverno.namespace" . }},{{ template "kyverno.cleanup-controller.name" . }}]'
-      - '[NetworkPolicy,{{ include "kyverno.namespace" . }},{{ template "kyverno.reports-controller.name" . }}]'
-      - '[NetworkPolicy/*,{{ include "kyverno.namespace" . }},{{ template "kyverno.reports-controller.name" . }}]'
-      - '[PodDisruptionBudget,{{ include "kyverno.namespace" . }},{{ template "kyverno.admission-controller.name" . }}]'
-      - '[PodDisruptionBudget/*,{{ include "kyverno.namespace" . }},{{ template "kyverno.admission-controller.name" . }}]'
-      - '[PodDisruptionBudget,{{ include "kyverno.namespace" . }},{{ template "kyverno.background-controller.name" . }}]'
-      - '[PodDisruptionBudget/*,{{ include "kyverno.namespace" . }},{{ template "kyverno.background-controller.name" . }}]'
-      - '[PodDisruptionBudget,{{ include "kyverno.namespace" . }},{{ template "kyverno.cleanup-controller.name" . }}]'
-      - '[PodDisruptionBudget/*,{{ include "kyverno.namespace" . }},{{ template "kyverno.cleanup-controller.name" . }}]'
-      - '[PodDisruptionBudget,{{ include "kyverno.namespace" . }},{{ template "kyverno.reports-controller.name" . }}]'
-      - '[PodDisruptionBudget/*,{{ include "kyverno.namespace" . }},{{ template "kyverno.reports-controller.name" . }}]'
-      - '[Service,{{ include "kyverno.namespace" . }},{{ template "kyverno.admission-controller.serviceName" . }}]'
-      - '[Service/*,{{ include "kyverno.namespace" . }},{{ template "kyverno.admission-controller.serviceName" . }}]'
-      - '[Service,{{ include "kyverno.namespace" . }},{{ template "kyverno.admission-controller.serviceName" . }}-metrics]'
-      - '[Service/*,{{ include "kyverno.namespace" . }},{{ template "kyverno.admission-controller.serviceName" . }}-metrics]'
-      - '[Service,{{ include "kyverno.namespace" . }},{{ template "kyverno.background-controller.name" . }}-metrics]'
-      - '[Service/*,{{ include "kyverno.namespace" . }},{{ template "kyverno.background-controller.name" . }}-metrics]'
-      - '[Service,{{ include "kyverno.namespace" . }},{{ template "kyverno.cleanup-controller.name" . }}]'
-      - '[Service/*,{{ include "kyverno.namespace" . }},{{ template "kyverno.cleanup-controller.name" . }}]'
-      - '[Service,{{ include "kyverno.namespace" . }},{{ template "kyverno.cleanup-controller.name" . }}-metrics]'
-      - '[Service/*,{{ include "kyverno.namespace" . }},{{ template "kyverno.cleanup-controller.name" . }}-metrics]'
-      - '[Service,{{ include "kyverno.namespace" . }},{{ template "kyverno.reports-controller.name" . }}-metrics]'
-      - '[Service/*,{{ include "kyverno.namespace" . }},{{ template "kyverno.reports-controller.name" . }}-metrics]'
-      - '[ServiceMonitor,{{ if .Values.admissionController.serviceMonitor.namespace }}{{ .Values.admissionController.serviceMonitor.namespace }}{{ else }}{{ template "kyverno.namespace" . }}{{ end }},{{ template "kyverno.admission-controller.name" . }}]'
-      - '[ServiceMonitor,{{ if .Values.admissionController.serviceMonitor.namespace }}{{ .Values.admissionController.serviceMonitor.namespace }}{{ else }}{{ template "kyverno.namespace" . }}{{ end }},{{ template "kyverno.background-controller.name" . }}]'
-      - '[ServiceMonitor,{{ if .Values.admissionController.serviceMonitor.namespace }}{{ .Values.admissionController.serviceMonitor.namespace }}{{ else }}{{ template "kyverno.namespace" . }}{{ end }},{{ template "kyverno.cleanup-controller.name" . }}]'
-      - '[ServiceMonitor,{{ if .Values.admissionController.serviceMonitor.namespace }}{{ .Values.admissionController.serviceMonitor.namespace }}{{ else }}{{ template "kyverno.namespace" . }}{{ end }},{{ template "kyverno.reports-controller.name" . }}]'
-      - '[Secret,{{ include "kyverno.namespace" . }},{{ template "kyverno.admission-controller.serviceName" . }}.{{ template "kyverno.namespace" . }}.svc.*]'
-      - '[Secret,{{ include "kyverno.namespace" . }},{{ template "kyverno.cleanup-controller.name" . }}.{{ template "kyverno.namespace" . }}.svc.*]'
-
   # -- Existing Image pull secrets for image verification policies, this will define the `--imagePullSecrets` argument
   existingImagePullSecrets:
     - private-registry
@@ -267,7 +159,7 @@ upstream:
     image:
       registry: registry1.dso.mil
       repository: ironbank/opensource/kubernetes/kubectl
-      tag: 'v1.34.4'
+      tag: 'v1.34.7'
       pullPolicy: ~
     imagePullSecrets:
       - name: private-registry
@@ -301,7 +193,7 @@ upstream:
     image:
       registry: registry1.dso.mil
       repository: ironbank/opensource/kubernetes/kubectl
-      tag: 'v1.34.4'
+      tag: 'v1.34.7'
     imagePullSecrets:
       - name: private-registry
     podSecurityContext:
@@ -334,46 +226,6 @@ upstream:
     policyExceptions:
       enabled: false
       namespace: 'kyverno'
-  cleanupJobs:
-    rbac:
-      serviceAccount:
-        automountServiceAccountToken: false
-    admissionReports:
-      enabled: true
-      automountServiceAccountToken: true
-      backoffLimit: 3
-      image:
-        registry: registry1.dso.mil
-        repository: ironbank/opensource/kubernetes/kubectl
-        tag: 'v1.34.4'
-      imagePullSecrets:
-        - name: private-registry
-      # -- Cronjob schedule
-      schedule: '*/10 * * * *'
-      # -- Reports threshold, if number of reports are above this value the cronjob will start deleting them
-      threshold: 10000
-      # -- Cronjob history
-      history:
-        success: 1
-        failure: 1
-      # -- Security context for the pod
-      podSecurityContext:
-        runAsUser: 1000
-        runAsGroup: 1000
-        runAsNonRoot: true
-      # -- Security context for the containers
-      securityContext:
-        runAsUser: 1000
-        runAsGroup: 1000
-        runAsNonRoot: true
-        privileged: false
-        allowPrivilegeEscalation: false
-        readOnlyRootFilesystem: true
-        capabilities:
-          drop:
-            - ALL
-        seccompProfile:
-          type: RuntimeDefault
     clusterAdmissionReports:
       # -- Enable cleanup cronjob
       enabled: true
@@ -382,7 +234,7 @@ upstream:
       image:
         registry: registry1.dso.mil
         repository: ironbank/opensource/kubernetes/kubectl
-        tag: 'v1.34.4'
+        tag: 'v1.34.7'
         pullPolicy: ~
       # -- Image pull secrets
       imagePullSecrets:
@@ -421,7 +273,7 @@ upstream:
       image:
         registry: registry1.dso.mil
         repository: ironbank/opensource/kubernetes/kubectl
-        tag: 'v1.34.4'
+        tag: 'v1.34.7'
         pullPolicy: ~
       # -- Image pull secrets
       imagePullSecrets:
@@ -452,7 +304,7 @@ upstream:
       image:
         registry: registry1.dso.mil
         repository: ironbank/opensource/kubernetes/kubectl
-        tag: 'v1.34.4'
+        tag: 'v1.34.7'
         pullPolicy: ~
       imagePullSecrets:
         - name: private-registry
@@ -482,7 +334,7 @@ upstream:
       image:
         registry: registry1.dso.mil
         repository: ironbank/opensource/kubernetes/kubectl
-        tag: 'v1.34.4'
+        tag: 'v1.34.7'
         pullPolicy: ~
       imagePullSecrets:
         - name: private-registry
@@ -558,7 +410,7 @@ upstream:
         registry: ~
         defaultRegistry: registry1.dso.mil
         repository: ironbank/opensource/kyverno/kyvernopre
-        tag: 'v1.17.1'
+        tag: 'v1.17.2'
         pullPolicy: ~
       resources:
         # -- Pod resource limits
@@ -586,7 +438,7 @@ upstream:
       image:
         defaultRegistry: registry1.dso.mil
         repository: ironbank/opensource/kyverno
-        tag: 'v1.17.1'
+        tag: 'v1.17.2'
         pullPolicy: IfNotPresent
       imagePullSecrets:
         - name: private-registry
@@ -685,7 +537,7 @@ upstream:
     image:
       defaultRegistry: registry1.dso.mil
       repository: ironbank/opensource/kyverno/kyverno/background-controller
-      tag: 'v1.17.1'
+      tag: 'v1.17.2'
     imagePullSecrets:
       - name: private-registry
     podSecurityContext:
@@ -717,7 +569,7 @@ upstream:
     image:
       defaultRegistry: registry1.dso.mil
       repository: ironbank/opensource/kyverno/kyverno/cleanup-controller
-      tag: 'v1.17.1'
+      tag: 'v1.17.2'
       pullPolicy: IfNotPresent
     imagePullSecrets:
       - name: private-registry
@@ -770,7 +622,7 @@ upstream:
     image:
       defaultRegistry: registry1.dso.mil
       repository: ironbank/opensource/kyverno/kyverno/reports-controller
-      tag: 'v1.17.1'
+      tag: 'v1.17.2'
       pullPolicy: IfNotPresent
     imagePullSecrets:
       - name: private-registry
@@ -798,7 +650,7 @@ upstream:
     image:
       registry: registry1.dso.mil
       repository: ironbank/opensource/kyverno/kyverno/readiness-checker
-      tag: 'v0.1.0'
+      tag: 'v1.17.2'
       pullPolicy: ~
     imagePullSecrets:
       - name: private-registry

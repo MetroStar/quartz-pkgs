@@ -86,7 +86,7 @@ upgradeJob:
   name: tempo-upgrade-job
   image:
     repository: registry1.dso.mil/ironbank/opensource/kubernetes/kubectl
-    tag: v1.34.4
+    tag: v1.34.7
     imagePullPolicy: Always
     pullSecrets: private-registry
   hook:
@@ -139,7 +139,7 @@ upstream:
     # -- Docker image repository
     repository: ironbank/opensource/grafana/tempo
     # -- Docker image tag
-    tag: 2.10.1
+    tag: 2.10.5
     # -- Docker image pull policy
     pullPolicy: Always
 
@@ -187,7 +187,7 @@ upstream:
     # -- Docker image repository
     repository: registry1.dso.mil/ironbank/opensource/grafana/tempo-query
     # -- Docker image tag
-    tag: 2.10.1
+    tag: 2.10.5
     # -- Docker image pull policy
     pullPolicy: Always
     resources:

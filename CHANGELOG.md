@@ -3,6 +3,15 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
+## [2.1.0-bb.0] (2026-05-02)
+### Changed
+- bb-common 0.14.1 -> 0.15.0
+- gluon 0.9.8 -> 1.0.1
+- registry1.dso.mil/ironbank/opensource/grafana/tempo 2.10.1 -> 2.10.5
+- registry1.dso.mil/ironbank/opensource/grafana/tempo-query 2.10.1 -> 2.10.5
+- registry1.dso.mil/ironbank/opensource/kubernetes/kubectl v1.34.4 -> v1.34.7
+- tempo 1.26.5 -> 2.1.0
+
 ## [1.26.5-bb.1] (2026-04-03)
 ### Removed
 - Removed promtail "bad words" panel from tempo-operational dashboard

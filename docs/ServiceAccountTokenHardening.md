@@ -76,17 +76,18 @@ The mutator should be configured in the Big Bang umbrella chart repository, [whe
     namespaces:
       - namespace: argocd
         pods:
-        # application-controller pods interact with secrets, configmaps, events, and Argo CRDs 
-        # More details in argocd/chart/templates/argocd-application-controller/role.yaml
-        - argocd-argocd-application-controller-*
-       # dex pods interact with secrets and configmaps
-        # More details in argocd/chart/templates/dex/role.yaml
-        - argocd-argocd-dex-server-*
+          allow:
+            # application-controller pods interact with secrets, configmaps, events, and Argo CRDs
+            # More details in argocd/chart/templates/argocd-application-controller/role.yaml
+            - argocd-argocd-application-controller-*
+            # dex pods interact with secrets and configmaps
+            # More details in argocd/chart/templates/dex/role.yaml
+            - argocd-argocd-dex-server-*
 ```
 
 ```
 NOTE
-The mutator supports a serviceAccounts array, in case you want to explicitly harden ServiceAccounts. 
+The mutator supports a serviceAccounts array, in case you want to explicitly harden only specific ServiceAccounts.
 
 In this example, that array is missing - this enables the wildcard feature of the mutator. This means that every ServiceAccount in the namespace will be hardened, not just those explicitly defined.
 

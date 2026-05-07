@@ -538,9 +538,7 @@ policies:
 #     - istio-system
 #     - istio-operator
 
-  # -- For each namespace provide a list of serviceAccounts to disable automounting their tokens
-  # -- as volumes on the pods.
-  # -- List pods to explictly enable mounting the serviceaccount token
+  # -- Namespace-scoped ServiceAccount hardening and Pod allow/deny exceptions. Omit serviceAccounts to match all ServiceAccounts in a namespace.
   update-automountserviceaccounttokens:  
     enabled: false
 #   namespaces:
@@ -548,7 +546,8 @@ policies:
 #       serviceAccounts:
 #       - istiod
 #       pods:
-#       - istiod-*
+#          allow:
+#          - istiod-*
 #     - namespace: istio-operator
 #       serviceAccounts:
 #       - istio-operator

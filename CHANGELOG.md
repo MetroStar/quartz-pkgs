@@ -3,6 +3,12 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
+## [3.3.4-bb.65] (2026-05-06)
+
+### Fixed
+
+- Fixed `update-automountserviceaccounttokens` rendering so namespace-wide ServiceAccount hardening omits `resources.names` instead of rendering `names: null`, preserving wildcard matching under server-side apply.
+
 ## [3.3.4-bb.64] (2026-04-30)
 
 ### Changed

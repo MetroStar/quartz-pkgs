@@ -1,12 +1,12 @@
 dependencies:
 - name: k8s-monitoring
   repository: https://grafana.github.io/helm-charts
-  version: 3.8.4
+  version: 4.0.1
 - name: gluon
   repository: oci://registry1.dso.mil/bigbang
-  version: 0.9.8
+  version: 1.0.0
 - name: bb-common
   repository: oci://registry1.dso.mil/bigbang
-  version: 0.14.1
-digest: sha256:52f9ee71719e1218e4169847e69f8967604c0754cfa6d42e85dd759737b86306
-generated: "2026-03-16T06:20:39.974596259Z"
+  version: 0.14.2
+digest: sha256:85d6f393043c90a0c1092afc425a059f91d8e230fda83c04d555752197c15360
+generated: "2026-04-13T06:22:58.179561283Z"

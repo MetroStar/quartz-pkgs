@@ -97,8 +97,10 @@ networkPolicies:
             # Allow alloy-logs to query Kubernetes API for pod discovery and metadata enrichment
             kubeAPI: true
           k8s:
-            # Allow alloy-logs to forward collected logs to Loki aggregation backend
+            # Allow alloy-logs to forward collected logs to Loki aggregation backends across deployment modes.
             logging/logging-loki:3100: true
+            logging/logging-loki-write:3100: true
+            logging/logging-loki-distributor:3100: true
 
       alloy-operator:
         to:
@@ -118,8 +120,10 @@ networkPolicies:
             # Allow alloy-singleton to query Kubernetes API for event watching
             kubeAPI: true
           k8s:
-            # Allow alloy-singleton to forward collected events to Loki
+            # Allow alloy-singleton to forward collected events to Loki across deployment modes.
             logging/logging-loki:3100: true
+            logging/logging-loki-write:3100: true
+            logging/logging-loki-distributor:3100: true
 
       # Allow alloy-receiver to forward traces to Tempo backend
       alloy-receiver:
@@ -182,80 +186,36 @@ upstream:
       registry: registry1.dso.mil
       repository: ironbank/opensource/grafana/alloy-operator
       tag: "1.6.0"
-    configReloader:
-      image:
-        registry: registry1.dso.mil
-        repository: ironbank/opensource/prometheus-operator/prometheus-config-reloader
-        tag: "v0.89.0"
-      securityContext:
-        capabilities:
-          drop:
-            - ALL
     securityContext:
       runAsUser: 1001
       runAsGroup: 1001
+  collectorCommon:
     alloy:
-      # toggle usage reporting, to prevent trying to reach out to the internet
-      enableReporting: false
-      securityContext:
-        capabilities:
-          drop:
-            - ALL
-    controller:
-      securityContext:
-        capabilities:
-          drop:
-            - ALL
-  alloy-metrics:
-    enabled: false
-    image:
-      registry: registry1.dso.mil
-      repository: ironbank/opensource/grafana/alloy
-      tag: "v1.14.0"
-    configReloader:
       image:
         registry: registry1.dso.mil
-        repository: ironbank/opensource/prometheus-operator/prometheus-config-reloader
-        tag: "v0.89.0"
-      securityContext:
-        capabilities:
-          drop:
-            - ALL
-    alloy:
-      # toggle usage reporting, to prevent trying to reach out to the internet
-      enableReporting: false
-      securityContext:
-        capabilities:
-          drop:
-            - ALL
-    controller:
-      securityContext:
-        capabilities:
-          drop:
-            - ALL
-  alloy-logs:
-    enabled: false
-    image:
-      registry: registry1.dso.mil
-      repository: ironbank/opensource/grafana/alloy
-      tag: "v1.14.0"
-    configReloader:
-      image:
-        registry: registry1.dso.mil
-        repository: ironbank/opensource/prometheus-operator/prometheus-config-reloader
-        tag: "v0.89.0"
-      securityContext:
-        capabilities:
-          drop:
-            - ALL
-    alloy:
-      enableReporting: false
-      securityContext:
-        privileged: false
-        runAsUser: 0
-        runAsGroup: 0
-        seLinuxOptions:
-          type: spc_t
+        repository: ironbank/opensource/grafana/alloy
+        tag: "v1.15.0"
+      configReloader:
+        image:
+          registry: registry1.dso.mil
+          repository: ironbank/opensource/prometheus-operator/prometheus-config-reloader
+          tag: "v0.90.1"
+        securityContext:
+          capabilities:
+            drop:
+              - ALL
+      alloy:
+        # toggle usage reporting, to prevent trying to reach out to the internet
+        enableReporting: false
+        securityContext:
+          capabilities:
+            drop:
+              - ALL
+      controller:
+        securityContext:
+          capabilities:
+            drop:
+              - ALL
   applicationObservability:
     enabled: false
     connectors:
@@ -265,79 +225,12 @@ upstream:
       otlp:
         grpc:
           enabled: true
-  alloy-receiver:
-    enabled: false
-    image:
-      registry: registry1.dso.mil
-      repository: ironbank/opensource/grafana/alloy
-      tag: "v1.14.0"
-    configReloader:
-      image:
-        registry: registry1.dso.mil
-        repository: ironbank/opensource/prometheus-operator/prometheus-config-reloader
-        tag: "v0.89.0"
-      securityContext:
-        capabilities:
-          drop:
-            - ALL
-    alloy:
-      # toggle usage reporting, to prevent trying to reach out to the internet
-      enableReporting: false
-      extraPorts:
-      - name: otlp-grpc
-        port: 4317
-        targetPort: 4317
-        protocol: TCP
-      - name: zipkin
-        port: 9411
-        targetPort: 9411
-        protocol: TCP
-      securityContext:
-        capabilities:
-          drop:
-            - ALL
-        seccompProfile:
-          type: "RuntimeDefault"
-    controller:
-      securityContext:
-        capabilities:
-          drop:
-            - ALL
+    collector: alloy-receiver
   integrations:
     alloy:
-      # toggle usage reporting, to prevent trying to reach out to the internet
+      # Configure scraping for existing Alloy instances, not the collector image itself.
       enableReporting: false
-      image:
-        registry: registry1.dso.mil
-        repository: ironbank/opensource/grafana/alloy
-        tag: "v1.14.0"
-  alloy-singleton:
-    enabled: false
-    image:
-      registry: registry1.dso.mil
-      repository: ironbank/opensource/grafana/alloy
-      tag: "v1.14.0"
-    configReloader:
-      image:
-        registry: registry1.dso.mil
-        repository: ironbank/opensource/prometheus-operator/prometheus-config-reloader
-        tag: "v0.89.0"
-      securityContext:
-        capabilities:
-          drop:
-            - ALL
-    alloy:
-      enableReporting: false
-      securityContext:
-        capabilities:
-          drop:
-            - ALL
-    controller:
-      securityContext:
-        capabilities:
-          drop:
-            - ALL
-  podLogs:
+  podLogsViaLoki:
     enabled: false
     collector: alloy-logs
   clusterEvents:

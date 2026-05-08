@@ -27,6 +27,10 @@ RETRIES = int(os.getenv("RETRIES", "5"))
 # Wait time between retry attempts (seconds)
 RETRY_INTERVAL = 3
 
+# Fresh test pods can emit logs before Alloy has started tailing their files.
+# Re-emitting the same marker during retries makes the test resilient to that lag.
+EMIT_ON_RETRY = os.getenv("EMIT_ON_RETRY", "true").lower() == "true"
+
 # How far back to search for logs (seconds)
 SEARCH_LOOKBACK = 300
 
@@ -148,6 +152,10 @@ def test_log_ingestion(test_message: str) -> bool:
         if not found:
             print_test_message(f"Test message not found in attempt {attempt}")
             if attempt < RETRIES:
+                if EMIT_ON_RETRY:
+                    print_test_message(
+                        f"Re-emitting test message for retry: {unique_message}"
+                    )
                 print_test_message(f"Waiting {RETRY_INTERVAL} seconds before retry...")
                 time.sleep(RETRY_INTERVAL)
             else:

@@ -2,6 +2,14 @@
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.1-bb.0] (2026-04-13)
+### Changed
+- k8s-monitoring updated from 3.8.4 to 4.0.1
+- bb-common updated from 0.14.1 to 0.14.2
+- gluon updated from 0.9.8 to 1.0.0
+- registry1.dso.mil/ironbank/opensource/grafana/alloy updated from v1.14.0 to v1.15.0
+- registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-config-reloader updated from v0.89.0 to v0.90.1
+
 ## [3.8.4-bb.1] (2026-03-30)
 ### Fixed
 - Updated `bigbang.dev/applicationVersions` annotation from `v1.10.0` to `v1.14.0` to correctly reflect the IronBank alloy image version in use

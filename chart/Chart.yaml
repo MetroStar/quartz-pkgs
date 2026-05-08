@@ -2,22 +2,22 @@ apiVersion: v2
 name: k8s-monitoring
 description: A Helm chart for gathering, scraping, and forwarding Kubernetes telemetry data to a Grafana Stack.
 type: application
-version: 3.8.4-bb.1
-appVersion: 3.8.4
+version: 4.0.1-bb.0
+appVersion: 4.0.1
 icon: https://raw.githubusercontent.com/grafana/grafana/main/public/img/grafana_icon.svg
 sources:
   - https://github.com/grafana/k8s-monitoring-helm/tree/main/charts/k8s-monitoring
 annotations:
   bigbang.dev/maintenanceTrack: bb_integrated
   bigbang.dev/applicationVersions: |
-    - Alloy: v1.14.0
+    - Alloy: v1.15.0
   helm.sh/images: |
     - name: alloy
-      image: registry1.dso.mil/ironbank/opensource/grafana/alloy:v1.14.0
+      image: registry1.dso.mil/ironbank/opensource/grafana/alloy:v1.15.0
     - name: alloy-operator
       image: registry1.dso.mil/ironbank/opensource/grafana/alloy-operator:1.6.0
     - name: prometheus-config-reloader
-      image: registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-config-reloader:v0.89.0
+      image: registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-config-reloader:v0.90.1
     - name: helm-chart-toolbox-kubectl
       image: registry1.dso.mil/ironbank/opensource/grafana/helm-chart-toolbox-kubectl:1.0
   bigbang.dev/upstreamReleaseNotesMarkdown: |
@@ -25,12 +25,12 @@ annotations:
     - [and Grafana Alloy's release notes here](https://grafana.com/docs/alloy/latest/release-notes/)
 dependencies:
   - name: k8s-monitoring
-    version: "3.8.4"
+    version: "4.0.1"
     repository: https://grafana.github.io/helm-charts
     alias: upstream
   - name: gluon
-    version: "0.9.8"
+    version: "1.0.0"
     repository: oci://registry1.dso.mil/bigbang
   - name: bb-common
-    version: "0.14.1"
+    version: "0.14.2"
     repository: oci://registry1.dso.mil/bigbang

@@ -7,13 +7,17 @@ networkPolicies:
 upstream:
   cluster:
     name: my-cluster
+  collectors:
+    alloy-logs:
+      enabled: true
+      presets:
+        - daemonset
+        - filesystem-log-reader
   destinations:
-    - name: loki
+    loki:
       type: loki
       url: http://logging-loki-write.logging.svc.cluster.local:3100/loki/api/v1/push
-  alloy-logs:
-    enabled: true
-  podLogs:
+  podLogsViaLoki:
     enabled: true
     destinations:
       - loki

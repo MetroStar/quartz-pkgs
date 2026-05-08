@@ -29,17 +29,37 @@ alloy:
     bbtests:
       enabled: true
     upstream:
+      collectors:
+        alloy-logs:
+          enabled: true
+          presets:
+            - daemonset
+            - filesystem-log-reader
+          global:
+            podSecurityContext:
+              fsGroup: 0
+        alloy-singleton:
+          enabled: true
+          presets:
+            - singleton
       destinations:
-        - name: loki
+        loki:
           type: loki
           url: http://logging-loki-write.logging.svc.cluster.local:3100/loki/api/v1/push
-      alloy-logs:
-        enabled: true
-      podLogs:
+      podLogsViaLoki:
         enabled: true
         destinations:
           - loki
         collector: alloy-logs
+        structuredMetadata:
+          k8s.pod.name: k8s.pod.name
+          pod: ""
+          service.instance.id: service.instance.id
+      clusterEvents:
+        enabled: true
+        destinations:
+          - loki
+        collector: alloy-singleton
 loki:
   enabled: true
   strategy: scalable

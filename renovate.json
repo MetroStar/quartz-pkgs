@@ -25,6 +25,7 @@
         "registry1.dso.mil/ironbank/opensource/grafana/alloy"
       ],
       "groupName": "Ironbank",
+      "extractVersion": "^v?(?<version>.*)$",
       "registryUrls": [
         "https://registry1.dso.mil"
       ],
@@ -67,6 +68,28 @@
       }
     },
     {
+      "matchPackageNames": [
+        "registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-config-reloader"
+      ],
+      "groupName": "Ironbank",
+      "extractVersion": "^v?(?<version>.*)$",
+      "registryUrls": [
+        "https://registry1.dso.mil"
+      ],
+      "postUpgradeTasks": {
+        "commands": [
+          "regenerate-helm-docs",
+          "bump-changelog '- {{{replace 'registry1.dso.mil/' '' depName}}} updated from {{{currentVersion}}} to {{{newVersion}}}'"
+        ],
+        "fileFilters": [
+          "chart/Chart.yaml",
+          "chart/values.yaml",
+          "README.md",
+          "CHANGELOG.md"
+        ]
+      }
+    },
+    {
       "matchDatasources": [
         "helm"
       ],
@@ -91,6 +114,7 @@
       "matchStrings": [
         "- Alloy:\\s+v(?<currentValue>.+)"
       ],
+      "extractVersionTemplate": "^v?(?<version>.*)$",
       "depNameTemplate": "registry1.dso.mil/ironbank/opensource/grafana/alloy",
       "datasourceTemplate": "docker"
     },
@@ -116,6 +140,7 @@
       "matchStrings": [
         "image:[^\\S\\r\\n]+(?<depName>.+):(?<currentValue>.+)"
       ],
+      "extractVersionTemplate": "^v?(?<version>.*)$",
       "datasourceTemplate": "docker"
     },
     {
@@ -127,6 +152,7 @@
       "matchStrings": [
         "registry:\\s*(?<registry>registry1\\.dso\\.mil)\\s+repository:\\s*(?<depName>[^\\s]+)\\s+tag:\\s*\"(?<currentValue>[^\"]+)\""
       ],
+      "extractVersionTemplate": "^v?(?<version>.*)$",
       "datasourceTemplate": "docker",
       "depNameTemplate": "{{{registry}}}/{{{depName}}}"
     },
@@ -139,6 +165,7 @@
       "matchStrings": [
         "repository:\\s*(?<depName>registry1\\.dso\\.mil[^\\s]+)\\s+tag:\\s*(?<currentValue>[^\\s\"]+)"
       ],
+      "extractVersionTemplate": "^v?(?<version>.*)$",
       "datasourceTemplate": "docker"
     },
     {

@@ -316,10 +316,12 @@ Storage config S3
 {{- mergeOverwrite
 (dict
   "bucketnames" $bucketName
-  "s3forcepathstyle" .s3ForcePathStyle
 )
 (omit . "bucketnames" "s3ForcePathStyle" "s3" "endpoint" "region" "secretAccessKey" "accessKeyId" "signatureVersion" "disable_dualstack" "http_config" "backoff_config" "sse")
 | toYaml | nindent 0 }}
+{{- with .s3ForcePathStyle }}
+s3forcepathstyle: {{ . }}
+{{- end }}
 {{- with .s3 }}
 s3: {{ . }}
 {{- end }}
@@ -1272,8 +1274,31 @@ the thanos_storage_config model*/}}
 {{- $bucketName := .bucketName }}
 {{- with .ctx.Values.loki.storage.object_store }}
 {{- if eq .type "s3" }}
+{{- with .s3 }}
 s3:
-{{- toYaml ( mergeOverwrite .s3 (dict "bucket_name" $bucketName) ) | nindent 2 }}
+  bucket_name: {{ $bucketName }}
+  {{- with .endpoint }}
+  endpoint: {{ . }}
+  {{- end }}
+  {{- with .region }}
+  region: {{ . }}
+  {{- end }}
+  {{- with .access_key_id }}
+  access_key_id: {{ . }}
+  {{- end }}
+  {{- with .secret_access_key }}
+  secret_access_key: {{ . }}
+  {{- end }}
+  insecure: {{ .insecure | default false }}
+  {{- with .sse }}
+  sse:
+  {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .http }}
+  http:
+  {{- toYaml . | nindent 4 }}
+  {{- end }}
+{{- end }}
 {{- else if eq .type "gcs" }}
 gcs:
 {{- toYaml ( mergeOverwrite .gcs (dict "bucket_name" $bucketName ) ) | nindent 2 }}

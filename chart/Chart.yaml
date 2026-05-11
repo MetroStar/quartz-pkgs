@@ -3,7 +3,7 @@ name: loki
 description: Helm chart for Grafana Loki and Grafana Enterprise Logs supporting monolithic, simple scalable, and microservices modes.
 type: application
 appVersion: 3.7.1
-version: 6.55.0-bb.0
+version: 6.55.0-bb.1
 home: https://grafana.github.io/helm-charts
 sources:
   - https://github.com/grafana/loki
@@ -57,7 +57,7 @@ annotations:
       image: registry1.dso.mil/ironbank/bigbang/grafana/loki-canary:3.7.1
       condition: monitoring.lokiCanary.enabled
     - name: nginx-gateway
-      image: registry1.dso.mil/ironbank/opensource/nginx/nginx:1.29.7
+      image: registry1.dso.mil/ironbank/opensource/nginx/nginx:1.30.0
       condition: gateway.enabled
     - name: minio
       image: registry1.dso.mil/ironbank/opensource/minio/minio:RELEASE.2025-10-15T17-29-55Z

@@ -3,7 +3,18 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
+## [6.55.0-bb.1] (2026-04-27)
+
+### Fixed
+
+- Fixed `loki.thanosStorageConfig` helper rendering null S3 credential fields (`access_key_id`, `secret_access_key`, `endpoint`, `region`) into the rendered config when using the Thanos object store path; replaced raw `toYaml` with explicit `with` guards to suppress unset keys
+- Fixed `loki.lokiStorageConfig.s3` helper unconditionally forcing `s3forcepathstyle: false` into the rendered config; field is now only emitted when explicitly set by the operator
+
+### Updated
+- registry1.dso.mil/ironbank/opensource/nginx/nginx 1.29.7 -> 1.30.0
+
 ## [6.55.0-bb.0] (2026-03-28)
+
 ### Changed
 - bb-common 0.12.2 -> 0.14.1
 - gluon 0.9.7 -> 0.9.8

@@ -1,7 +1,7 @@
 <!-- Warning: Do not manually edit this file. See notes on gluon + helm-docs at the end of this file for more information. -->
 # loki
 
-![Version: 6.55.0-bb.0](https://img.shields.io/badge/Version-6.55.0--bb.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 3.7.1](https://img.shields.io/badge/AppVersion-3.7.1-informational?style=flat-square) ![Maintenance Track: bb_integrated](https://img.shields.io/badge/Maintenance_Track-bb_integrated-green?style=flat-square)
+![Version: 6.55.0-bb.1](https://img.shields.io/badge/Version-6.55.0--bb.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 3.7.1](https://img.shields.io/badge/AppVersion-3.7.1-informational?style=flat-square) ![Maintenance Track: bb_integrated](https://img.shields.io/badge/Maintenance_Track-bb_integrated-green?style=flat-square)
 
 Helm chart for Grafana Loki and Grafana Enterprise Logs supporting monolithic, simple scalable, and microservices modes.
 
@@ -66,7 +66,7 @@ helm install loki chart/
 | loki | object | See values.yaml | Configuration for running Loki |
 | loki.image.registry | string | `"registry1.dso.mil"` | The Docker registry |
 | loki.image.repository | string | `"ironbank/opensource/grafana/loki"` | Docker image repository |
-| loki.image.tag | string | `"3.5.7"` | Overrides the image tag whose default is the chart's appVersion |
+| loki.image.tag | string | `"3.6.7"` | Overrides the image tag whose default is the chart's appVersion |
 | loki.image.digest | string | `nil` | Overrides the image tag with an image digest |
 | loki.image.pullPolicy | string | `"IfNotPresent"` | Docker image pull policy |
 | loki.annotations | object | `{}` | Common annotations for all deployments/StatefulSets |
@@ -75,7 +75,7 @@ helm install loki chart/
 | loki.serviceAnnotations | object | `{}` | Common annotations for all services |
 | loki.serviceLabels | object | `{}` | Common labels for all services |
 | loki.revisionHistoryLimit | int | `10` | The number of old ReplicaSets to retain to allow rollback |
-| loki.podSecurityContext | object | `{"fsGroup":10001,"runAsGroup":10001,"runAsNonRoot":true,"runAsUser":10001}` | The SecurityContext for Loki pods |
+| loki.podSecurityContext | object | `{"fsGroup":10001,"fsGroupChangePolicy":"OnRootMismatch","runAsGroup":10001,"runAsNonRoot":true,"runAsUser":10001}` | The SecurityContext for Loki pods |
 | loki.containerSecurityContext | object | `{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true}` | The SecurityContext for Loki containers |
 | loki.enableServiceLinks | bool | `true` | Should enableServiceLinks be enabled. Default to enable |
 | loki.dnsConfig | object | `{}` | DNS config for Loki pods |
@@ -87,6 +87,7 @@ helm install loki chart/
 | loki.extraMemberlistConfig | object | `{}` | Extra memberlist configuration |
 | loki.tenants | list | `[]` | Tenants list to be created on nginx htpasswd file, with name and password or passwordHash keys<br><br> Example: <pre> tenants:<br>   - name: "test-user-1"<br>     password: "test-password-1"<br>   - name: "test-user-2"<br>     passwordHash: "$2y$10$7O40CaY1yz7fu9O24k2/u.ct/wELYHRBsn25v/7AyuQ8E8hrLqpva" # generated using `htpasswd -nbBC10 test-user-2 test-password-2` </pre> |
 | loki.server | object | `{"grpc_listen_port":9095,"http_listen_port":3100,"http_server_read_timeout":"600s","http_server_write_timeout":"600s"}` | Check https://grafana.com/docs/loki/latest/configuration/#server for more info on the server configuration. |
+| loki.service.trafficDistribution | string | `""` | trafficDistribution for services Ref: https://kubernetes.io/docs/concepts/services-networking/service/#traffic-distribution |
 | loki.limits_config | object | `{"deletion_mode":"filter-and-delete","discover_service_name":[],"max_cache_freshness_per_query":"10m","query_timeout":"300s","reject_old_samples":true,"reject_old_samples_max_age":"168h","split_queries_by_interval":"15m","volume_enabled":true}` | Limits config |
 | loki.runtimeConfig | object | `{}` | Provides a reloadable runtime configuration file for some specific configuration |
 | loki.commonConfig | object | `{"compactor_grpc_address":"{{ include \"loki.compactorAddress\" . }}","path_prefix":"/var/loki","replication_factor":1}` | Check https://grafana.com/docs/loki/latest/configuration/#common_config for more info on how to provide a common configuration |
@@ -114,7 +115,7 @@ helm install loki chart/
 | loki.distributor | object | `{}` | Optional distributor configuration |
 | loki.tracing | object | `{"enabled":false}` | Enable tracing |
 | loki.operational_config | object | `{}` | Optional operational configuration |
-| enterprise | object | `{"adminApi":{"enabled":true},"adminToken":{"secret":null},"canarySecret":null,"cluster_name":null,"config":"{{- if .Values.enterprise.adminApi.enabled }}\nadmin_client:\n  {{ include \"enterprise-logs.adminAPIStorageConfig\" . \\| nindent 2 }}\n{{ end }}\nauth:\n  type: {{ .Values.enterprise.adminApi.enabled \\| ternary \"enterprise\" \"trust\" }}\nauth_enabled: {{ .Values.loki.auth_enabled }}\ncluster_name: {{ include \"loki.clusterName\" . }}\nlicense:\n  path: /etc/loki/license/license.jwt\n","enabled":false,"externalConfigName":"","externalLicenseName":null,"gelGateway":true,"image":{"digest":null,"pullPolicy":"IfNotPresent","registry":"registry1.dso.mil","repository":"ironbank/grafana/grafana-enterprise-logs","tag":"v3.5.4"},"license":{"contents":"NOTAVALIDLICENSE"},"provisioner":{"additionalTenants":[],"affinity":{},"annotations":{},"apiUrl":"{{ include \"loki.address\" . }}","enabled":false,"env":[],"extraVolumeMounts":[],"extraVolumes":[],"hookType":"post-install","hostUsers":"nil","image":{"digest":null,"pullPolicy":"IfNotPresent","registry":"registry1.dso.mil","repository":"ironbank/ironbank/opensource/grafana/enterprise-logs-provisioner","tag":"3.5.4"},"labels":{},"nodeSelector":{},"priorityClassName":null,"provisionedSecretPrefix":null,"securityContext":{"fsGroup":10001,"runAsGroup":10001,"runAsNonRoot":true,"runAsUser":10001},"tolerations":[]},"tokengen":{"adminTokenSecret":null,"affinity":{},"annotations":{"sidecar.istio.io/inject":"false"},"enabled":true,"env":[],"extraArgs":[],"extraEnvFrom":[],"extraVolumeMounts":[],"extraVolumes":[],"labels":{},"nodeSelector":{},"priorityClassName":"","rbac":{"create":true},"securityContext":{"fsGroup":10001,"runAsGroup":10001,"runAsNonRoot":true,"runAsUser":10001},"targetModule":"tokengen","tolerations":[]},"useExternalLicense":false,"version":"3.5.4"}` | Configuration for running Enterprise Loki |
+| enterprise | object | `{"adminApi":{"enabled":true},"adminToken":{"secret":null},"canarySecret":null,"cluster_name":null,"config":"{{- if .Values.enterprise.adminApi.enabled }}\nadmin_client:\n  {{ include \"enterprise-logs.adminAPIStorageConfig\" . \\| nindent 2 }}\n{{ end }}\nauth:\n  type: {{ .Values.enterprise.adminApi.enabled \\| ternary \"enterprise\" \"trust\" }}\nauth_enabled: {{ .Values.loki.auth_enabled }}\ncluster_name: {{ include \"loki.clusterName\" . }}\nlicense:\n  path: /etc/loki/license/license.jwt\n","enabled":false,"externalConfigName":"","externalLicenseName":null,"gelGateway":true,"image":{"digest":null,"pullPolicy":"IfNotPresent","registry":"registry1.dso.mil","repository":"ironbank/grafana/grafana-enterprise-logs","tag":"v3.5.4"},"license":{"contents":"NOTAVALIDLICENSE"},"provisioner":{"additionalTenants":[],"affinity":{},"annotations":{},"apiUrl":"{{ include \"loki.address\" . }}","enabled":false,"env":[],"extraVolumeMounts":[],"extraVolumes":[],"hookType":"post-install","hostUsers":"nil","image":{"digest":null,"pullPolicy":"IfNotPresent","registry":"registry1.dso.mil","repository":"ironbank/ironbank/opensource/grafana/enterprise-logs-provisioner","tag":"3.5.4"},"labels":{},"nodeSelector":{},"priorityClassName":null,"provisionedSecretPrefix":null,"securityContext":{"fsGroup":10001,"runAsGroup":10001,"runAsNonRoot":true,"runAsUser":10001},"tolerations":[]},"tokengen":{"adminTokenSecret":null,"affinity":{},"annotations":{"sidecar.istio.io/inject":"false"},"enabled":true,"env":[],"extraArgs":[],"extraEnvFrom":[],"extraVolumeMounts":[],"extraVolumes":[],"labels":{},"nodeSelector":{},"priorityClassName":"","rbac":{"create":true},"securityContext":{"fsGroup":10001,"runAsGroup":10001,"runAsNonRoot":true,"runAsUser":10001},"targetModule":"tokengen","tolerations":[]},"useExternalLicense":false,"version":"3.6.5"}` | Configuration for running Enterprise Loki |
 | enterprise.cluster_name | string | `nil` | Optional name of the GEL cluster, otherwise will use .Release.Name The cluster name must match what is in your GEL license |
 | enterprise.license | object | `{"contents":"NOTAVALIDLICENSE"}` | Grafana Enterprise Logs license In order to use Grafana Enterprise Logs features, you will need to provide the contents of your Grafana Enterprise Logs license, either by providing the contents of the license.jwt, or the name Kubernetes Secret that contains your license.jwt. To set the license contents, use the flag `--set-file 'enterprise.license.contents=./license.jwt'` |
 | enterprise.useExternalLicense | bool | `false` | Set to true when providing an external license |
@@ -214,7 +215,9 @@ helm install loki chart/
 | lokiCanary.image.tag | string | `"3.5.5"` | Overrides the image tag whose default is the chart's appVersion |
 | lokiCanary.image.digest | string | `nil` | Overrides the image tag with an image digest |
 | lokiCanary.image.pullPolicy | string | `"IfNotPresent"` | Docker image pull policy |
+| lokiCanary.livenessProbe | string | `nil` | Liveness probe |
 | lokiCanary.readinessProbe | object | `{"httpGet":{"path":"/metrics","port":"http-metrics"},"initialDelaySeconds":15,"timeoutSeconds":1}` | Readiness probe |
+| lokiCanary.startupProbe | string | `nil` | Startup probe |
 | lokiCanary.updateStrategy | object | `{"rollingUpdate":{"maxUnavailable":1},"type":"RollingUpdate"}` | Update strategy for the `loki-canary` Daemonset pods |
 | lokiCanary.replicas | int | `1` | Replicas for `loki-canary` when using a Deployment |
 | serviceAccount.create | bool | `true` | Specifies whether a ServiceAccount should be created |
@@ -287,7 +290,7 @@ helm install loki chart/
 | gateway.deploymentStrategy.type | string | `"RollingUpdate"` |  |
 | gateway.image.registry | string | `"registry1.dso.mil"` | The Docker registry for the gateway image |
 | gateway.image.repository | string | `"ironbank/opensource/nginx/nginx"` | The gateway image repository |
-| gateway.image.tag | string | `"1.29.3"` | The gateway image tag |
+| gateway.image.tag | string | `"1.30.0"` | The gateway image tag |
 | gateway.image.digest | string | `nil` | Overrides the gateway image tag with an image digest |
 | gateway.image.pullPolicy | string | `"IfNotPresent"` | The gateway image pull policy |
 | gateway.priorityClassName | string | `nil` | The name of the PriorityClass for gateway pods |
@@ -318,6 +321,7 @@ helm install loki chart/
 | gateway.service.loadBalancerIP | string | `nil` | Load balancer IPO address if service type is LoadBalancer |
 | gateway.service.annotations | object | `{}` | Annotations for the gateway service |
 | gateway.service.labels | object | `{}` | Labels for gateway service |
+| gateway.service.trafficDistribution | string | `""` | trafficDistribution for gateway service |
 | gateway.ingress.enabled | bool | `false` | Specifies whether an ingress for the gateway should be created |
 | gateway.ingress.ingressClassName | string | `""` | Ingress Class Name. MAY be required for Kubernetes versions >= 1.18 |
 | gateway.ingress.annotations | object | `{}` | Annotations for the gateway ingress |
@@ -350,7 +354,7 @@ helm install loki chart/
 | gateway.nginxConfig.file | string | See values.yaml | Config file contents for Nginx. Passed through the `tpl` function to allow templating |
 | gateway.podDisruptionBudget.minAvailable | string | `""` (defaults to 0 if not specified) | Number of pods that are available after eviction as number or percentage (eg.: 50%) |
 | gateway.podDisruptionBudget.maxUnavailable | string | `"1"` | Number of pods that are unavailable after eviction as number or percentage (eg.: 50%). # Has higher precedence over `controller.pdb.minAvailable` |
-| enterpriseGateway | object | `{"affinity":{},"annotations":{},"containerSecurityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true},"env":[],"extraArgs":{},"extraContainers":[],"extraEnvFrom":[],"extraVolumeMounts":[],"extraVolumes":[],"hostAliases":[],"hostUsers":"nil","initContainers":[],"labels":{},"nodeSelector":{},"podSecurityContext":{"fsGroup":10001,"runAsGroup":10001,"runAsNonRoot":true,"runAsUser":10001},"readinessProbe":{"httpGet":{"path":"/ready","port":"http-metrics"},"initialDelaySeconds":45},"replicas":1,"resources":{},"service":{"annotations":{},"labels":{},"type":"ClusterIP"},"strategy":{"type":"RollingUpdate"},"terminationGracePeriodSeconds":60,"tolerations":[],"topologySpreadConstraints":[],"useDefaultProxyURLs":true}` | If running enterprise and using the default enterprise gateway, configs go here. |
+| enterpriseGateway | object | `{"affinity":{},"annotations":{},"containerSecurityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true},"env":[],"extraArgs":{},"extraContainers":[],"extraEnvFrom":[],"extraVolumeMounts":[],"extraVolumes":[],"hostAliases":[],"hostUsers":"nil","initContainers":[],"labels":{},"livenessProbe":{},"nodeSelector":{},"podSecurityContext":{"fsGroup":10001,"runAsGroup":10001,"runAsNonRoot":true,"runAsUser":10001},"readinessProbe":{"httpGet":{"path":"/ready","port":"http-metrics"},"initialDelaySeconds":45},"replicas":1,"resources":{},"service":{"annotations":{},"labels":{},"type":"ClusterIP"},"startupProbe":{},"strategy":{"type":"RollingUpdate"},"terminationGracePeriodSeconds":60,"tolerations":[],"topologySpreadConstraints":[],"useDefaultProxyURLs":true}` | If running enterprise and using the default enterprise gateway, configs go here. |
 | enterpriseGateway.replicas | int | `1` | Define the amount of instances |
 | enterpriseGateway.hostAliases | list | `[]` | hostAliases to add |
 | enterpriseGateway.hostUsers | string | `"nil"` | Use the host's user namespace in the `gateway` pod |
@@ -363,7 +367,9 @@ helm install loki chart/
 | enterpriseGateway.containerSecurityContext | object | `{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true}` | The SecurityContext for enterpriseGateway containers |
 | enterpriseGateway.useDefaultProxyURLs | bool | `true` | If you want to use your own proxy URLs, set this to false. |
 | enterpriseGateway.strategy | object | `{"type":"RollingUpdate"}` | update strategy |
+| enterpriseGateway.livenessProbe | object | `{}` | Liveness probe |
 | enterpriseGateway.readinessProbe | object | `{"httpGet":{"path":"/ready","port":"http-metrics"},"initialDelaySeconds":45}` | Readiness probe |
+| enterpriseGateway.startupProbe | object | `{}` | Startup probe |
 | enterpriseGateway.resources | object | `{}` | Values are defined in small.yaml and large.yaml |
 | enterpriseGateway.env | list | `[]` | Configure optional environment variables |
 | enterpriseGateway.initContainers | list | `[]` | Configure optional initContainers |
@@ -403,6 +409,7 @@ helm install loki chart/
 | singleBinary.service.annotations | object | `{}` | Annotations for single binary Service |
 | singleBinary.service.labels | object | `{}` | Additional labels for single binary Service |
 | singleBinary.service.type | string | `"ClusterIP"` | Service Type for single binary Service |
+| singleBinary.service.trafficDistribution | string | `""` | trafficDistribution single binary Service |
 | singleBinary.targetModule | string | `"all"` | Comma-separated list of Loki modules to load for the single binary |
 | singleBinary.extraArgs | list | `[]` | Labels for single binary service |
 | singleBinary.extraEnv | list | `[]` | Environment variables to add to the single binary pods |
@@ -449,6 +456,7 @@ helm install loki chart/
 | write.service.annotations | object | `{}` | Annotations for write Service |
 | write.service.labels | object | `{}` | Additional labels for write Service |
 | write.service.type | string | `"ClusterIP"` | Service Type for write Service |
+| write.service.trafficDistribution | string | `""` | trafficDistribution for write service |
 | write.targetModule | string | `"write"` | Comma-separated list of Loki modules to load for the write |
 | write.extraArgs | list | `[]` | Additional CLI args for the write |
 | write.extraEnv | list | `[]` | Environment variables to add to the write pods |
@@ -464,6 +472,7 @@ helm install loki chart/
 | write.hostUsers | string | `"nil"` | Use the host's user namespace in the write pods. |
 | write.affinity | object | Hard node anti-affinity | Affinity for write pods. The value will be passed through tpl. |
 | write.dnsConfig | object | `{}` | DNS config for write pods |
+| write.maxUnavailable | int | `1` | Pod Disruption Budget maxUnavailable |
 | write.nodeSelector | object | `{}` | Node selector for write pods |
 | write.topologySpreadConstraints | list | `[]` | Topology Spread Constraints for write pods The value will be passed through tpl. |
 | write.tolerations | list | `[]` | Tolerations for write pods |
@@ -474,11 +483,12 @@ helm install loki chart/
 | write.persistence.enableStatefulSetAutoDeletePVC | bool | `false` | Enable StatefulSetAutoDeletePVC feature |
 | write.persistence.size | string | `"10Gi"` | Size of persistent disk |
 | write.persistence.storageClass | string | `nil` | Storage class to be used. If defined, `storageClassName: <storageClass>`. If set to "-", `storageClassName: ""`, which disables dynamic provisioning. If empty or set to null, no storageClassName spec is set, choosing the default provisioner (gp2 on AWS, standard on GKE, AWS, and OpenStack). |
+| write.persistence.volumeAttributesClassName | string | `nil` | Volume attributes class name to be used. If empty or set to null, no volumeAttributesClassName spec is set. Requires Kubernetes 1.31 |
 | write.persistence.selector | string | `nil` | Selector for persistent disk |
 | write.persistence.annotations | object | `{}` | Annotations for volume claim |
 | write.podDisruptionBudget.minAvailable | string | `""` (defaults to 0 if not specified) | Number of pods that are available after eviction as number or percentage (eg.: 50%) |
 | write.podDisruptionBudget.maxUnavailable | string | `"1"` | Number of pods that are unavailable after eviction as number or percentage (eg.: 50%). # Has higher precedence over `controller.pdb.minAvailable` |
-| read | object | `{"affinity":{"podAntiAffinity":{"requiredDuringSchedulingIgnoredDuringExecution":[{"labelSelector":{"matchLabels":{"app.kubernetes.io/component":"read","app.kubernetes.io/instance":"{{ .Release.Name }}","app.kubernetes.io/name":"{{ include \"loki.name\" . }}"}},"topologyKey":"kubernetes.io/hostname"}]}},"annotations":{},"autoscaling":{"behavior":{},"enabled":false,"maxReplicas":6,"minReplicas":2,"targetCPUUtilizationPercentage":60,"targetMemoryUtilizationPercentage":null},"dnsConfig":{},"extraArgs":[],"extraContainers":[],"extraEnv":[],"extraEnvFrom":[],"extraVolumeMounts":[],"extraVolumes":[],"hostUsers":"nil","image":{"registry":null,"repository":null,"tag":null},"initContainers":[],"legacyReadTarget":false,"lifecycle":{},"livenessProbe":{},"nodeSelector":{},"persistence":{"accessModes":["ReadWriteOnce"],"annotations":{},"enableStatefulSetAutoDeletePVC":true,"selector":null,"size":"10Gi","storageClass":null},"podAnnotations":{},"podDisruptionBudget":{"maxUnavailable":"1","minAvailable":""},"podLabels":{},"podManagementPolicy":"Parallel","priorityClassName":null,"replicas":0,"resources":{"limits":{"cpu":"300m","memory":"2Gi"},"requests":{"cpu":"300m","memory":"2Gi"}},"selectorLabels":{},"service":{"annotations":{},"labels":{},"type":"ClusterIP"},"targetModule":"read","terminationGracePeriodSeconds":30,"tolerations":[],"topologySpreadConstraints":[]}` | Configuration for the read pod(s) |
+| read | object | `{"affinity":{"podAntiAffinity":{"requiredDuringSchedulingIgnoredDuringExecution":[{"labelSelector":{"matchLabels":{"app.kubernetes.io/component":"read","app.kubernetes.io/instance":"{{ .Release.Name }}","app.kubernetes.io/name":"{{ include \"loki.name\" . }}"}},"topologyKey":"kubernetes.io/hostname"}]}},"annotations":{},"autoscaling":{"behavior":{},"enabled":false,"maxReplicas":6,"minReplicas":2,"targetCPUUtilizationPercentage":60,"targetMemoryUtilizationPercentage":null},"dnsConfig":{},"extraArgs":[],"extraContainers":[],"extraEnv":[],"extraEnvFrom":[],"extraVolumeMounts":[],"extraVolumes":[],"hostUsers":"nil","image":{"registry":null,"repository":null,"tag":null},"initContainers":[],"legacyReadTarget":false,"lifecycle":{},"livenessProbe":{},"maxUnavailable":1,"nodeSelector":{},"persistence":{"accessModes":["ReadWriteOnce"],"annotations":{},"enableStatefulSetAutoDeletePVC":true,"selector":null,"size":"10Gi","storageClass":null,"volumeAttributesClassName":null},"podAnnotations":{},"podDisruptionBudget":{"maxUnavailable":"1","minAvailable":""},"podLabels":{},"podManagementPolicy":"Parallel","priorityClassName":null,"replicas":0,"resources":{"limits":{"cpu":"300m","memory":"2Gi"},"requests":{"cpu":"300m","memory":"2Gi"}},"selectorLabels":{},"service":{"annotations":{},"labels":{},"trafficDistribution":"","type":"ClusterIP"},"startupProbe":{},"targetModule":"read","terminationGracePeriodSeconds":30,"tolerations":[],"topologySpreadConstraints":[]}` | Configuration for the read pod(s) |
 | read.replicas | int | `0` | Number of replicas for the read |
 | read.autoscaling.enabled | bool | `false` | Enable autoscaling for the read, this is only used if `queryIndex.enabled: true` |
 | read.autoscaling.minReplicas | int | `2` | Minimum autoscaling replicas for the read |
@@ -497,6 +507,7 @@ helm install loki chart/
 | read.service.annotations | object | `{}` | Annotations for read Service |
 | read.service.labels | object | `{}` | Additional labels for read Service |
 | read.service.type | string | `"ClusterIP"` | Service Type for read Service |
+| read.service.trafficDistribution | string | `""` | trafficDistribution for read service |
 | read.targetModule | string | `"read"` | Comma-separated list of Loki modules to load for the read |
 | read.legacyReadTarget | bool | `false` | Whether or not to use the 2 target type simple scalable mode (read, write) or the 3 target type (read, write, backend). Legacy refers to the 2 target type, so true will run two targets, false will run 3 targets. |
 | read.extraArgs | list | `[]` | Additional CLI args for the read |
@@ -509,24 +520,27 @@ helm install loki chart/
 | read.extraVolumes | list | `[]` | Volumes to add to the read pods |
 | read.resources | object | `{"limits":{"cpu":"300m","memory":"2Gi"},"requests":{"cpu":"300m","memory":"2Gi"}}` | Resource requests and limits for the read |
 | read.livenessProbe | object | `{}` | liveness probe settings for read pods. If empty, applies no livenessProbe |
+| read.startupProbe | object | `{}` | statup probe for the read pods. If empty, applies no startupProbe |
 | read.terminationGracePeriodSeconds | int | `30` | Grace period to allow the read to shutdown before it is killed |
 | read.hostUsers | string | `"nil"` | Use the host's user namespace in the read pods. |
 | read.affinity | object | Hard node anti-affinity | Affinity for read pods. The value will be passed through tpl. |
 | read.dnsConfig | object | `{}` | DNS config for read pods |
+| read.maxUnavailable | int | `1` | Pod Disruption Budget maxUnavailable |
 | read.nodeSelector | object | `{}` | Node selector for read pods |
 | read.topologySpreadConstraints | list | `[]` | Topology Spread Constraints for read pods The value will be passed through tpl. |
 | read.tolerations | list | `[]` | Tolerations for read pods |
 | read.podManagementPolicy | string | `"Parallel"` | The default is to deploy all pods in parallel. |
-| read.persistence | object | `{"accessModes":["ReadWriteOnce"],"annotations":{},"enableStatefulSetAutoDeletePVC":true,"selector":null,"size":"10Gi","storageClass":null}` | read.persistence is used only if legacyReadTarget is set to true |
+| read.persistence | object | `{"accessModes":["ReadWriteOnce"],"annotations":{},"enableStatefulSetAutoDeletePVC":true,"selector":null,"size":"10Gi","storageClass":null,"volumeAttributesClassName":null}` | read.persistence is used only if legacyReadTarget is set to true |
 | read.persistence.enableStatefulSetAutoDeletePVC | bool | `true` | Enable StatefulSetAutoDeletePVC feature |
 | read.persistence.accessModes | list | `["ReadWriteOnce"]` | Set access modes on the PersistentVolumeClaim |
 | read.persistence.size | string | `"10Gi"` | Size of persistent disk |
 | read.persistence.storageClass | string | `nil` | Storage class to be used. If defined, `storageClassName: <storageClass>`. If set to "-", `storageClassName: ""`, which disables dynamic provisioning. If empty or set to null, no storageClassName spec is set, choosing the default provisioner (gp2 on AWS, standard on GKE, AWS, and OpenStack). |
+| read.persistence.volumeAttributesClassName | string | `nil` | Volume attributes class name to be used. If empty or set to null, no volumeAttributesClassName spec is set. Requires Kubernetes 1.31 |
 | read.persistence.selector | string | `nil` | Selector for persistent disk |
 | read.persistence.annotations | object | `{}` | Annotations for volume claim |
 | read.podDisruptionBudget.minAvailable | string | `""` (defaults to 0 if not specified) | Number of pods that are available after eviction as number or percentage (eg.: 50%) |
 | read.podDisruptionBudget.maxUnavailable | string | `"1"` | Number of pods that are unavailable after eviction as number or percentage (eg.: 50%). # Has higher precedence over `controller.pdb.minAvailable` |
-| backend | object | `{"affinity":{"podAntiAffinity":{"requiredDuringSchedulingIgnoredDuringExecution":[{"labelSelector":{"matchLabels":{"app.kubernetes.io/component":"backend","app.kubernetes.io/instance":"{{ .Release.Name }}","app.kubernetes.io/name":"{{ include \"loki.name\" . }}"}},"topologyKey":"kubernetes.io/hostname"}]}},"annotations":{},"autoscaling":{"behavior":{},"enabled":false,"maxReplicas":6,"minReplicas":3,"targetCPUUtilizationPercentage":60,"targetMemoryUtilizationPercentage":null},"dnsConfig":{},"extraArgs":[],"extraContainers":[],"extraEnv":[],"extraEnvFrom":[],"extraVolumeMounts":[],"extraVolumes":[],"hostUsers":"nil","image":{"registry":null,"repository":null,"tag":null},"initContainers":[],"nodeSelector":{},"persistence":{"accessModes":["ReadWriteOnce"],"annotations":{},"dataVolumeParameters":{"emptyDir":{}},"enableStatefulSetAutoDeletePVC":true,"selector":null,"size":"10Gi","storageClass":null,"volumeClaimsEnabled":true},"podAnnotations":{},"podDisruptionBudget":{"maxUnavailable":"1","minAvailable":""},"podLabels":{},"podManagementPolicy":"Parallel","priorityClassName":null,"replicas":0,"resources":{},"selectorLabels":{},"service":{"annotations":{},"labels":{},"type":"ClusterIP"},"targetModule":"backend","terminationGracePeriodSeconds":300,"tolerations":[],"topologySpreadConstraints":[]}` | Configuration for the backend pod(s) |
+| backend | object | `{"affinity":{"podAntiAffinity":{"requiredDuringSchedulingIgnoredDuringExecution":[{"labelSelector":{"matchLabels":{"app.kubernetes.io/component":"backend","app.kubernetes.io/instance":"{{ .Release.Name }}","app.kubernetes.io/name":"{{ include \"loki.name\" . }}"}},"topologyKey":"kubernetes.io/hostname"}]}},"annotations":{},"autoscaling":{"behavior":{},"enabled":false,"maxReplicas":6,"minReplicas":3,"targetCPUUtilizationPercentage":60,"targetMemoryUtilizationPercentage":null},"dnsConfig":{},"extraArgs":[],"extraContainers":[],"extraEnv":[],"extraEnvFrom":[],"extraVolumeMounts":[],"extraVolumes":[],"hostUsers":"nil","image":{"registry":null,"repository":null,"tag":null},"initContainers":[],"maxUnavailable":1,"nodeSelector":{},"persistence":{"accessModes":["ReadWriteOnce"],"annotations":{},"dataVolumeParameters":{"emptyDir":{}},"enableStatefulSetAutoDeletePVC":true,"selector":null,"size":"10Gi","storageClass":null,"volumeAttributesClassName":null,"volumeClaimsEnabled":true},"podAnnotations":{},"podDisruptionBudget":{"maxUnavailable":"1","minAvailable":""},"podLabels":{},"podManagementPolicy":"Parallel","priorityClassName":null,"replicas":0,"resources":{},"selectorLabels":{},"service":{"annotations":{},"labels":{},"trafficDistribution":"","type":"ClusterIP"},"targetModule":"backend","terminationGracePeriodSeconds":300,"tolerations":[],"topologySpreadConstraints":[]}` | Configuration for the backend pod(s) |
 | backend.replicas | int | `0` | Number of replicas for the backend |
 | backend.autoscaling.enabled | bool | `false` | Enable autoscaling for the backend. |
 | backend.autoscaling.minReplicas | int | `3` | Minimum autoscaling replicas for the backend. |
@@ -545,6 +559,7 @@ helm install loki chart/
 | backend.service.annotations | object | `{}` | Annotations for backend Service |
 | backend.service.labels | object | `{}` | Additional labels for backend Service |
 | backend.service.type | string | `"ClusterIP"` | Service type for backend Service |
+| backend.service.trafficDistribution | string | `""` | trafficDistribution for backend Service |
 | backend.targetModule | string | `"backend"` | Comma-separated list of Loki modules to load for the backend |
 | backend.extraArgs | list | `[]` | Additional CLI args for the backend |
 | backend.extraEnv | list | `[]` | Environment variables to add to the backend pods |
@@ -558,6 +573,7 @@ helm install loki chart/
 | backend.hostUsers | string | `"nil"` | Use the host's user namespace in the backend pods. |
 | backend.affinity | object | Hard node anti-affinity | Affinity for backend pods. The value will be passed through tpl. |
 | backend.dnsConfig | object | `{}` | DNS config for backend pods |
+| backend.maxUnavailable | int | `1` | Pod Disruption Budget maxUnavailable |
 | backend.nodeSelector | object | `{}` | Node selector for backend pods |
 | backend.topologySpreadConstraints | list | `[]` | Topology Spread Constraints for backend pods The value will be passed through tpl. |
 | backend.tolerations | list | `[]` | Tolerations for backend pods |
@@ -568,11 +584,12 @@ helm install loki chart/
 | backend.persistence.enableStatefulSetAutoDeletePVC | bool | `true` | Enable StatefulSetAutoDeletePVC feature |
 | backend.persistence.size | string | `"10Gi"` | Size of persistent disk |
 | backend.persistence.storageClass | string | `nil` | Storage class to be used. If defined, `storageClassName: <storageClass>`. If set to "-", `storageClassName: ""`, which disables dynamic provisioning. If empty or set to null, no storageClassName spec is set, choosing the default provisioner (gp2 on AWS, standard on GKE, AWS, and OpenStack). |
+| backend.persistence.volumeAttributesClassName | string | `nil` | Volume attributes class name to be used. If empty or set to null, no volumeAttributesClassName spec is set. Requires Kubernetes 1.31 |
 | backend.persistence.selector | string | `nil` | Selector for persistent disk |
 | backend.persistence.annotations | object | `{}` | Annotations for volume claim |
 | backend.podDisruptionBudget.minAvailable | string | `""` (defaults to 0 if not specified) | Number of pods that are available after eviction as number or percentage (eg.: 50%) |
 | backend.podDisruptionBudget.maxUnavailable | string | `"1"` | Number of pods that are unavailable after eviction as number or percentage (eg.: 50%). # Has higher precedence over `controller.pdb.minAvailable` |
-| ingester | object | `{"addIngesterNamePrefix":false,"affinity":{"podAntiAffinity":{"requiredDuringSchedulingIgnoredDuringExecution":[{"labelSelector":{"matchLabels":{"app.kubernetes.io/component":"ingester","app.kubernetes.io/instance":"{{ .Release.Name }}","app.kubernetes.io/name":"{{ include \"loki.name\" . }}"}},"topologyKey":"kubernetes.io/hostname"}]}},"appProtocol":{"grpc":""},"autoscaling":{"behavior":{"enabled":false,"scaleDown":{},"scaleUp":{}},"customMetrics":[],"enabled":false,"maxReplicas":3,"minReplicas":1,"targetCPUUtilizationPercentage":60,"targetMemoryUtilizationPercentage":null},"command":null,"dnsConfig":{},"extraArgs":[],"extraContainers":[],"extraEnv":[],"extraEnvFrom":[],"extraVolumeMounts":[],"extraVolumes":[],"hostAliases":[],"hostUsers":"nil","image":{"registry":null,"repository":null,"tag":null},"initContainers":[],"labels":{},"lifecycle":{},"livenessProbe":{},"maxUnavailable":1,"nodeSelector":{},"persistence":{"claims":[{"accessModes":["ReadWriteOnce"],"name":"data","size":"10Gi","storageClass":null}],"enableStatefulSetAutoDeletePVC":false,"enabled":false,"inMemory":false,"whenDeleted":"Retain","whenScaled":"Retain"},"podAnnotations":{},"podLabels":{},"priorityClassName":null,"readinessProbe":{},"replicas":0,"resources":{},"rolloutGroupPrefix":null,"serviceAnnotations":{},"serviceLabels":{},"serviceType":"ClusterIP","terminationGracePeriodSeconds":300,"tolerations":[],"topologySpreadConstraints":[{"labelSelector":{"matchLabels":{"app.kubernetes.io/component":"ingester","app.kubernetes.io/instance":"{{ .Release.Name }}","app.kubernetes.io/name":"{{ include \"loki.name\" . }}"}},"maxSkew":1,"topologyKey":"kubernetes.io/hostname","whenUnsatisfiable":"ScheduleAnyway"}],"updateStrategy":{"type":"RollingUpdate"},"zoneAwareReplication":{"enabled":true,"maxUnavailablePct":33,"migration":{"enabled":false,"excludeDefaultZone":false,"readPath":false,"writePath":false},"zoneA":{"annotations":{},"extraAffinity":{},"nodeSelector":null,"podAnnotations":{}},"zoneB":{"annotations":{},"extraAffinity":{},"nodeSelector":null,"podAnnotations":{}},"zoneC":{"annotations":{},"extraAffinity":{},"nodeSelector":null,"podAnnotations":{}}}}` | Configuration for the ingester |
+| ingester | object | `{"addIngesterNamePrefix":false,"affinity":{"podAntiAffinity":{"requiredDuringSchedulingIgnoredDuringExecution":[{"labelSelector":{"matchLabels":{"app.kubernetes.io/component":"ingester","app.kubernetes.io/instance":"{{ .Release.Name }}","app.kubernetes.io/name":"{{ include \"loki.name\" . }}"}},"topologyKey":"kubernetes.io/hostname"}]}},"appProtocol":{"grpc":""},"autoscaling":{"behavior":{"enabled":false,"scaleDown":{},"scaleUp":{}},"customMetrics":[],"enabled":false,"maxReplicas":3,"minReplicas":1,"targetCPUUtilizationPercentage":60,"targetMemoryUtilizationPercentage":null},"command":null,"dnsConfig":{},"extraArgs":[],"extraContainers":[],"extraEnv":[],"extraEnvFrom":[],"extraVolumeMounts":[],"extraVolumes":[],"hostAliases":[],"hostUsers":"nil","image":{"registry":null,"repository":null,"tag":null},"initContainers":[],"labels":{},"lifecycle":{},"livenessProbe":{},"maxUnavailable":1,"nodeSelector":{},"persistence":{"claims":[{"accessModes":["ReadWriteOnce"],"name":"data","size":"10Gi","storageClass":null,"volumeAttributesClassName":null}],"enableStatefulSetAutoDeletePVC":false,"enabled":false,"inMemory":false,"whenDeleted":"Retain","whenScaled":"Retain"},"podAnnotations":{},"podLabels":{},"priorityClassName":null,"readinessProbe":{},"replicas":0,"resources":{},"rolloutGroupPrefix":null,"serviceAnnotations":{},"serviceLabels":{},"serviceType":"ClusterIP","startupProbe":{},"terminationGracePeriodSeconds":300,"tolerations":[],"topologySpreadConstraints":[{"labelSelector":{"matchLabels":{"app.kubernetes.io/component":"ingester","app.kubernetes.io/instance":"{{ .Release.Name }}","app.kubernetes.io/name":"{{ include \"loki.name\" . }}"}},"maxSkew":1,"topologyKey":"kubernetes.io/hostname","whenUnsatisfiable":"ScheduleAnyway"}],"trafficDistribution":"","updateStrategy":{"type":"RollingUpdate"},"zoneAwareReplication":{"enabled":true,"maxUnavailablePct":33,"migration":{"enabled":false,"excludeDefaultZone":false,"readPath":false,"writePath":false},"zoneA":{"annotations":{},"extraAffinity":{},"nodeSelector":null,"podAnnotations":{}},"zoneB":{"annotations":{},"extraAffinity":{},"nodeSelector":null,"podAnnotations":{}},"zoneC":{"annotations":{},"extraAffinity":{},"nodeSelector":null,"podAnnotations":{}}}}` | Configuration for the ingester |
 | ingester.replicas | int | `0` | Number of replicas for the ingester, when zoneAwareReplication.enabled is true, the total number of replicas will match this value with each zone having 1/3rd of the total replicas. |
 | ingester.dnsConfig | object | `{}` | DNSConfig for ingester pods |
 | ingester.hostAliases | list | `[]` | hostAliases to add |
@@ -592,9 +609,9 @@ helm install loki chart/
 | ingester.command | string | `nil` | Command to execute instead of defined in Docker image |
 | ingester.podLabels | object | `{}` | Labels for ingester pods |
 | ingester.podAnnotations | object | `{}` | Annotations for ingester pods |
-| ingester.serviceLabels | object | `{}` | Labels for ingestor service |
-| ingester.serviceAnnotations | object | `{}` | Annotations for ingestor service |
-| ingester.serviceType | string | `"ClusterIP"` | Service type for ingestor service |
+| ingester.serviceLabels | object | `{}` | Labels for ingester service |
+| ingester.serviceAnnotations | object | `{}` | Annotations for ingester service |
+| ingester.serviceType | string | `"ClusterIP"` | Service type for ingester service |
 | ingester.extraArgs | list | `[]` | Additional CLI args for the ingester |
 | ingester.extraEnv | list | `[]` | Environment variables to add to the ingester pods |
 | ingester.extraEnvFrom | list | `[]` | Environment variables from secrets or configmaps to add to the ingester pods |
@@ -612,15 +629,18 @@ helm install loki chart/
 | ingester.tolerations | list | `[]` | Tolerations for ingester pods |
 | ingester.readinessProbe | object | `{}` | readiness probe settings for ingester pods. If empty, use `loki.readinessProbe` |
 | ingester.livenessProbe | object | `{}` | liveness probe settings for ingester pods. If empty use `loki.livenessProbe` |
+| ingester.startupProbe | object | `{}` | startup probe settings for ingester pods. If empty use `loki.startupProbe` |
 | ingester.updateStrategy | object | `{"type":"RollingUpdate"}` | UpdateStrategy for the ingester StatefulSets. |
 | ingester.updateStrategy.type | string | `"RollingUpdate"` | One of  'OnDelete' or 'RollingUpdate' |
 | ingester.persistence.enabled | bool | `false` | Enable creating PVCs which is required when using boltdb-shipper |
 | ingester.persistence.inMemory | bool | `false` | Use emptyDir with ramdisk for storage. **Please note that all data in ingester will be lost on pod restart** |
 | ingester.persistence.claims | list |  | List of the ingester PVCs |
 | ingester.persistence.claims[0].accessModes | list | `["ReadWriteOnce"]` | Set access modes on the PersistentVolumeClaim |
+| ingester.persistence.claims[0].volumeAttributesClassName | string | `nil` | Volume attributes class name to be used. If empty or set to null, no volumeAttributesClassName spec is set. Requires Kubernetes 1.31 |
 | ingester.persistence.enableStatefulSetAutoDeletePVC | bool | `false` | Enable StatefulSetAutoDeletePVC feature |
 | ingester.appProtocol | object | `{"grpc":""}` | Adds the appProtocol field to the ingester service. This allows ingester to work with istio protocol selection. |
 | ingester.appProtocol.grpc | string | `""` | Set the optional grpc service protocol. Ex: "grpc", "http2" or "https" |
+| ingester.trafficDistribution | string | `""` | trafficDistribution for ingester service |
 | ingester.zoneAwareReplication | object | `{"enabled":true,"maxUnavailablePct":33,"migration":{"enabled":false,"excludeDefaultZone":false,"readPath":false,"writePath":false},"zoneA":{"annotations":{},"extraAffinity":{},"nodeSelector":null,"podAnnotations":{}},"zoneB":{"annotations":{},"extraAffinity":{},"nodeSelector":null,"podAnnotations":{}},"zoneC":{"annotations":{},"extraAffinity":{},"nodeSelector":null,"podAnnotations":{}}}` | Enabling zone awareness on ingesters will create 3 statefulests where all writes will send a replica to each zone. This is primarily intended to accelerate rollout operations by allowing for multiple ingesters within a single zone to be shutdown and restart simultaneously (the remaining 2 zones will be guaranteed to have at least one copy of the data). Note: This can be used to run Loki over multiple cloud provider availability zones however this is not currently recommended as Loki is not optimized for this and cross zone network traffic costs can become extremely high extremely quickly. Even with zone awareness enabled, it is recommended to run Loki in a single availability zone. |
 | ingester.zoneAwareReplication.enabled | bool | `true` | Enable zone awareness. |
 | ingester.zoneAwareReplication.maxUnavailablePct | int | `33` | The percent of replicas in each zone that will be restarted at once. In a value of 0-100 |
@@ -680,7 +700,7 @@ helm install loki chart/
 | distributor.appProtocol | object | `{"grpc":""}` | Adds the appProtocol field to the distributor service. This allows distributor to work with istio protocol selection. |
 | distributor.appProtocol.grpc | string | `""` | Set the optional grpc service protocol. Ex: "grpc", "http2" or "https" |
 | distributor.trafficDistribution | string | `""` | trafficDistribution for distributor service |
-| querier | object | `{"affinity":{"podAntiAffinity":{"requiredDuringSchedulingIgnoredDuringExecution":[{"labelSelector":{"matchLabels":{"app.kubernetes.io/component":"querier","app.kubernetes.io/instance":"{{ .Release.Name }}","app.kubernetes.io/name":"{{ include \"loki.name\" . }}"}},"topologyKey":"kubernetes.io/hostname"}]}},"appProtocol":{"grpc":""},"autoscaling":{"behavior":{"enabled":false,"scaleDown":{},"scaleUp":{}},"customMetrics":[],"enabled":false,"maxReplicas":3,"minReplicas":1,"targetCPUUtilizationPercentage":60,"targetMemoryUtilizationPercentage":null},"command":null,"dnsConfig":{},"extraArgs":[],"extraContainers":[],"extraEnv":[],"extraEnvFrom":[],"extraVolumeMounts":[],"extraVolumes":[],"hostAliases":[],"hostUsers":"nil","image":{"registry":null,"repository":null,"tag":null},"initContainers":[],"maxSurge":0,"maxUnavailable":null,"nodeSelector":{},"persistence":{"annotations":{},"enabled":false,"size":"10Gi","storageClass":null},"podAnnotations":{},"podLabels":{},"priorityClassName":null,"replicas":0,"resources":{"limits":{"cpu":"300m","memory":"2Gi"},"requests":{"cpu":"300m","memory":"2Gi"}},"serviceAnnotations":{},"serviceLabels":{},"serviceType":"ClusterIP","terminationGracePeriodSeconds":30,"tolerations":[],"topologySpreadConstraints":[{"labelSelector":{"matchLabels":{"app.kubernetes.io/component":"querier","app.kubernetes.io/instance":"{{ .Release.Name }}","app.kubernetes.io/name":"{{ include \"loki.name\" . }}"}},"maxSkew":1,"topologyKey":"kubernetes.io/hostname","whenUnsatisfiable":"ScheduleAnyway"}]}` | Configuration for the querier |
+| querier | object | `{"affinity":{"podAntiAffinity":{"requiredDuringSchedulingIgnoredDuringExecution":[{"labelSelector":{"matchLabels":{"app.kubernetes.io/component":"querier","app.kubernetes.io/instance":"{{ .Release.Name }}","app.kubernetes.io/name":"{{ include \"loki.name\" . }}"}},"topologyKey":"kubernetes.io/hostname"}]}},"appProtocol":{"grpc":""},"autoscaling":{"behavior":{"enabled":false,"scaleDown":{},"scaleUp":{}},"customMetrics":[],"enabled":false,"maxReplicas":3,"minReplicas":1,"targetCPUUtilizationPercentage":60,"targetMemoryUtilizationPercentage":null},"command":null,"dnsConfig":{},"extraArgs":[],"extraContainers":[],"extraEnv":[],"extraEnvFrom":[],"extraVolumeMounts":[],"extraVolumes":[],"hostAliases":[],"hostUsers":"nil","image":{"registry":null,"repository":null,"tag":null},"initContainers":[],"maxSurge":0,"maxUnavailable":null,"nodeSelector":{},"persistence":{"annotations":{},"enabled":false,"size":"10Gi","storageClass":null},"podAnnotations":{},"podLabels":{},"priorityClassName":null,"replicas":0,"resources":{"limits":{"cpu":"300m","memory":"2Gi"},"requests":{"cpu":"300m","memory":"2Gi"}},"serviceAnnotations":{},"serviceLabels":{},"serviceType":"ClusterIP","terminationGracePeriodSeconds":30,"tolerations":[],"topologySpreadConstraints":[{"labelSelector":{"matchLabels":{"app.kubernetes.io/component":"querier","app.kubernetes.io/instance":"{{ .Release.Name }}","app.kubernetes.io/name":"{{ include \"loki.name\" . }}"}},"maxSkew":1,"topologyKey":"kubernetes.io/hostname","whenUnsatisfiable":"ScheduleAnyway"}],"trafficDistribution":""}` | Configuration for the querier |
 | querier.replicas | int | `0` | Number of replicas for the querier |
 | querier.hostAliases | list | `[]` | hostAliases to add |
 | querier.hostUsers | string | `"nil"` | Use the host's user namespace in the querier |
@@ -725,7 +745,8 @@ helm install loki chart/
 | querier.persistence.annotations | object | `{}` | Annotations for querier PVCs |
 | querier.appProtocol | object | `{"grpc":""}` | Adds the appProtocol field to the querier service. This allows querier to work with istio protocol selection. |
 | querier.appProtocol.grpc | string | `""` | Set the optional grpc service protocol. Ex: "grpc", "http2" or "https" |
-| queryFrontend | object | `{"affinity":{"podAntiAffinity":{"requiredDuringSchedulingIgnoredDuringExecution":[{"labelSelector":{"matchLabels":{"app.kubernetes.io/component":"query-frontend","app.kubernetes.io/instance":"{{ .Release.Name }}","app.kubernetes.io/name":"{{ include \"loki.name\" . }}"}},"topologyKey":"kubernetes.io/hostname"}]}},"appProtocol":{"grpc":""},"autoscaling":{"behavior":{"enabled":false,"scaleDown":{},"scaleUp":{}},"customMetrics":[],"enabled":false,"maxReplicas":3,"minReplicas":1,"targetCPUUtilizationPercentage":60,"targetMemoryUtilizationPercentage":null},"command":null,"extraArgs":[],"extraContainers":[],"extraEnv":[],"extraEnvFrom":[],"extraVolumeMounts":[],"extraVolumes":[],"hostAliases":[],"hostUsers":"nil","image":{"registry":null,"repository":null,"tag":null},"initContainers":[],"loadBalancer":{"enabled":true},"maxUnavailable":null,"nodeSelector":{},"podAnnotations":{},"podLabels":{},"priorityClassName":null,"replicas":0,"resources":{},"serviceAnnotations":{},"serviceLabels":{},"serviceType":"ClusterIP","terminationGracePeriodSeconds":30,"tolerations":[],"topologySpreadConstraints":[]}` | Configuration for the query-frontend |
+| querier.trafficDistribution | string | `""` | trafficDistribution for querier service |
+| queryFrontend | object | `{"affinity":{"podAntiAffinity":{"requiredDuringSchedulingIgnoredDuringExecution":[{"labelSelector":{"matchLabels":{"app.kubernetes.io/component":"query-frontend","app.kubernetes.io/instance":"{{ .Release.Name }}","app.kubernetes.io/name":"{{ include \"loki.name\" . }}"}},"topologyKey":"kubernetes.io/hostname"}]}},"appProtocol":{"grpc":""},"autoscaling":{"behavior":{"enabled":false,"scaleDown":{},"scaleUp":{}},"customMetrics":[],"enabled":false,"maxReplicas":3,"minReplicas":1,"targetCPUUtilizationPercentage":60,"targetMemoryUtilizationPercentage":null},"command":null,"extraArgs":[],"extraContainers":[],"extraEnv":[],"extraEnvFrom":[],"extraVolumeMounts":[],"extraVolumes":[],"hostAliases":[],"hostUsers":"nil","image":{"registry":null,"repository":null,"tag":null},"initContainers":[],"loadBalancer":{"enabled":true},"maxUnavailable":null,"nodeSelector":{},"podAnnotations":{},"podLabels":{},"priorityClassName":null,"replicas":0,"resources":{},"serviceAnnotations":{},"serviceLabels":{},"serviceType":"ClusterIP","terminationGracePeriodSeconds":30,"tolerations":[],"topologySpreadConstraints":[],"trafficDistribution":""}` | Configuration for the query-frontend |
 | queryFrontend.replicas | int | `0` | Number of replicas for the query-frontend |
 | queryFrontend.hostAliases | list | `[]` | hostAliases to add |
 | queryFrontend.hostUsers | string | `"nil"` | Use the host's user namespace in the query-frontend |
@@ -765,7 +786,8 @@ helm install loki chart/
 | queryFrontend.appProtocol | object | `{"grpc":""}` | Adds the appProtocol field to the queryFrontend service. This allows queryFrontend to work with istio protocol selection. |
 | queryFrontend.appProtocol.grpc | string | `""` | Set the optional grpc service protocol. Ex: "grpc", "http2" or "https" |
 | queryFrontend.loadBalancer | object | `{"enabled":true}` | Enable load balancer port for query-frontend |
-| queryScheduler | object | `{"affinity":{"podAntiAffinity":{"requiredDuringSchedulingIgnoredDuringExecution":[{"labelSelector":{"matchLabels":{"app.kubernetes.io/component":"query-scheduler","app.kubernetes.io/instance":"{{ .Release.Name }}","app.kubernetes.io/name":"{{ include \"loki.name\" . }}"}},"topologyKey":"kubernetes.io/hostname"}]}},"appProtocol":{"grpc":""},"dnsConfig":{},"extraArgs":[],"extraContainers":[],"extraEnv":[],"extraEnvFrom":[],"extraVolumeMounts":[],"extraVolumes":[],"hostAliases":[],"hostUsers":"nil","image":{"registry":null,"repository":null,"tag":null},"initContainers":[],"maxUnavailable":1,"nodeSelector":{},"podAnnotations":{},"podLabels":{},"priorityClassName":null,"replicas":0,"resources":{},"serviceAnnotations":{},"serviceLabels":{},"terminationGracePeriodSeconds":30,"tolerations":[],"topologySpreadConstraints":[]}` | Configuration for the query-scheduler |
+| queryFrontend.trafficDistribution | string | `""` | trafficDistribution for query-frontend service |
+| queryScheduler | object | `{"affinity":{"podAntiAffinity":{"requiredDuringSchedulingIgnoredDuringExecution":[{"labelSelector":{"matchLabels":{"app.kubernetes.io/component":"query-scheduler","app.kubernetes.io/instance":"{{ .Release.Name }}","app.kubernetes.io/name":"{{ include \"loki.name\" . }}"}},"topologyKey":"kubernetes.io/hostname"}]}},"appProtocol":{"grpc":""},"dnsConfig":{},"extraArgs":[],"extraContainers":[],"extraEnv":[],"extraEnvFrom":[],"extraVolumeMounts":[],"extraVolumes":[],"hostAliases":[],"hostUsers":"nil","image":{"registry":null,"repository":null,"tag":null},"initContainers":[],"maxUnavailable":1,"nodeSelector":{},"podAnnotations":{},"podLabels":{},"priorityClassName":null,"replicas":0,"resources":{},"serviceAnnotations":{},"serviceLabels":{},"terminationGracePeriodSeconds":30,"tolerations":[],"topologySpreadConstraints":[],"trafficDistribution":""}` | Configuration for the query-scheduler |
 | queryScheduler.replicas | int | `0` | Number of replicas for the query-scheduler. It should be lower than `-querier.max-concurrent` to avoid generating back-pressure in queriers; it's also recommended that this value evenly divides the latter |
 | queryScheduler.dnsConfig | object | `{}` | DNSConfig for query-scheduler |
 | queryScheduler.hostAliases | list | `[]` | hostAliases to add |
@@ -793,7 +815,8 @@ helm install loki chart/
 | queryScheduler.topologySpreadConstraints | list | `[]` | Topology Spread Constraints for query-scheduler pods The value will be passed through tpl. |
 | queryScheduler.tolerations | list | `[]` | Tolerations for query-scheduler pods |
 | queryScheduler.appProtocol | object | `{"grpc":""}` | Set the optional grpc service protocol. Ex: "grpc", "http2" or "https" |
-| indexGateway | object | `{"affinity":{"podAntiAffinity":{"requiredDuringSchedulingIgnoredDuringExecution":[{"labelSelector":{"matchLabels":{"app.kubernetes.io/component":"index-gateway","app.kubernetes.io/instance":"{{ .Release.Name }}","app.kubernetes.io/name":"{{ include \"loki.name\" . }}"}},"topologyKey":"kubernetes.io/hostname"}]}},"appProtocol":{"grpc":""},"dnsConfig":{},"extraArgs":[],"extraContainers":[],"extraEnv":[],"extraEnvFrom":[],"extraVolumeMounts":[],"extraVolumes":[],"hostAliases":[],"hostUsers":"nil","image":{"registry":null,"repository":null,"tag":null},"initContainers":[],"joinMemberlist":true,"lifecycle":{},"maxUnavailable":null,"nodeSelector":{},"persistence":{"accessModes":["ReadWriteOnce"],"annotations":{},"enableStatefulSetAutoDeletePVC":false,"enabled":false,"inMemory":false,"labels":{},"size":"10Gi","storageClass":null,"whenDeleted":"Retain","whenScaled":"Retain"},"podAnnotations":{},"podLabels":{},"priorityClassName":null,"replicas":0,"resources":{},"serviceAnnotations":{},"serviceLabels":{},"serviceType":"ClusterIP","terminationGracePeriodSeconds":300,"tolerations":[],"topologySpreadConstraints":[],"updateStrategy":{"type":"RollingUpdate"}}` | Configuration for the index-gateway |
+| queryScheduler.trafficDistribution | string | `""` | trafficDistribution for query-scheduler service |
+| indexGateway | object | `{"affinity":{"podAntiAffinity":{"requiredDuringSchedulingIgnoredDuringExecution":[{"labelSelector":{"matchLabels":{"app.kubernetes.io/component":"index-gateway","app.kubernetes.io/instance":"{{ .Release.Name }}","app.kubernetes.io/name":"{{ include \"loki.name\" . }}"}},"topologyKey":"kubernetes.io/hostname"}]}},"appProtocol":{"grpc":""},"dnsConfig":{},"extraArgs":[],"extraContainers":[],"extraEnv":[],"extraEnvFrom":[],"extraVolumeMounts":[],"extraVolumes":[],"hostAliases":[],"hostUsers":"nil","image":{"registry":null,"repository":null,"tag":null},"initContainers":[],"joinMemberlist":true,"lifecycle":{},"maxUnavailable":null,"nodeSelector":{},"persistence":{"accessModes":["ReadWriteOnce"],"annotations":{},"enableStatefulSetAutoDeletePVC":false,"enabled":false,"inMemory":false,"labels":{},"size":"10Gi","storageClass":null,"volumeAttributesClassName":null,"whenDeleted":"Retain","whenScaled":"Retain"},"podAnnotations":{},"podLabels":{},"priorityClassName":null,"replicas":0,"resources":{},"serviceAnnotations":{},"serviceLabels":{},"serviceType":"ClusterIP","terminationGracePeriodSeconds":300,"tolerations":[],"topologySpreadConstraints":[],"trafficDistribution":"","updateStrategy":{"type":"RollingUpdate"}}` | Configuration for the index-gateway |
 | indexGateway.replicas | int | `0` | Number of replicas for the index-gateway |
 | indexGateway.joinMemberlist | bool | `true` | Whether the index gateway should join the memberlist hashring |
 | indexGateway.dnsConfig | object | `{}` | DNSConfig for index-gateway pods |
@@ -828,13 +851,15 @@ helm install loki chart/
 | indexGateway.persistence.inMemory | bool | `false` | Use emptyDir with ramdisk for storage. **Please note that all data in indexGateway will be lost on pod restart** |
 | indexGateway.persistence.size | string | `"10Gi"` | Size of persistent or memory disk |
 | indexGateway.persistence.storageClass | string | `nil` | Storage class to be used. If defined, `storageClassName: <storageClass>`. If set to "-", `storageClassName: ""`, which disables dynamic provisioning. If empty or set to null, no storageClassName spec is set, choosing the default provisioner (gp2 on AWS, standard on GKE, AWS, and OpenStack). |
+| indexGateway.persistence.volumeAttributesClassName | string | `nil` | Volume attributes class name to be used. If empty or set to null, no volumeAttributesClassName spec is set. Requires Kubernetes 1.31 |
 | indexGateway.persistence.annotations | object | `{}` | Annotations for index gateway PVCs |
 | indexGateway.persistence.labels | object | `{}` | Labels for index gateway PVCs |
 | indexGateway.persistence.enableStatefulSetAutoDeletePVC | bool | `false` | Enable StatefulSetAutoDeletePVC feature |
 | indexGateway.appProtocol | object | `{"grpc":""}` | Set the optional grpc service protocol. Ex: "grpc", "http2" or "https" |
+| indexGateway.trafficDistribution | string | `""` | trafficDistribution for index-gateway service |
 | indexGateway.updateStrategy | object | `{"type":"RollingUpdate"}` | UpdateStrategy for the indexGateway StatefulSet. |
 | indexGateway.updateStrategy.type | string | `"RollingUpdate"` | One of  'OnDelete' or 'RollingUpdate' |
-| compactor | object | `{"affinity":{"podAntiAffinity":{"requiredDuringSchedulingIgnoredDuringExecution":[{"labelSelector":{"matchLabels":{"app.kubernetes.io/component":"compactor","app.kubernetes.io/instance":"{{ .Release.Name }}","app.kubernetes.io/name":"{{ include \"loki.name\" . }}"}},"topologyKey":"kubernetes.io/hostname"}]}},"appProtocol":{"grpc":""},"command":null,"dnsConfig":{},"extraArgs":[],"extraContainers":[],"extraEnv":[],"extraEnvFrom":[],"extraVolumeMounts":[],"extraVolumes":[],"hostAliases":[],"hostUsers":"nil","image":{"registry":null,"repository":null,"tag":null},"initContainers":[],"livenessProbe":{},"nodeSelector":{},"persistence":{"claims":[{"accessModes":["ReadWriteOnce"],"annotations":{},"labels":{},"name":"data","size":"10Gi","storageClass":null}],"enableStatefulSetAutoDeletePVC":false,"enabled":false,"size":"10Gi","storageClass":null,"whenDeleted":"Retain","whenScaled":"Retain"},"podAnnotations":{},"podLabels":{},"priorityClassName":null,"readinessProbe":{},"replicas":0,"resources":{"limits":{"cpu":"300m","memory":"2Gi"},"requests":{"cpu":"300m","memory":"2Gi"}},"serviceAccount":{"annotations":{},"automountServiceAccountToken":false,"create":false,"imagePullSecrets":[],"name":null},"serviceAnnotations":{},"serviceLabels":{},"serviceType":"ClusterIP","terminationGracePeriodSeconds":30,"tolerations":[]}` | Configuration for the compactor |
+| compactor | object | `{"affinity":{"podAntiAffinity":{"requiredDuringSchedulingIgnoredDuringExecution":[{"labelSelector":{"matchLabels":{"app.kubernetes.io/component":"compactor","app.kubernetes.io/instance":"{{ .Release.Name }}","app.kubernetes.io/name":"{{ include \"loki.name\" . }}"}},"topologyKey":"kubernetes.io/hostname"}]}},"appProtocol":{"grpc":""},"command":null,"dnsConfig":{},"extraArgs":[],"extraContainers":[],"extraEnv":[],"extraEnvFrom":[],"extraVolumeMounts":[],"extraVolumes":[],"hostAliases":[],"hostUsers":"nil","image":{"registry":null,"repository":null,"tag":null},"initContainers":[],"livenessProbe":{},"nodeSelector":{},"persistence":{"claims":[{"accessModes":["ReadWriteOnce"],"annotations":{},"labels":{},"name":"data","size":"10Gi","storageClass":null,"volumeAttributesClassName":null}],"enableStatefulSetAutoDeletePVC":false,"enabled":false,"size":"10Gi","storageClass":null,"whenDeleted":"Retain","whenScaled":"Retain"},"podAnnotations":{},"podLabels":{},"priorityClassName":null,"readinessProbe":{},"replicas":0,"resources":{"limits":{"cpu":"300m","memory":"2Gi"},"requests":{"cpu":"300m","memory":"2Gi"}},"serviceAccount":{"annotations":{},"automountServiceAccountToken":false,"create":false,"imagePullSecrets":[],"name":null},"serviceAnnotations":{},"serviceLabels":{},"serviceType":"ClusterIP","startupProbe":{},"terminationGracePeriodSeconds":30,"tolerations":[]}` | Configuration for the compactor |
 | compactor.replicas | int | `0` | Number of replicas for the compactor |
 | compactor.hostAliases | list | `[]` | hostAliases to add |
 | compactor.hostUsers | string | `"nil"` | Use the host's user namespace in the compactor |
@@ -855,8 +880,9 @@ helm install loki chart/
 | compactor.extraEnvFrom | list | `[]` | Environment variables from secrets or configmaps to add to the compactor pods |
 | compactor.extraVolumeMounts | list | `[]` | Volume mounts to add to the compactor pods |
 | compactor.extraVolumes | list | `[]` | Volumes to add to the compactor pods |
-| compactor.readinessProbe | object | `{}` | readiness probe settings for ingester pods. If empty, use `loki.readinessProbe` |
-| compactor.livenessProbe | object | `{}` | liveness probe settings for ingester pods. If empty use `loki.livenessProbe` |
+| compactor.readinessProbe | object | `{}` | readiness probe settings for compactor pods. If empty, use `loki.readinessProbe` |
+| compactor.livenessProbe | object | `{}` | liveness probe settings for compactor pods. If empty use `loki.livenessProbe` |
+| compactor.startupProbe | object | `{}` | liveness probe settings for ingester pods. If empty use `loki.livenessProbe` |
 | compactor.resources | object | `{"limits":{"cpu":"300m","memory":"2Gi"},"requests":{"cpu":"300m","memory":"2Gi"}}` | Resource requests and limits for the compactor |
 | compactor.extraContainers | list | `[]` | Containers to add to the compactor pods |
 | compactor.initContainers | list | `[]` | Init containers to add to the compactor pods |
@@ -869,6 +895,7 @@ helm install loki chart/
 | compactor.persistence.storageClass | string | `nil` | Storage class to be used. If defined, `storageClassName: <storageClass>`. If set to "-", `storageClassName: ""`, which disables dynamic provisioning. If empty or set to null, no storageClassName spec is set, choosing the default provisioner (gp2 on AWS, standard on GKE, AWS, and OpenStack). |
 | compactor.persistence.claims | list |  | List of the compactor PVCs |
 | compactor.persistence.claims[0].accessModes | list | `["ReadWriteOnce"]` | Set access modes on the PersistentVolumeClaim |
+| compactor.persistence.claims[0].volumeAttributesClassName | string | `nil` | Volume attributes class name to be used. If empty or set to null, no volumeAttributesClassName spec is set. Requires Kubernetes 1.31 |
 | compactor.persistence.claims[0].annotations | object | `{}` | Annotations for compactor PVCs |
 | compactor.persistence.claims[0].labels | object | `{}` | Labels for compactor PVCs |
 | compactor.persistence.enableStatefulSetAutoDeletePVC | bool | `false` | Enable StatefulSetAutoDeletePVC feature |
@@ -876,7 +903,7 @@ helm install loki chart/
 | compactor.serviceAccount.imagePullSecrets | list | `[]` | Image pull secrets for the compactor service account |
 | compactor.serviceAccount.annotations | object | `{}` | Annotations for the compactor service account |
 | compactor.serviceAccount.automountServiceAccountToken | bool | `false` | Set this toggle to false to opt out of automounting API credentials for the service account |
-| bloomGateway | object | `{"affinity":{"podAntiAffinity":{"requiredDuringSchedulingIgnoredDuringExecution":[{"labelSelector":{"matchLabels":{"app.kubernetes.io/component":"bloom-gateway","app.kubernetes.io/instance":"{{ .Release.Name }}","app.kubernetes.io/name":"{{ include \"loki.name\" . }}"}},"topologyKey":"kubernetes.io/hostname"}]}},"appProtocol":{"grpc":""},"command":null,"dnsConfig":{},"extraArgs":[],"extraContainers":[],"extraEnv":[],"extraEnvFrom":[],"extraVolumeMounts":[],"extraVolumes":[],"hostAliases":[],"hostUsers":"nil","image":{"registry":null,"repository":null,"tag":null},"initContainers":[],"livenessProbe":{},"nodeSelector":{},"persistence":{"annotations":{},"claims":[{"accessModes":["ReadWriteOnce"],"name":"data","size":"10Gi","storageClass":null}],"enableStatefulSetAutoDeletePVC":false,"enabled":false,"labels":{},"whenDeleted":"Retain","whenScaled":"Retain"},"podAnnotations":{},"podLabels":{},"priorityClassName":null,"readinessProbe":{},"replicas":0,"resources":{},"serviceAccount":{"annotations":{},"automountServiceAccountToken":true,"create":false,"imagePullSecrets":[],"name":null},"serviceAnnotations":{},"serviceLabels":{},"startupProbe":{},"terminationGracePeriodSeconds":30,"tolerations":[]}` | Configuration for the bloom gateway |
+| bloomGateway | object | `{"affinity":{"podAntiAffinity":{"requiredDuringSchedulingIgnoredDuringExecution":[{"labelSelector":{"matchLabels":{"app.kubernetes.io/component":"bloom-gateway","app.kubernetes.io/instance":"{{ .Release.Name }}","app.kubernetes.io/name":"{{ include \"loki.name\" . }}"}},"topologyKey":"kubernetes.io/hostname"}]}},"appProtocol":{"grpc":""},"command":null,"dnsConfig":{},"extraArgs":[],"extraContainers":[],"extraEnv":[],"extraEnvFrom":[],"extraVolumeMounts":[],"extraVolumes":[],"hostAliases":[],"hostUsers":"nil","image":{"registry":null,"repository":null,"tag":null},"initContainers":[],"livenessProbe":{},"nodeSelector":{},"persistence":{"annotations":{},"claims":[{"accessModes":["ReadWriteOnce"],"name":"data","size":"10Gi","storageClass":null,"volumeAttributesClassName":null}],"enableStatefulSetAutoDeletePVC":false,"enabled":false,"labels":{},"whenDeleted":"Retain","whenScaled":"Retain"},"podAnnotations":{},"podLabels":{},"priorityClassName":null,"readinessProbe":{},"replicas":0,"resources":{},"serviceAccount":{"annotations":{},"automountServiceAccountToken":true,"create":false,"imagePullSecrets":[],"name":null},"serviceAnnotations":{},"serviceLabels":{},"startupProbe":{},"terminationGracePeriodSeconds":30,"tolerations":[]}` | Configuration for the bloom gateway |
 | bloomGateway.replicas | int | `0` | Number of replicas for the bloom-gateway |
 | bloomGateway.hostAliases | list | `[]` | hostAliases to add |
 | bloomGateway.hostUsers | string | `"nil"` | Use the host's user namespace in the bloom-gateway |
@@ -896,9 +923,9 @@ helm install loki chart/
 | bloomGateway.extraEnvFrom | list | `[]` | Environment variables from secrets or configmaps to add to the bloom-gateway pods |
 | bloomGateway.extraVolumeMounts | list | `[]` | Volume mounts to add to the bloom-gateway pods |
 | bloomGateway.extraVolumes | list | `[]` | Volumes to add to the bloom-gateway pods |
-| bloomGateway.readinessProbe | object | `{}` | readiness probe settings for ingester pods. If empty, use `loki.readinessProbe` |
-| bloomGateway.livenessProbe | object | `{}` | liveness probe settings for ingester pods. If empty use `loki.livenessProbe` |
-| bloomGateway.startupProbe | object | `{}` | startup probe settings for ingester pods. If empty, use `loki.startupProbe` |
+| bloomGateway.readinessProbe | object | `{}` | readiness probe settings for bloom-gateway pods. If empty, use `loki.readinessProbe` |
+| bloomGateway.livenessProbe | object | `{}` | liveness probe settings for bloom-gateway pods. If empty use `loki.livenessProbe` |
+| bloomGateway.startupProbe | object | `{}` | startup probe settings for bloom-gateway pods. If empty, use `loki.startupProbe` |
 | bloomGateway.resources | object | `{}` | Resource requests and limits for the bloom-gateway |
 | bloomGateway.extraContainers | list | `[]` | Containers to add to the bloom-gateway pods |
 | bloomGateway.initContainers | list | `[]` | Init containers to add to the bloom-gateway pods |
@@ -912,12 +939,13 @@ helm install loki chart/
 | bloomGateway.persistence.claims | list |  | List of the bloom-gateway PVCs |
 | bloomGateway.persistence.claims[0].accessModes | list | `["ReadWriteOnce"]` | Set access modes on the PersistentVolumeClaim |
 | bloomGateway.persistence.claims[0].size | string | `"10Gi"` | Size of persistent disk |
+| bloomGateway.persistence.claims[0].volumeAttributesClassName | string | `nil` | Volume attributes class name to be used. If empty or set to null, no volumeAttributesClassName spec is set. Requires Kubernetes 1.31 |
 | bloomGateway.persistence.enableStatefulSetAutoDeletePVC | bool | `false` | Enable StatefulSetAutoDeletePVC feature |
 | bloomGateway.serviceAccount.name | string | `nil` | The name of the ServiceAccount to use for the bloom-gateway. If not set and create is true, a name is generated by appending "-bloom-gateway" to the common ServiceAccount. |
 | bloomGateway.serviceAccount.imagePullSecrets | list | `[]` | Image pull secrets for the bloom-gateway service account |
 | bloomGateway.serviceAccount.annotations | object | `{}` | Annotations for the bloom-gateway service account |
 | bloomGateway.serviceAccount.automountServiceAccountToken | bool | `true` | Set this toggle to false to opt out of automounting API credentials for the service account |
-| bloomPlanner | object | `{"affinity":{"podAntiAffinity":{"requiredDuringSchedulingIgnoredDuringExecution":[{"labelSelector":{"matchLabels":{"app.kubernetes.io/component":"bloom-planner","app.kubernetes.io/instance":"{{ .Release.Name }}","app.kubernetes.io/name":"{{ include \"loki.name\" . }}"}},"topologyKey":"kubernetes.io/hostname"}]}},"appProtocol":{"grpc":""},"command":null,"dnsConfig":{},"extraArgs":[],"extraContainers":[],"extraEnv":[],"extraEnvFrom":[],"extraVolumeMounts":[],"extraVolumes":[],"hostAliases":[],"hostUsers":"nil","image":{"registry":null,"repository":null,"tag":null},"initContainers":[],"livenessProbe":{},"nodeSelector":{},"persistence":{"claims":[{"accessModes":["ReadWriteOnce"],"annotations":{},"labels":{},"name":"data","size":"10Gi","storageClass":null}],"enableStatefulSetAutoDeletePVC":false,"enabled":false,"whenDeleted":"Retain","whenScaled":"Retain"},"podAnnotations":{},"podLabels":{},"priorityClassName":null,"readinessProbe":{},"replicas":0,"resources":{},"serviceAccount":{"annotations":{},"automountServiceAccountToken":false,"create":false,"imagePullSecrets":[],"name":null},"serviceAnnotations":{},"serviceLabels":{},"startupProbe":{},"terminationGracePeriodSeconds":30,"tolerations":[]}` | Configuration for the bloom-planner |
+| bloomPlanner | object | `{"affinity":{"podAntiAffinity":{"requiredDuringSchedulingIgnoredDuringExecution":[{"labelSelector":{"matchLabels":{"app.kubernetes.io/component":"bloom-planner","app.kubernetes.io/instance":"{{ .Release.Name }}","app.kubernetes.io/name":"{{ include \"loki.name\" . }}"}},"topologyKey":"kubernetes.io/hostname"}]}},"appProtocol":{"grpc":""},"command":null,"dnsConfig":{},"extraArgs":[],"extraContainers":[],"extraEnv":[],"extraEnvFrom":[],"extraVolumeMounts":[],"extraVolumes":[],"hostAliases":[],"hostUsers":"nil","image":{"registry":null,"repository":null,"tag":null},"initContainers":[],"livenessProbe":{},"nodeSelector":{},"persistence":{"claims":[{"accessModes":["ReadWriteOnce"],"annotations":{},"labels":{},"name":"data","size":"10Gi","storageClass":null,"volumeAttributesClassName":null}],"enableStatefulSetAutoDeletePVC":false,"enabled":false,"whenDeleted":"Retain","whenScaled":"Retain"},"podAnnotations":{},"podLabels":{},"priorityClassName":null,"readinessProbe":{},"replicas":0,"resources":{},"serviceAccount":{"annotations":{},"automountServiceAccountToken":false,"create":false,"imagePullSecrets":[],"name":null},"serviceAnnotations":{},"serviceLabels":{},"startupProbe":{},"terminationGracePeriodSeconds":30,"tolerations":[]}` | Configuration for the bloom-planner |
 | bloomPlanner.replicas | int | `0` | Number of replicas for the bloom-planner |
 | bloomPlanner.hostAliases | list | `[]` | hostAliases to add |
 | bloomPlanner.hostUsers | string | `"nil"` | Use the host's user namespace in the bloom-planner |
@@ -937,9 +965,9 @@ helm install loki chart/
 | bloomPlanner.extraEnvFrom | list | `[]` | Environment variables from secrets or configmaps to add to the bloom-planner pods |
 | bloomPlanner.extraVolumeMounts | list | `[]` | Volume mounts to add to the bloom-planner pods |
 | bloomPlanner.extraVolumes | list | `[]` | Volumes to add to the bloom-planner pods |
-| bloomPlanner.readinessProbe | object | `{}` | readiness probe settings for ingester pods. If empty, use `loki.readinessProbe` |
-| bloomPlanner.livenessProbe | object | `{}` | liveness probe settings for ingester pods. If empty use `loki.livenessProbe` |
-| bloomPlanner.startupProbe | object | `{}` | startup probe settings for ingester pods. If empty use `loki.startupProbe` |
+| bloomPlanner.readinessProbe | object | `{}` | readiness probe settings for bloom-planner pods. If empty, use `loki.readinessProbe` |
+| bloomPlanner.livenessProbe | object | `{}` | liveness probe settings for bloom-planner pods. If empty use `loki.livenessProbe` |
+| bloomPlanner.startupProbe | object | `{}` | startup probe settings for bloom-planner pods. If empty use `loki.startupProbe` |
 | bloomPlanner.resources | object | `{}` | Resource requests and limits for the bloom-planner |
 | bloomPlanner.extraContainers | list | `[]` | Containers to add to the bloom-planner pods |
 | bloomPlanner.initContainers | list | `[]` | Init containers to add to the bloom-planner pods |
@@ -951,6 +979,7 @@ helm install loki chart/
 | bloomPlanner.persistence.claims | list |  | List of the bloom-planner PVCs |
 | bloomPlanner.persistence.claims[0].accessModes | list | `["ReadWriteOnce"]` | Set access modes on the PersistentVolumeClaim |
 | bloomPlanner.persistence.claims[0].size | string | `"10Gi"` | Size of persistent disk |
+| bloomPlanner.persistence.claims[0].volumeAttributesClassName | string | `nil` | Volume attributes class name to be used. If empty or set to null, no volumeAttributesClassName spec is set. Requires Kubernetes 1.31 |
 | bloomPlanner.persistence.claims[0].annotations | object | `{}` | Annotations for bloom-planner PVCs |
 | bloomPlanner.persistence.claims[0].labels | object | `{}` | Labels for bloom planner PVCs |
 | bloomPlanner.persistence.enableStatefulSetAutoDeletePVC | bool | `false` | Enable StatefulSetAutoDeletePVC feature |
@@ -996,7 +1025,7 @@ helm install loki chart/
 | bloomBuilder.tolerations | list | `[]` | Tolerations for bloom-builder pods |
 | bloomBuilder.appProtocol | object | `{"grpc":""}` | Adds the appProtocol field to the queryFrontend service. This allows bloomBuilder to work with istio protocol selection. |
 | bloomBuilder.appProtocol.grpc | string | `""` | Set the optional grpc service protocol. Ex: "grpc", "http2" or "https" |
-| patternIngester | object | `{"affinity":{"podAntiAffinity":{"requiredDuringSchedulingIgnoredDuringExecution":[{"labelSelector":{"matchLabels":{"app.kubernetes.io/component":"pattern-ingester","app.kubernetes.io/instance":"{{ .Release.Name }}","app.kubernetes.io/name":"{{ include \"loki.name\" . }}"}},"topologyKey":"kubernetes.io/hostname"}]}},"appProtocol":{"grpc":""},"command":null,"dnsConfig":{},"extraArgs":[],"extraContainers":[],"extraEnv":[],"extraEnvFrom":[],"extraVolumeMounts":[],"extraVolumes":[],"hostAliases":[],"hostUsers":"nil","image":{"registry":null,"repository":null,"tag":null},"initContainers":[],"livenessProbe":{},"maxUnavailable":null,"nodeSelector":{},"persistence":{"claims":[{"accessModes":["ReadWriteOnce"],"annotations":{},"labels":{},"name":"data","size":"10Gi","storageClass":null}],"enableStatefulSetAutoDeletePVC":false,"enabled":false,"size":"10Gi","storageClass":null,"whenDeleted":"Retain","whenScaled":"Retain"},"podAnnotations":{},"podLabels":{},"priorityClassName":null,"readinessProbe":{},"replicas":0,"resources":{"limits":{"cpu":"100m","memory":"256Mi"},"requests":{"cpu":"100m","memory":"256Mi"}},"serviceAccount":{"annotations":{},"automountServiceAccountToken":false,"create":false,"imagePullSecrets":[],"name":null},"serviceAnnotations":{},"serviceLabels":{},"terminationGracePeriodSeconds":30,"tolerations":[],"topologySpreadConstraints":[]}` | Configuration for the pattern ingester |
+| patternIngester | object | `{"affinity":{"podAntiAffinity":{"requiredDuringSchedulingIgnoredDuringExecution":[{"labelSelector":{"matchLabels":{"app.kubernetes.io/component":"pattern-ingester","app.kubernetes.io/instance":"{{ .Release.Name }}","app.kubernetes.io/name":"{{ include \"loki.name\" . }}"}},"topologyKey":"kubernetes.io/hostname"}]}},"appProtocol":{"grpc":""},"command":null,"dnsConfig":{},"extraArgs":[],"extraContainers":[],"extraEnv":[],"extraEnvFrom":[],"extraVolumeMounts":[],"extraVolumes":[],"hostAliases":[],"hostUsers":"nil","image":{"registry":null,"repository":null,"tag":null},"initContainers":[],"livenessProbe":{},"maxUnavailable":null,"nodeSelector":{},"persistence":{"claims":[{"accessModes":["ReadWriteOnce"],"annotations":{},"labels":{},"name":"data","size":"10Gi","storageClass":null,"volumeAttributesClassName":null}],"enableStatefulSetAutoDeletePVC":false,"enabled":false,"size":"10Gi","storageClass":null,"whenDeleted":"Retain","whenScaled":"Retain"},"podAnnotations":{},"podLabels":{},"priorityClassName":null,"readinessProbe":{},"replicas":0,"resources":{"limits":{"cpu":"100m","memory":"256Mi"},"requests":{"cpu":"100m","memory":"256Mi"}},"serviceAccount":{"annotations":{},"automountServiceAccountToken":false,"create":false,"imagePullSecrets":[],"name":null},"serviceAnnotations":{},"serviceLabels":{},"startupProbe":{},"terminationGracePeriodSeconds":30,"tolerations":[],"topologySpreadConstraints":[]}` | Configuration for the pattern ingester |
 | patternIngester.replicas | int | `0` | Number of replicas for the pattern ingester |
 | patternIngester.dnsConfig | object | `{}` | DNSConfig for pattern ingester pods |
 | patternIngester.hostAliases | list | `[]` | hostAliases to add |
@@ -1017,8 +1046,9 @@ helm install loki chart/
 | patternIngester.extraEnvFrom | list | `[]` | Environment variables from secrets or configmaps to add to the pattern ingester pods |
 | patternIngester.extraVolumeMounts | list | `[]` | Volume mounts to add to the pattern ingester pods |
 | patternIngester.extraVolumes | list | `[]` | Volumes to add to the pattern ingester pods |
-| patternIngester.readinessProbe | object | `{}` | readiness probe settings for ingester pods. If empty, use `loki.readinessProbe` |
-| patternIngester.livenessProbe | object | `{}` | liveness probe settings for ingester pods. If empty use `loki.livenessProbe` |
+| patternIngester.readinessProbe | object | `{}` | readiness probe settings for pattern ingester pods. If empty, use `loki.readinessProbe` |
+| patternIngester.livenessProbe | object | `{}` | liveness probe settings for pattern ingester pods. If empty use `loki.livenessProbe` |
+| patternIngester.startupProbe | object | `{}` | startup probe settings for pattern ingester pods. If empty use `loki.startupProbe` |
 | patternIngester.resources | object | `{"limits":{"cpu":"100m","memory":"256Mi"},"requests":{"cpu":"100m","memory":"256Mi"}}` | Resource requests and limits for the pattern ingester |
 | patternIngester.extraContainers | list | `[]` | Containers to add to the pattern ingester pods |
 | patternIngester.initContainers | list | `[]` | Init containers to add to the pattern ingester pods |
@@ -1032,6 +1062,7 @@ helm install loki chart/
 | patternIngester.persistence.storageClass | string | `nil` | Storage class to be used. If defined, `storageClassName: <storageClass>`. If set to "-", `storageClassName: ""`, which disables dynamic provisioning. If empty or set to null, no storageClassName spec is set, choosing the default provisioner (gp2 on AWS, standard on GKE, AWS, and OpenStack). |
 | patternIngester.persistence.claims | list |  | List of the pattern ingester PVCs |
 | patternIngester.persistence.claims[0].accessModes | list | `["ReadWriteOnce"]` | Set access modes on the PersistentVolumeClaim |
+| patternIngester.persistence.claims[0].volumeAttributesClassName | string | `nil` | Volume attributes class name to be used. If empty or set to null, no volumeAttributesClassName spec is set. Requires Kubernetes 1.31 |
 | patternIngester.persistence.claims[0].annotations | object | `{}` | Annotations for pattern ingester PVCs |
 | patternIngester.persistence.claims[0].labels | object | `{}` | Labels for pattern ingester PVCs |
 | patternIngester.persistence.enableStatefulSetAutoDeletePVC | bool | `false` | Enable StatefulSetAutoDeletePVC feature |
@@ -1039,7 +1070,7 @@ helm install loki chart/
 | patternIngester.serviceAccount.imagePullSecrets | list | `[]` | Image pull secrets for the pattern ingester service account |
 | patternIngester.serviceAccount.annotations | object | `{}` | Annotations for the pattern ingester service account |
 | patternIngester.serviceAccount.automountServiceAccountToken | bool | `false` | Set this toggle to false to opt out of automounting API credentials for the service account |
-| ruler | object | `{"affinity":{"podAntiAffinity":{"requiredDuringSchedulingIgnoredDuringExecution":[{"labelSelector":{"matchLabels":{"app.kubernetes.io/component":"ruler","app.kubernetes.io/instance":"{{ .Release.Name }}","app.kubernetes.io/name":"{{ include \"loki.name\" . }}"}},"topologyKey":"kubernetes.io/hostname"}]}},"appProtocol":{"grpc":""},"command":null,"directories":{},"dnsConfig":{},"enabled":true,"extraArgs":[],"extraContainers":[],"extraEnv":[],"extraEnvFrom":[],"extraVolumeMounts":[],"extraVolumes":[],"hostAliases":[],"hostUsers":"nil","image":{"registry":null,"repository":null,"tag":null},"initContainers":[],"maxUnavailable":null,"nodeSelector":{},"persistence":{"accessModes":["ReadWriteOnce"],"annotations":{},"enabled":false,"labels":{},"size":"10Gi","storageClass":null},"podAnnotations":{},"podLabels":{},"priorityClassName":null,"replicas":0,"resources":{},"serviceAnnotations":{},"serviceLabels":{},"sidecar":false,"terminationGracePeriodSeconds":300,"tolerations":[],"topologySpreadConstraints":[]}` | Configuration for the ruler |
+| ruler | object | `{"affinity":{"podAntiAffinity":{"requiredDuringSchedulingIgnoredDuringExecution":[{"labelSelector":{"matchLabels":{"app.kubernetes.io/component":"ruler","app.kubernetes.io/instance":"{{ .Release.Name }}","app.kubernetes.io/name":"{{ include \"loki.name\" . }}"}},"topologyKey":"kubernetes.io/hostname"}]}},"appProtocol":{"grpc":""},"command":null,"directories":{},"dnsConfig":{},"enabled":true,"extraArgs":[],"extraContainers":[],"extraEnv":[],"extraEnvFrom":[],"extraVolumeMounts":[],"extraVolumes":[],"hostAliases":[],"hostUsers":"nil","image":{"registry":null,"repository":null,"tag":null},"initContainers":[],"maxUnavailable":null,"nodeSelector":{},"persistence":{"accessModes":["ReadWriteOnce"],"annotations":{},"enabled":false,"labels":{},"size":"10Gi","storageClass":null,"volumeAttributesClassName":null},"podAnnotations":{},"podLabels":{},"priorityClassName":null,"replicas":0,"resources":{},"serviceAnnotations":{},"serviceLabels":{},"sidecar":false,"terminationGracePeriodSeconds":300,"tolerations":[],"topologySpreadConstraints":[]}` | Configuration for the ruler |
 | ruler.enabled | bool | `true` | The ruler component is optional and can be disabled if desired. |
 | ruler.sidecar | bool | `false` | Whether to enable the rules sidecar |
 | ruler.replicas | int | `0` | Number of replicas for the ruler |
@@ -1073,6 +1104,7 @@ helm install loki chart/
 | ruler.persistence.accessModes | list | `["ReadWriteOnce"]` | Set access modes on the PersistentVolumeClaim |
 | ruler.persistence.size | string | `"10Gi"` | Size of persistent disk |
 | ruler.persistence.storageClass | string | `nil` | Storage class to be used. If defined, `storageClassName: <storageClass>`. If set to "-", `storageClassName: ""`, which disables dynamic provisioning. If empty or set to null, no storageClassName spec is set, choosing the default provisioner (gp2 on AWS, standard on GKE, AWS, and OpenStack). |
+| ruler.persistence.volumeAttributesClassName | string | `nil` | Volume attributes class name to be used. If empty or set to null, no volumeAttributesClassName spec is set. Requires Kubernetes 1.31 |
 | ruler.persistence.annotations | object | `{}` | Annotations for ruler PVCs |
 | ruler.persistence.labels | object | `{}` | Labels for ruler PVCs |
 | ruler.appProtocol | object | `{"grpc":""}` | Set the optional grpc service protocol. Ex: "grpc", "http2" or "https" |
@@ -1135,6 +1167,7 @@ helm install loki chart/
 | resultsCache.replicas | int | `1` | Total number of results-cache replicas |
 | resultsCache.port | int | `11211` | Port of the results-cache service |
 | resultsCache.allocatedMemory | int | `1024` | Amount of memory allocated to results-cache for object storage (in MB). |
+| resultsCache.allocatedCPU | string | `"500m"` | Amount of cpu allocated to results-cache for object storage (in integer or millicores). |
 | resultsCache.maxItemMemory | int | `5` | Maximum item results-cache for memcached (in MB). |
 | resultsCache.connectionLimit | int | `16384` | Maximum number of connections allowed |
 | resultsCache.writebackSizeLimit | string | `"500MB"` | Max memory to use for cache write back |
@@ -1162,10 +1195,11 @@ helm install loki chart/
 | resultsCache.extraVolumeMounts | list | `[]` | Additional volume mounts to be added to the results-cache pod (applies to both memcached and exporter containers). Example: extraVolumeMounts: - name: extra-volume   mountPath: /etc/extra-volume   readOnly: true |
 | resultsCache.resources | string | `nil` | Resource requests and limits for the results-cache By default a safe memory limit will be requested based on allocatedMemory value (floor (* 1.2 allocatedMemory)). |
 | resultsCache.service | object | `{"annotations":{},"labels":{}}` | Service annotations and labels |
-| resultsCache.persistence | object | `{"enabled":false,"labels":{},"mountPath":"/data","storageClass":null,"storageSize":"10G"}` | Persistence settings for the results-cache |
+| resultsCache.persistence | object | `{"enabled":false,"labels":{},"mountPath":"/data","storageClass":null,"storageSize":"10G","volumeAttributesClassName":null}` | Persistence settings for the results-cache |
 | resultsCache.persistence.enabled | bool | `false` | Enable creating PVCs for the results-cache |
 | resultsCache.persistence.storageSize | string | `"10G"` | Size of persistent disk, must be in G or Gi |
 | resultsCache.persistence.storageClass | string | `nil` | Storage class to be used. If defined, `storageClassName: <storageClass>`. If set to "-", `storageClassName: ""`, which disables dynamic provisioning. If empty or set to null, no storageClassName spec is set, choosing the default provisioner (gp2 on AWS, standard on GKE, AWS, and OpenStack). |
+| resultsCache.persistence.volumeAttributesClassName | string | `nil` | Volume attributes class name to be used. If empty or set to null, no volumeAttributesClassName spec is set. Requires Kubernetes 1.31 |
 | resultsCache.persistence.mountPath | string | `"/data"` | Volume mount path |
 | resultsCache.persistence.labels | object | `{}` | PVC additional labels |
 | chunksCache.suffix | string | `""` | Append to the name of the resources to make names different for l1 and l2 |
@@ -1177,6 +1211,7 @@ helm install loki chart/
 | chunksCache.replicas | int | `1` | Specify how long cached chunks should be stored in the chunks-cache before being expired |
 | chunksCache.port | int | `11211` | Port of the chunks-cache service |
 | chunksCache.allocatedMemory | int | `8192` | Amount of memory allocated to chunks-cache for object storage (in MB). |
+| chunksCache.allocatedCPU | string | `"500m"` | Amount of cpu allocated to chunks-cache for object storage (in integer or millicores). |
 | chunksCache.maxItemMemory | int | `5` | Maximum item memory for chunks-cache (in MB). |
 | chunksCache.connectionLimit | int | `16384` | Maximum number of connections allowed |
 | chunksCache.writebackSizeLimit | string | `"500MB"` | Max memory to use for cache write back |
@@ -1204,12 +1239,13 @@ helm install loki chart/
 | chunksCache.extraVolumeMounts | list | `[]` | Additional volume mounts to be added to the chunks-cache pod (applies to both memcached and exporter containers). Example: extraVolumeMounts: - name: extra-volume   mountPath: /etc/extra-volume   readOnly: true |
 | chunksCache.resources | string | `nil` | Resource requests and limits for the chunks-cache By default a safe memory limit will be requested based on allocatedMemory value (floor (* 1.2 allocatedMemory)). |
 | chunksCache.service | object | `{"annotations":{},"labels":{}}` | Service annotations and labels |
-| chunksCache.persistence | object | `{"enabled":false,"labels":{},"mountPath":"/data","storageClass":null,"storageSize":"10G"}` | Persistence settings for the chunks-cache |
+| chunksCache.persistence | object | `{"enabled":false,"labels":{},"mountPath":"/data","storageClass":null,"storageSize":"10G","volumeAttributesClassName":null}` | Persistence settings for the chunks-cache |
 | chunksCache.persistence.enabled | bool | `false` | Enable creating PVCs for the chunks-cache |
 | chunksCache.persistence.storageSize | string | `"10G"` | Size of persistent disk, must be in G or Gi |
 | chunksCache.persistence.storageClass | string | `nil` | Storage class to be used. If defined, `storageClassName: <storageClass>`. If set to "-", `storageClassName: ""`, which disables dynamic provisioning. If empty or set to null, no storageClassName spec is set, choosing the default provisioner (gp2 on AWS, standard on GKE, AWS, and OpenStack). |
+| chunksCache.persistence.volumeAttributesClassName | string | `nil` | Volume attributes class name to be used. If empty or set to null, no volumeAttributesClassName spec is set. Requires Kubernetes 1.31 |
 | chunksCache.persistence.mountPath | string | `"/data"` | Volume mount path |
-| chunksCache.l2 | object | `{"addresses":"dnssrvnoa+_memcached-client._tcp.{{ include \"loki.resourceName\" (dict \"ctx\" $ \"component\" \"chunks-cache\" \"suffix\" $.Values.chunksCache.l2.suffix ) }}.{{ include \"loki.namespace\" $ }}.svc.{{ .Values.global.clusterDomain }}","affinity":{},"allocatedMemory":8192,"annotations":{},"batchSize":4,"connectionLimit":16384,"defaultValidity":"0s","dnsConfig":{},"enabled":false,"extraArgs":{},"extraContainers":[],"extraExtendedOptions":"","extraVolumeMounts":[],"extraVolumes":[],"hostUsers":"nil","initContainers":[],"l2ChunkCacheHandoff":"345600s","maxItemMemory":5,"maxUnavailable":1,"nodeSelector":{},"parallelism":5,"persistence":{"enabled":false,"labels":{},"mountPath":"/data","storageClass":null,"storageSize":"10G"},"podAnnotations":{},"podLabels":{},"podManagementPolicy":"Parallel","port":11211,"priorityClassName":null,"replicas":1,"resources":null,"service":{"annotations":{},"labels":{}},"statefulStrategy":{"type":"RollingUpdate"},"suffix":"l2","terminationGracePeriodSeconds":60,"timeout":"2000ms","tolerations":[],"topologySpreadConstraints":[],"writebackBuffer":500000,"writebackParallelism":1,"writebackSizeLimit":"500MB"}` | l2 memcache configuration |
+| chunksCache.l2 | object | `{"addresses":"dnssrvnoa+_memcached-client._tcp.{{ include \"loki.resourceName\" (dict \"ctx\" $ \"component\" \"chunks-cache\" \"suffix\" $.Values.chunksCache.l2.suffix ) }}.{{ include \"loki.namespace\" $ }}.svc.{{ .Values.global.clusterDomain }}","affinity":{},"allocatedCPU":"500m","allocatedMemory":8192,"annotations":{},"batchSize":4,"connectionLimit":16384,"defaultValidity":"0s","dnsConfig":{},"enabled":false,"extraArgs":{},"extraContainers":[],"extraExtendedOptions":"","extraVolumeMounts":[],"extraVolumes":[],"hostUsers":"nil","initContainers":[],"l2ChunkCacheHandoff":"345600s","maxItemMemory":5,"maxUnavailable":1,"nodeSelector":{},"parallelism":5,"persistence":{"enabled":false,"labels":{},"mountPath":"/data","storageClass":null,"storageSize":"10G","volumeAttributesClassName":null},"podAnnotations":{},"podLabels":{},"podManagementPolicy":"Parallel","port":11211,"priorityClassName":null,"replicas":1,"resources":null,"service":{"annotations":{},"labels":{}},"statefulStrategy":{"type":"RollingUpdate"},"suffix":"l2","terminationGracePeriodSeconds":60,"timeout":"2000ms","tolerations":[],"topologySpreadConstraints":[],"writebackBuffer":500000,"writebackParallelism":1,"writebackSizeLimit":"500MB"}` | l2 memcache configuration |
 | chunksCache.l2.suffix | string | `"l2"` | Append to the name of the resources to make names different for l1 and l2 |
 | chunksCache.l2.l2ChunkCacheHandoff | string | `"345600s"` | The age of chunks should be transfered from l1 cache to l2 4 days |
 | chunksCache.l2.enabled | bool | `false` | Specifies whether memcached based chunks-cache-l2 should be enabled |
@@ -1221,6 +1257,7 @@ helm install loki chart/
 | chunksCache.l2.replicas | int | `1` | Specify how long cached chunks should be stored in the chunks-cache-l2 before being expired |
 | chunksCache.l2.port | int | `11211` | Port of the chunks-cache-l2 service |
 | chunksCache.l2.allocatedMemory | int | `8192` | Amount of memory allocated to chunks-cache-l2 for object storage (in MB). |
+| chunksCache.l2.allocatedCPU | string | `"500m"` | Amount of cpu allocated to chunks-cache-l2 for object storage (in integer or millicores). |
 | chunksCache.l2.maxItemMemory | int | `5` | Maximum item memory for chunks-cache-l2 (in MB). |
 | chunksCache.l2.connectionLimit | int | `16384` | Maximum number of connections allowed |
 | chunksCache.l2.writebackSizeLimit | string | `"500MB"` | Max memory to use for cache write back |
@@ -1248,15 +1285,17 @@ helm install loki chart/
 | chunksCache.l2.extraVolumeMounts | list | `[]` | Additional volume mounts to be added to the chunks-cache-l2 pod (applies to both memcached and exporter containers). Example: extraVolumeMounts: - name: extra-volume   mountPath: /etc/extra-volume   readOnly: true |
 | chunksCache.l2.resources | string | `nil` | Resource requests and limits for the chunks-cache-l2 By default a safe memory limit will be requested based on allocatedMemory value (floor (* 1.2 allocatedMemory)). |
 | chunksCache.l2.service | object | `{"annotations":{},"labels":{}}` | Service annotations and labels |
-| chunksCache.l2.persistence | object | `{"enabled":false,"labels":{},"mountPath":"/data","storageClass":null,"storageSize":"10G"}` | Persistence settings for the chunks-cache-l2 |
+| chunksCache.l2.persistence | object | `{"enabled":false,"labels":{},"mountPath":"/data","storageClass":null,"storageSize":"10G","volumeAttributesClassName":null}` | Persistence settings for the chunks-cache-l2 |
 | chunksCache.l2.persistence.enabled | bool | `false` | Enable creating PVCs for the chunks-cache-l2 |
 | chunksCache.l2.persistence.storageSize | string | `"10G"` | Size of persistent disk, must be in G or Gi |
 | chunksCache.l2.persistence.storageClass | string | `nil` | Storage class to be used. If defined, storageClassName: <storageClass>. If set to "-", storageClassName: "", which disables dynamic provisioning. If empty or set to null, no storageClassName spec is set, choosing the default provisioner (gp2 on AWS, standard on GKE, AWS, and OpenStack). |
+| chunksCache.l2.persistence.volumeAttributesClassName | string | `nil` | Volume attributes class name to be used. If empty or set to null, no volumeAttributesClassName spec is set. Requires Kubernetes 1.31 |
 | chunksCache.l2.persistence.mountPath | string | `"/data"` | Volume mount path |
 | rollout_operator | object | `{"enabled":false,"podSecurityContext":{"fsGroup":10001,"runAsGroup":10001,"runAsNonRoot":true,"runAsUser":10001,"seccompProfile":{"type":"RuntimeDefault"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true}}` | Setting for the Grafana Rollout Operator https://github.com/grafana/helm-charts/tree/main/charts/rollout-operator |
 | rollout_operator.podSecurityContext | object | `{"fsGroup":10001,"runAsGroup":10001,"runAsNonRoot":true,"runAsUser":10001,"seccompProfile":{"type":"RuntimeDefault"}}` | podSecurityContext is the pod security context for the rollout operator. When installing on OpenShift, override podSecurityContext settings with  rollout_operator:   podSecurityContext:     fsGroup: null     runAsGroup: null     runAsUser: null |
 | minio | object | Values to pass to [Big Bang MinIO values](https://repo1.dso.mil/big-bang/product/packages/minio/-/blob/main/chart/values.yaml) | Big Bang MinIO |
 | extraObjects | list | `[]` |  |
+| sidecar.image.registry | string | `"docker.io"` |  |
 | sidecar.image.repository | string | `"registry1.dso.mil/ironbank/kiwigrid/k8s-sidecar"` | The Docker registry and image for the k8s sidecar |
 | sidecar.image.tag | string | `"1.30.9"` | Docker image tag |
 | sidecar.image.sha | string | `""` | Docker image sha. If empty, no sha will be used |
@@ -1269,6 +1308,7 @@ helm install loki chart/
 | sidecar.securityContext.capabilities.drop[0] | string | `"ALL"` |  |
 | sidecar.securityContext.seccompProfile.type | string | `"RuntimeDefault"` |  |
 | sidecar.skipTlsVerify | bool | `false` | Set to true to skip tls verification for kube api calls. |
+| sidecar.disableX509StrictVerification | bool | `false` | Set to true to disable strict x509 verification for kube api calls. |
 | sidecar.enableUniqueFilenames | bool | `false` | Ensure that rule files aren't conflicting and being overwritten by prefixing their name with the namespace they are defined in. |
 | sidecar.readinessProbe | object | `{}` | Readiness probe definition. Probe is disabled on the sidecar by default. |
 | sidecar.livenessProbe | object | `{}` | Liveness probe definition. Probe is disabled on the sidecar by default. |

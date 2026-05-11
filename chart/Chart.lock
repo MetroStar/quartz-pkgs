@@ -1,12 +1,12 @@
 dependencies:
 - name: kyverno
   repository: https://kyverno.github.io/kyverno/
-  version: 3.7.2
+  version: 3.8.0
 - name: gluon
   repository: oci://registry1.dso.mil/bigbang
   version: 1.0.1
 - name: bb-common
   repository: oci://registry1.dso.mil/bigbang
-  version: 0.14.2
-digest: sha256:cfdc07fccee6b057695c9ff04fc8efdff6775b355ea278b11d8f4d266ae453dc
-generated: "2026-04-25T06:30:16.993402725Z"
+  version: 0.15.0
+digest: sha256:bf0919207ca0fe9d376f9430abc2966217f00bb55d947d6dc95dd20a9052d79f
+generated: "2026-05-08T06:31:05.974266799Z"

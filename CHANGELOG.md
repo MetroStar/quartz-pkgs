@@ -4,6 +4,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [9.5.11-bb.1] (2026-05-06)
+### Changed
+- Removed obsolete Istio sidecar readiness and `/quitquitquit` shutdown logic from the upgrade job.
+
 ## [9.5.11-bb.0] (2026-05-05)
 ### Changed
 - argo-cd 9.5.9 -> 9.5.11

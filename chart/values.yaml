@@ -9,8 +9,6 @@ domain: dev.bigbang.mil
 istio:
   # -- Toggle BigBang istio integration
   enabled: false
-  # -- Toggle BigBang istio injection
-  injection: "disabled"
   # -- Default argocd peer authentication
   mtls:
     # -- STRICT = Allow only mutual TLS traffic,
@@ -50,7 +48,7 @@ routes:
       annotations: {}
       labels: {}
       gateways:
-      - istio-gateway/public-ingressgateway 
+      - istio-gateway/public-ingressgateway
       hosts:
       - argocd.{{ .Values.domain }}
       service: argocd-argocd-server
@@ -137,6 +135,7 @@ networkPolicies:
             0.0.0.0/0:443: true
   additionalPolicies: []
 upgradeJob:
+  # -- Render the CRD ownership upgrade job
   enabled: true
   image:
     repository: registry1.dso.mil/ironbank/big-bang/base
@@ -370,4 +369,3 @@ upstream:
   openshift:
     # -- enables using arbitrary uid for argo repo server
     enabled: false
-      

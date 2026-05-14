@@ -1,7 +1,7 @@
 <!-- Warning: Do not manually edit this file. See notes on gluon + helm-docs at the end of this file for more information. -->
 # argocd
 
-![Version: 9.5.11-bb.0](https://img.shields.io/badge/Version-9.5.11--bb.0-informational?style=flat-square) ![AppVersion: v3.3.9](https://img.shields.io/badge/AppVersion-v3.3.9-informational?style=flat-square) ![Maintenance Track: bb_integrated](https://img.shields.io/badge/Maintenance_Track-bb_integrated-green?style=flat-square)
+![Version: 9.5.11-bb.1](https://img.shields.io/badge/Version-9.5.11--bb.1-informational?style=flat-square) ![AppVersion: v3.3.9](https://img.shields.io/badge/AppVersion-v3.3.9-informational?style=flat-square) ![Maintenance Track: bb_integrated](https://img.shields.io/badge/Maintenance_Track-bb_integrated-green?style=flat-square)
 
 A Helm chart for Argo CD, a declarative, GitOps continuous delivery tool for Kubernetes.
 
@@ -50,7 +50,6 @@ helm install argocd chart/
 | awsCredentials.awsDefaultRegion | string | `"us-gov-west-1"` |  |
 | domain | string | `"dev.bigbang.mil"` |  |
 | istio.enabled | bool | `false` | Toggle BigBang istio integration |
-| istio.injection | string | `"disabled"` | Toggle BigBang istio injection |
 | istio.mtls | object | `{"mode":"STRICT"}` | Default argocd peer authentication |
 | istio.mtls.mode | string | `"STRICT"` | STRICT = Allow only mutual TLS traffic, PERMISSIVE = Allow both plain text and mutual TLS traffic |
 | istio.sidecar | object | `{"enabled":false,"outboundTrafficPolicyMode":"REGISTRY_ONLY"}` | Sidecar configuration for hardened mode |
@@ -74,7 +73,7 @@ helm install argocd chart/
 | networkPolicies.egress.from.argocd-upgrade-job | object | `{"to":{"definition":{"kubeAPI":true}}}` | Egress to kube API for upgrade job (needed for labeling CRDs) |
 | networkPolicies.egress.from.argocd-repo-server | object | `{"to":{"cidr":{"0.0.0.0/0:443":true}}}` | Egress to external git repos for repo-server |
 | networkPolicies.additionalPolicies | list | `[]` |  |
-| upgradeJob.enabled | bool | `true` |  |
+| upgradeJob.enabled | bool | `true` | Render the CRD ownership upgrade job |
 | upgradeJob.image.repository | string | `"registry1.dso.mil/ironbank/big-bang/base"` |  |
 | upgradeJob.image.tag | string | `"2.1.0"` |  |
 | upgradeJob.image.imagePullPolicy | string | `"IfNotPresent"` |  |

@@ -1,0 +1,33 @@
+addons:
+########################
+# Required for package #
+########################
+  argocd:
+    enabled: true
+    values:
+      bbtests:
+        enabled: true
+      upstream:
+        configs:
+          secret:
+            argocdServerAdminPassword: '$2a$10$rUDZDckdDZ2TEwk9PDs3QuqjkL58qR1IHE1Kj4MwDx.7/m5dytZJm'
+
+kyvernoPolicies:
+  values:
+    bbtests:
+      enabled: false
+    policies:
+      update-automountserviceaccounttokens:
+        namespaces:
+          - namespace: argocd
+            pods:
+              allow:
+                - argocd-argocd-script-test
+kyverno:
+  values:
+    bbtests:
+      enabled: false
+
+istio:
+  ambient:
+    enabled: true

@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/helm-unittest/helm-unittest/main/schema/helm-testsuite.json
+suite: test upgrade job
+templates:
+  - templates/bigbang/upgrade-job.yaml
+tests:
+  - it: should render upgrade job by default
+    documentSelector:
+      path: kind
+      value: Job
+    asserts:
+      - isKind:
+          of: Job
+      - equal:
+          path: metadata.name
+          value: argocd-upgrade-job
+      - equal:
+          path: spec.template.spec.containers[0].name
+          value: argocd-upgrade-job
+
+  - it: should not render upgrade job when disabled
+    set:
+      upgradeJob.enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0

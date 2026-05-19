@@ -33,6 +33,8 @@ routes:
         - tempo.{{ .Values.domain }}
       service: tempo-tempo    
       port: 3200
+      selector:
+        app.kubernetes.io/name: tempo
 
 # -- Toggle for BigBang specific NetworkPolicies.
 # If disabled no NetworkPolicies will be installed with package
@@ -51,7 +53,6 @@ networkPolicies:
       tempo:3200:
         from:
           k8s:
-            public-ingressgateway-ingressgateway-service-account@istio-gateway/public-ingressgateway: true
             kiali-service-account@kiali/kiali: true
             monitoring-grafana@monitoring/grafana: true
             monitoring-monitoring-kube-prometheus@monitoring/prometheus: true

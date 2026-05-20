@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
 
+## [3.8.1-bb.1] (2026-05-20)
+### Changed
+- bb-common 0.15.0 -> 0.14.2 to work around a bug that generates unwanted AuthorizationPolicies.
+
 ## [3.8.1-bb.0] (2026-05-19)
 ### Changed
 - gluon 1.0.1 -> 1.1.0

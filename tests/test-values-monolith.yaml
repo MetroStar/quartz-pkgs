@@ -1,0 +1,25 @@
+alloy:
+  enabled: true
+loki:
+  enabled: true
+  values:
+    bbtests:
+      enabled: true
+grafana:
+  enabled: true
+  values:
+    bbtests:
+      enabled: false
+monitoring:
+  enabled: true
+  values:
+    bbtests:
+      enabled: false
+kyverno:
+  values:
+    bbtests:
+      enabled: false
+kyvernoPolicies:
+  values:
+    bbtests:
+      enabled: false

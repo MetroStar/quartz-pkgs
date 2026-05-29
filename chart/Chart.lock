@@ -1,18 +1,18 @@
 dependencies:
 - name: bb-common
   repository: oci://registry1.dso.mil/bigbang
-  version: 0.14.2
+  version: 0.15.0
 - name: kube-prometheus-stack
   repository: https://prometheus-community.github.io/helm-charts
-  version: 83.4.0
+  version: 85.3.3
 - name: prometheus-snmp-exporter
   repository: https://prometheus-community.github.io/helm-charts
-  version: 9.13.1
+  version: 9.14.0
 - name: prometheus-blackbox-exporter
   repository: https://prometheus-community.github.io/helm-charts
-  version: 11.9.1
+  version: 11.10.0
 - name: gluon
   repository: oci://registry1.dso.mil/bigbang
-  version: 1.0.0
-digest: sha256:676f722d77a2409ee674335fd04847007525c2b60ba6ee7531bf88f2bc979ea9
-generated: "2026-04-10T06:36:53.148033347Z"
+  version: 1.1.0
+digest: sha256:a5292fb65a3593d63ffdec8e79cdfb84574e6c74d1b1607d828272873b8eb9ed
+generated: "2026-05-25T06:36:24.546021413Z"

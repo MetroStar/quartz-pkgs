@@ -1,15 +1,15 @@
 dependencies:
 - name: keycloakx
   repository: https://codecentric.github.io/helm-charts
-  version: 7.1.9
+  version: 7.2.0
 - name: postgresql
   repository: oci://registry-1.docker.io/bitnamicharts
-  version: 18.5.24
+  version: 18.6.7
 - name: gluon
   repository: oci://registry1.dso.mil/bigbang
-  version: 1.0.1
+  version: 1.1.0
 - name: bb-common
   repository: oci://registry1.dso.mil/bigbang
-  version: 0.14.2
-digest: sha256:1c96db59be2e29f2c6bc8611f118c07567762be2f8b6db17bac97d6f5e7b164f
-generated: "2026-04-19T06:33:58.264372831Z"
+  version: 0.15.0
+digest: sha256:0253709929ca3ad78d2503f32f19a82b0ecd4223b8693e879e87ba0c31460655
+generated: "2026-05-27T06:36:34.203386337Z"

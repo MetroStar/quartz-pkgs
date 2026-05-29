@@ -3,6 +3,23 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
+## [85.3.3-bb.0] (2026-05-25)
+### Changed
+- bb-common 0.14.2 -> 0.15.0
+- gluon 1.0.0 -> 1.1.0
+- kube-prometheus-stack 83.4.0 -> 85.3.3
+- prometheus-blackbox-exporter 11.9.1 -> 11.10.0
+- prometheus-snmp-exporter 9.13.1 -> 9.14.0
+- registry1.dso.mil/ironbank/big-bang/grafana/grafana-plugins 12.4.2 -> 13.0.1
+- registry1.dso.mil/ironbank/kiwigrid/k8s-sidecar 2.6.0 -> 2.7.3
+- registry1.dso.mil/ironbank/opensource/kubernetes/kube-state-metrics v2.18.0 -> v2.19.0
+- registry1.dso.mil/ironbank/opensource/kubernetes/kubectl v1.34.6 -> v1.35.5
+- registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-config-reloader v0.90.1 -> v0.91.0
+- registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-operator v0.90.1 -> v0.91.0
+- registry1.dso.mil/ironbank/opensource/prometheus/alertmanager v0.32.0 -> v0.32.1
+- registry1.dso.mil/ironbank/opensource/prometheus/prometheus v3.11.1 -> v3.11.3
+- registry1.dso.mil/ironbank/redhat/ubi/ubi9-minimal 9.7 -> 9.8
+
 ## [83.4.0-bb.2] (2026-04-30)
 ### Changed
 - Changed the default for `istio.authorizationPolicies.enabled` to true to match grafana default

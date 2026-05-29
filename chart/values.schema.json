@@ -1373,6 +1373,14 @@
         "image": {
           "type": "string"
         },
+        "imagePullPolicy": {
+          "type": "string",
+          "enum": [
+            "Always",
+            "IfNotPresent",
+            "Never"
+          ]
+        },
         "cypress": {
           "type": "object",
           "additionalProperties": true

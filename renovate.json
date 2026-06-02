@@ -71,6 +71,17 @@
     },
     {
       "customType": "regex",
+      "description": "Update docker image tags in values.yaml",
+      "managerFilePatterns": [
+        "/^chart/values\\.yaml$/"
+      ],
+      "matchStrings": [
+        "# renovate: docker=(?<depName>[^\\s]+)\\s+tag: (?<currentValue>[^\\s]+)"
+      ],
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
       "description": "Update chart version",
       "managerFilePatterns": [
         "/^chart/Chart\\.yaml$/"

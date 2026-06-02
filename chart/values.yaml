@@ -87,7 +87,8 @@ loki:
     # -- Docker image repository
     repository: ironbank/opensource/grafana/loki
     # -- Overrides the image tag whose default is the chart's appVersion
-    tag: 3.6.7
+    # renovate: docker=registry1.dso.mil/ironbank/opensource/grafana/loki
+    tag: 3.7.1
     # -- Overrides the image tag with an image digest
     digest: null
     # -- Docker image pull policy
@@ -725,7 +726,8 @@ enterprise:
     # -- Docker image repository
     repository: ironbank/grafana/grafana-enterprise-logs
     # -- Docker image tag, default is the chart's appVersion
-    tag: v3.5.4
+    # renovate: docker=registry1.dso.mil/ironbank/grafana/grafana-enterprise-logs
+    tag: v3.6.5
     # -- Overrides the image tag with an image digest
     digest: null
     # -- Docker image pull policy
@@ -824,7 +826,8 @@ enterprise:
       # -- Docker image repository
       repository: ironbank/ironbank/opensource/grafana/enterprise-logs-provisioner
       # -- Overrides the image tag whose default is the chart's appVersion
-      tag: 3.5.4
+      # renovate: docker=registry1.dso.mil/ironbank/ironbank/opensource/grafana/enterprise-logs-provisioner
+      tag: 3.6.5
       # -- Overrides the image tag with an image digest
       digest: null
       # -- Docker image pull policy
@@ -840,7 +843,8 @@ kubectlImage:
   # -- Docker image repository
   repository: ironbank/opensource/kubernetes/kubectl
   # -- Overrides the image tag whose default is the chart's appVersion
-  tag: v1.33.6
+  # renovate: docker=registry1.dso.mil/ironbank/opensource/kubernetes/kubectl
+  tag: v1.34.6
   # -- Overrides the image tag with an image digest
   digest: null
   # -- Docker image pull policy
@@ -873,6 +877,7 @@ test:
     # -- Docker image repository
     repository: ironbank/bigbang/grafana/loki-helm-test
     # -- Overrides the image tag whose default is the chart's appVersion
+    # renovate: docker=registry1.dso.mil/ironbank/bigbang/grafana/loki-helm-test
     tag: "0.0.1"
     # -- Overrides the image tag with an image digest
     digest: null
@@ -931,7 +936,8 @@ lokiCanary:
     # -- Docker image repository
     repository: ironbank/bigbang/grafana/loki-canary
     # -- Overrides the image tag whose default is the chart's appVersion
-    tag: 3.5.5
+    # renovate: docker=registry1.dso.mil/ironbank/bigbang/grafana/loki-canary
+    tag: 3.7.1
     # -- Overrides the image tag with an image digest
     digest: null
     # -- Docker image pull policy
@@ -1194,6 +1200,7 @@ gateway:
     # -- The gateway image repository
     repository: ironbank/opensource/nginx/nginx
     # -- The gateway image tag
+    # renovate: docker=registry1.dso.mil/ironbank/opensource/nginx/nginx
     tag: 1.30.0
     # -- Overrides the gateway image tag with an image digest
     digest: null
@@ -3760,7 +3767,8 @@ memcached:
     # -- Memcached Docker image repository
     repository: registry1.dso.mil/ironbank/opensource/memcached/memcached
     # -- Memcached Docker image tag
-    tag: 1.6.39
+    # renovate: docker=registry1.dso.mil/ironbank/opensource/memcached/memcached
+    tag: 1.6.41
     # -- Memcached Docker image pull policy
     pullPolicy: IfNotPresent
   # -- The SecurityContext override for memcached pods
@@ -3811,6 +3819,7 @@ memcachedExporter:
   enabled: false
   image:
     repository: registry1.dso.mil/ironbank/opensource/prometheus/memcached-exporter
+    # renovate: docker=registry1.dso.mil/ironbank/opensource/prometheus/memcached-exporter
     tag: v0.15.3
     pullPolicy: IfNotPresent
   resources:
@@ -4318,11 +4327,12 @@ extraObjects: []
 
 sidecar:
   image:
-    registry: docker.io
+    registry: registry1.dso.mil
     # -- The Docker registry and image for the k8s sidecar
-    repository: registry1.dso.mil/ironbank/kiwigrid/k8s-sidecar
+    repository: ironbank/kiwigrid/k8s-sidecar
     # -- Docker image tag
-    tag: 1.30.9
+    # renovate: docker=registry1.dso.mil/ironbank/kiwigrid/k8s-sidecar
+    tag: 2.5.0
     # -- Docker image sha. If empty, no sha will be used
     sha: ""
     # -- Docker image pull policy

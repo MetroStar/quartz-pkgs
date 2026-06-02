@@ -3,6 +3,23 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
+## [6.55.0-bb.2] (2026-05-21)
+
+### Fixed
+
+- Fixed `sidecar.image.registry` incorrectly set to `docker.io`; corrected to `registry1.dso.mil` and split full registry path out of `repository` field
+- Added `# renovate: docker=...` comments above all IronBank `tag:` fields in `values.yaml` and added a matching custom regex manager in `renovate.json` targeting `chart/values.yaml` to prevent future drift between `Chart.yaml` annotations and `values.yaml` image tags
+
+### Updated
+
+- registry1.dso.mil/ironbank/opensource/grafana/loki 3.6.7 -> 3.7.1
+- registry1.dso.mil/ironbank/grafana/grafana-enterprise-logs v3.5.4 -> v3.6.5
+- registry1.dso.mil/ironbank/ironbank/opensource/grafana/enterprise-logs-provisioner 3.5.4 -> 3.6.5
+- registry1.dso.mil/ironbank/opensource/kubernetes/kubectl v1.33.6 -> v1.34.6
+- registry1.dso.mil/ironbank/bigbang/grafana/loki-canary 3.5.5 -> 3.7.1
+- registry1.dso.mil/ironbank/opensource/memcached/memcached 1.6.39 -> 1.6.41
+- registry1.dso.mil/ironbank/kiwigrid/k8s-sidecar 1.30.9 -> 2.5.0
+
 ## [6.55.0-bb.1] (2026-04-27)
 
 ### Fixed

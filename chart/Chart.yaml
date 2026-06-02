@@ -1,29 +1,13 @@
 apiVersion: v2
 type: application
 name: kyverno
-version: 3.8.1-bb.1
+version: 3.8.1-bb.2
 appVersion: v1.18.1
 icon: https://github.com/kyverno/kyverno/raw/main/img/logo.png
 description: Kubernetes Native Policy Management
-keywords:
-  - kubernetes
-  - nirmata
-  - policy agent
-  - policy
-  - validating webhook
-  - admission controller
-  - mutation
-  - mutate
-  - validate
-  - generate
-  - supply chain
-  - security
 home: https://kyverno.io/
 sources:
   - https://github.com/kyverno/kyverno
-maintainers:
-  - name: Nirmata
-    url: https://kyverno.io/
 kubeVersion: ">=1.25.0-0"
 annotations:
   bigbang.dev/upstreamReleaseNotesMarkdown: |
@@ -50,17 +34,6 @@ annotations:
       image: registry1.dso.mil/ironbank/opensource/kyverno/kyvernocli:v1.18.1
     - name: busybox
       image: registry1.dso.mil/ironbank/frontiertechnology/cortex/busybox:v1.37.0
-  artifacthub.io/operator: "false"
-  artifacthub.io/prerelease: "false"
-  artifacthub.io/links: |
-    - name: Documentation
-      url: https://kyverno.io/docs
-  # valid kinds are: added, changed, deprecated, removed, fixed and security
-  artifacthub.io/changes: |
-    - kind: fixed
-      description: fix validation error in validate.yaml
-    - kind: fixed
-      description: fixed global image registry config by introducing *.image.defaultRegistry.
 dependencies:
   - name: kyverno
     version: 3.8.1

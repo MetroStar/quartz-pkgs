@@ -3,6 +3,10 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
+## [3.8.1-bb.2] (2026-06-01)
+### Changed
+- Fix values and helmdocs to display more configurations.
+- Remove stale configurations that no longer exist in upstream kyverno repository
 
 ## [3.8.1-bb.1] (2026-05-20)
 ### Changed

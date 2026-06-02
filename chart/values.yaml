@@ -94,9 +94,7 @@ global:
       debug: false
       version: ~
 
-# -- Values to pass to [the upstream kyverno chart](https://github.com/kyverno/kyverno/blob/main/charts/kyverno/values.yaml)
-# @default -- Upstream chart values
-
+ # -- Big Bang overrides passed to [the upstream Kyverno chart](https://github.com/kyverno/kyverno/blob/main/charts/kyverno/values.yaml)
 upstream:
   nameOverride: kyverno
   fullnameOverride: kyverno
@@ -112,15 +110,6 @@ upstream:
   # CRDs configuration
   crds:
     install: true
-    groups:
-      image:
-        registry: ~
-        defaultRegistry: registry1.dso.mil
-        repository: ironbank/opensource/kyverno/kyvernocli
-        tag: 'v1.18.1'
-        pullPolicy: ~
-      imagePullSecrets:
-        - name: private-registry
     migration:
       enabled: true
       image:
@@ -129,23 +118,6 @@ upstream:
         tag: 'v1.18.1'
       imagePullSecrets:
         - name: private-registry
-    # -- Security context for the pod
-    podSecurityContext:
-      runAsUser: 1000
-      runAsGroup: 1000
-      runAsNonRoot: true
-      securityContext:
-        runAsUser: 65534
-        runAsGroup: 65534
-        runAsNonRoot: true
-        privileged: false
-        allowPrivilegeEscalation: false
-        readOnlyRootFilesystem: true
-        capabilities:
-          drop:
-            - ALL
-        seccompProfile:
-          type: RuntimeDefault
 
   # Configuration
   config:
@@ -163,7 +135,6 @@ upstream:
       pullPolicy: ~
     imagePullSecrets:
       - name: private-registry
-    automountServiceAccountToken: true
     podSecurityContext:
       runAsUser: 1001
       runAsGroup: 1001
@@ -184,39 +155,6 @@ upstream:
       limits:
         cpu: "0.5"
         memory: "256Mi"
-      requests:
-        cpu: "0.5"
-        memory: "256Mi"
-  policyReportsCleanup:
-    enabled: false
-    automountServiceAccountToken: true
-    image:
-      registry: registry1.dso.mil
-      repository: ironbank/opensource/kubernetes/kubectl
-      tag: 'v1.35.5'
-    imagePullSecrets:
-      - name: private-registry
-    podSecurityContext:
-      runAsUser: 1001
-      runAsGroup: 1001
-      runAsNonRoot: true
-    securityContext:
-      runAsUser: 1001
-      runAsGroup: 1001
-      runAsNonRoot: true
-      privileged: false
-      allowPrivilegeEscalation: false
-      readOnlyRootFilesystem: true
-      capabilities:
-        drop:
-          - ALL
-      seccompProfile:
-        type: RuntimeDefault
-    # -- Resource limits for the containers
-    resources:
-      limits:
-        cpu: "1"
-        memory: "512Mi"
       requests:
         cpu: "0.5"
         memory: "256Mi"
@@ -226,149 +164,11 @@ upstream:
     policyExceptions:
       enabled: true
       namespace: 'kyverno'
-    clusterAdmissionReports:
-      # -- Enable cleanup cronjob
-      enabled: true
-      automountServiceAccountToken: true
-      backoffLimit: 3
-      image:
-        registry: registry1.dso.mil
-        repository: ironbank/opensource/kubernetes/kubectl
-        tag: 'v1.35.5'
-        pullPolicy: ~
-      # -- Image pull secrets
-      imagePullSecrets:
-        - name: private-registry
-      # -- Cronjob schedule
-      schedule: '*/10 * * * *'
-      # -- Reports threshold, if number of reports are above this value the cronjob will start deleting them
-      threshold: 10000
-      # -- Cronjob history
-      history:
-        success: 1
-        failure: 1
-      # -- Security context for the pod
-      podSecurityContext:
-        runAsUser: 1000
-        runAsGroup: 1000
-        runAsNonRoot: true
-      # -- Security context for the containers
-      securityContext:
-        runAsUser: 1000
-        runAsGroup: 1000
-        runAsNonRoot: true
-        privileged: false
-        allowPrivilegeEscalation: false
-        readOnlyRootFilesystem: true
-        capabilities:
-          drop:
-            - ALL
-        seccompProfile:
-          type: RuntimeDefault
-    updateRequests:
-      enabled: true
-      automountServiceAccountToken: true
-      backoffLimit: 3
-      ttlSecondsAfterFinished: ""
-      image:
-        registry: registry1.dso.mil
-        repository: ironbank/opensource/kubernetes/kubectl
-        tag: 'v1.35.5'
-        pullPolicy: ~
-      # -- Image pull secrets
-      imagePullSecrets:
-        - name: private-registry
-      # -- Cronjob schedule
-      schedule: '*/10 * * * *'
-      # -- Security context for the pod
-      podSecurityContext:
-        runAsUser: 1000
-        runAsGroup: 1000
-        runAsNonRoot: true
-      # -- Security context for the containers
-      securityContext:
-        runAsNonRoot: true
-        privileged: false
-        allowPrivilegeEscalation: false
-        readOnlyRootFilesystem: true
-        capabilities:
-          drop:
-            - ALL
-        seccompProfile:
-          type: RuntimeDefault
-    ephemeralReports:
-      enabled: true
-      automountServiceAccountToken: true
-      backoffLimit: 3
-      ttlSecondsAfterFinished: ""
-      image:
-        registry: registry1.dso.mil
-        repository: ironbank/opensource/kubernetes/kubectl
-        tag: 'v1.35.5'
-        pullPolicy: ~
-      imagePullSecrets:
-        - name: private-registry
-      schedule: '*/10 * * * *'
-      threshold: 10000
-      # -- Security context for the pod
-      podSecurityContext:
-        runAsUser: 1001
-        runAsGroup: 1001
-        runAsNonRoot: true
-      # -- Security context for the containers
-      securityContext:
-        runAsNonRoot: true
-        privileged: false
-        allowPrivilegeEscalation: false
-        readOnlyRootFilesystem: true
-        capabilities:
-          drop:
-            - ALL
-        seccompProfile:
-          type: RuntimeDefault
-    clusterEphemeralReports:
-      enabled: true
-      automountServiceAccountToken: true
-      backoffLimit: 3
-      ttlSecondsAfterFinished: ""
-      image:
-        registry: registry1.dso.mil
-        repository: ironbank/opensource/kubernetes/kubectl
-        tag: 'v1.35.5'
-        pullPolicy: ~
-      imagePullSecrets:
-        - name: private-registry
-      # -- Cronjob schedule
-      schedule: '*/10 * * * *'
-      # -- Reports threshold, if number of reports are above this value the cronjob will start deleting them
-      threshold: 10000
-      # -- Cronjob history
-      history:
-        success: 1
-        failure: 1
-      # -- Security context for the pod
-      podSecurityContext:
-        runAsUser: 1001
-        runAsGroup: 1001
-        runAsNonRoot: true
-      # -- Security context for the containers
-      securityContext:
-        runAsNonRoot: true
-        privileged: false
-        allowPrivilegeEscalation: false
-        readOnlyRootFilesystem: true
-        capabilities:
-          drop:
-            - ALL
-        seccompProfile:
-          type: RuntimeDefault
 
   # Admission controller configuration
   admissionController:
     rbac:
       serviceAccount:
-        automountServiceAccountToken: true
-      deployment:
         automountServiceAccountToken: true
       coreClusterRole:
         extraResources:
@@ -440,8 +240,6 @@ upstream:
         repository: ironbank/opensource/kyverno
         tag: 'v1.18.1'
         pullPolicy: IfNotPresent
-      imagePullSecrets:
-        - name: private-registry
       resources:
         limits:
           cpu: 500m
@@ -468,9 +266,6 @@ upstream:
       create: true
       serviceAccount:
         automountServiceAccountToken: false
-      deployment:
-        # disable mounting serviceAccount token to the pods
-        automountServiceAccountToken: true
       coreClusterRole:
         extraResources:
           - apiGroups:
@@ -562,9 +357,6 @@ upstream:
       create: true
       serviceAccount:
         automountServiceAccountToken: false
-      deployment:
-        # disable mounting serviceAccount token to the pods
-        automountServiceAccountToken: true
 
     image:
       defaultRegistry: registry1.dso.mil
@@ -596,8 +388,6 @@ upstream:
       create: true
       serviceAccount:
         automountServiceAccountToken: false
-      deployment:
-        automountServiceAccountToken: true
       coreClusterRole:
         extraResources:
           - apiGroups:
@@ -663,11 +453,6 @@ upstream:
       requests:
         cpu: 10m
         memory: 64Mi
-    # -- Security context for the test pod
-    podSecurityContext:
-      runAsUser: 65534
-      runAsGroup: 65534
-      runAsNonRoot: true
     # -- Security context for the test containers
     securityContext:
       runAsUser: 65534
@@ -681,6 +466,3 @@ upstream:
           - ALL
       seccompProfile:
         type: RuntimeDefault
-
-
-

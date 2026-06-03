@@ -1,12 +1,12 @@
 dependencies:
 - name: gluon
   repository: oci://registry1.dso.mil/bigbang
-  version: 0.9.8
+  version: 1.1.0
 - name: velero
   repository: https://vmware-tanzu.github.io/helm-charts
-  version: 12.0.0
+  version: 12.0.1
 - name: bb-common
   repository: oci://registry1.dso.mil/bigbang
-  version: 0.14.1
-digest: sha256:757e613e9d64d8b550d520cfef13de57c1c835a901ef286aaea854825fe9faee
-generated: "2026-03-24T06:31:32.432660441Z"
+  version: 0.15.0
+digest: sha256:e731244d1c94e312172d06e35d2ab2d3c1de0920572b521eb827ebe615a4bc05
+generated: "2026-05-15T06:32:43.99814801Z"

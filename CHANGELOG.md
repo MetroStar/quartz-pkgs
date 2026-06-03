@@ -3,6 +3,15 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
+## [12.0.1-bb.0] - 2026-05-19
+
+### Updated
+
+- bb-common 0.14.1 -> 0.15.0
+- Updated gluon 0.9.8 -> 1.1.0
+- registry1.dso.mil/ironbank/opensource/nginx/nginx (source) 1.29.6 -> 1.30.1
+- registry1.dso.mil/ironbank/opensource/velero/velero (source) 12.0.0 -> 12.0.1
+
 ## [12.0.0-bb.0] - 2026-03-25
 
 ### Changed

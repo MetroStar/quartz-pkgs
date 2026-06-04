@@ -3,6 +3,18 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
+## [2.10.2-bb.0] (2026-06-02)
+### Changed
+- bb-common 0.14.2 -> 0.15.0
+- core 2.8.13 -> 2.10.2
+- crd 2.8.13 -> 2.10.2
+- gluon 1.0.1 -> 1.1.0
+- monitor 2.8.13 -> 2.10.2
+- registry1.dso.mil/ironbank/neuvector/neuvector/controller 5.5.1 -> 5.5.2
+- registry1.dso.mil/ironbank/neuvector/neuvector/enforcer 5.5.1 -> 5.5.2
+- registry1.dso.mil/ironbank/neuvector/neuvector/manager 5.5.1 -> 5.5.2
+- registry1.dso.mil/ironbank/opensource/neuvector/registry-adapter v0.2.6 -> v0.2.7
+
 ## [2.8.13-bb.1] (2026-04-30)
 
 ### Changed

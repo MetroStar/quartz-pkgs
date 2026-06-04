@@ -1,7 +1,7 @@
 <!-- Warning: Do not manually edit this file. See notes on gluon + helm-docs at the end of this file for more information. -->
 # keycloak
 
-![Version: 7.2.0-bb.0](https://img.shields.io/badge/Version-7.2.0--bb.0-informational?style=flat-square) ![AppVersion: 26.6.2](https://img.shields.io/badge/AppVersion-26.6.2-informational?style=flat-square) ![Maintenance Track: bb_integrated](https://img.shields.io/badge/Maintenance_Track-bb_integrated-green?style=flat-square)
+![Version: 7.2.0-bb.1](https://img.shields.io/badge/Version-7.2.0--bb.1-informational?style=flat-square) ![AppVersion: 26.6.2](https://img.shields.io/badge/AppVersion-26.6.2-informational?style=flat-square) ![Maintenance Track: bb_integrated](https://img.shields.io/badge/Maintenance_Track-bb_integrated-green?style=flat-square)
 
 Keycloak.X - Open Source Identity and Access Management for Modern Applications and Services
 
@@ -94,35 +94,25 @@ helm install keycloak chart/
 | bbtests.scripts.envs.HEADLESS_SERVICE | string | `"keycloak-keycloak-headless.keycloak.svc.cluster.local"` |  |
 | bbtests.scripts.envs.PORT | string | `"7800"` |  |
 | bbtests.scripts.envs.TIMEOUT | string | `"10"` |  |
-| upstream.fullnameOverride | string | `"keycloak-keycloak"` |  |
-| upstream.nameOverride | string | `"keycloak"` |  |
-| upstream.podAnnotations."proxy.istio.io/config" | string | `"proxyMetadata:\n  ISTIO_META_DNS_CAPTURE: \"true\"\n"` |  |
-| upstream.replicas | int | `1` |  |
-| upstream.image.repository | string | `"registry1.dso.mil/ironbank/opensource/keycloak/keycloak"` | The Keycloak image repository |
-| upstream.image.tag | string | `"26.6.2"` |  |
-| upstream.podSecurityContext | object | `{"fsGroup":1000,"runAsGroup":1000,"runAsNonRoot":true,"runAsUser":1000}` | SecurityContext for the entire Pod. Every container running in the Pod will inherit this SecurityContext. This might be relevant when other components of the environment inject additional containers into running Pods (service meshes are the most prominent example for this) |
-| upstream.securityContext | object | `{"capabilities":{"drop":["ALL"]},"runAsGroup":1000,"runAsNonRoot":true,"runAsUser":1000}` | SecurityContext for the Keycloak container |
-| upstream.args | list | `["start"]` | Overrides the default args for the Keycloak container **arg: "start" needs to be set for the container to start up properly** |
-| upstream.extraEnvFrom | string | `"- secretRef:\n    name: '{{ include \"keycloak.fullname\" . }}-env'\n"` | Additional environment variables for Keycloak mapped from Secret or ConfigMap |
-| upstream.resources | object | `{"limits":{"memory":"1Gi"},"requests":{"cpu":"1","memory":"1Gi"}}` | Pod resource requests and limits |
-| upstream.secrets | object | `{"env":{"stringData":{"JAVA_OPTS_APPEND":"-Djgroups.dns.query={{ include \"keycloak.fullname\" . }}-headless","JAVA_TOOL_OPTIONS":"-Dcom.redhat.fips=false","KC_HOSTNAME":"keycloak.dev.bigbang.mil","KC_SERVER_ASYNC_BOOTSTRAP":"false","KEYCLOAK_ADMIN":"admin","KEYCLOAK_ADMIN_PASSWORD":"password"}}}` | Configuration for secrets that should be created The secrets can also be independently created separate from this helm chart. for example with a gitops tool like flux with a kustomize overlay. NOTE: Secret values can be templated |
-| upstream.secrets.env | object | `{"stringData":{"JAVA_OPTS_APPEND":"-Djgroups.dns.query={{ include \"keycloak.fullname\" . }}-headless","JAVA_TOOL_OPTIONS":"-Dcom.redhat.fips=false","KC_HOSTNAME":"keycloak.dev.bigbang.mil","KC_SERVER_ASYNC_BOOTSTRAP":"false","KEYCLOAK_ADMIN":"admin","KEYCLOAK_ADMIN_PASSWORD":"password"}}` | Environmental variables |
-| upstream.secrets.env.stringData.JAVA_TOOL_OPTIONS | string | `"-Dcom.redhat.fips=false"` | https://docs.redhat.com/en/documentation/red_hat_build_of_openjdk/11/html-single/configuring_red_hat_build_of_openjdk_11_on_rhel_with_fips/index |
-| upstream.secrets.env.stringData.KEYCLOAK_ADMIN | string | `"admin"` | default admin credentials. Override them for production deployments |
-| upstream.secrets.env.stringData.JAVA_OPTS_APPEND | string | `"-Djgroups.dns.query={{ include \"keycloak.fullname\" . }}-headless"` | https://www.keycloak.org/server/caching |
-| upstream.secrets.env.stringData.KC_SERVER_ASYNC_BOOTSTRAP | string | `"false"` | Disable async bootstrap, as keycloak will swallow startup errors when async bootstrap is enabled, which can make it difficult to debug startup issues. |
-| upstream.dbchecker.enabled | bool | `false` | If `true`, the dbchecker init container is enabled; this is incompatible with Big Bang and so is disabled by default. |
-| upstream.database | object | `{"database":"keycloak","hostname":"keycloak-keycloak-postgresql","password":"keycloak","port":5432,"username":"keycloak","vendor":"postgres"}` | Configures the database connection; can be configured here and/or via environment variables with `upstream.secrets.env` |
-| upstream.database.hostname | string | `"keycloak-keycloak-postgresql"` | you will need to change the hostname to match : %fullnameOverride%-postgresql |
+| upstream | object | Upstream chart values | Values to pass to [the upstream Keycloak chart](https://github.com/codecentric/helm-charts/tree/master/charts/keycloakx) |
 | postgresql.enabled | bool | `true` | If `true`, the Postgresql dependency is enabled |
 | postgresql.image.registry | string | `"registry1.dso.mil"` |  |
-| postgresql.image.repository | string | `"ironbank/bitnami/postgres"` |  |
-| postgresql.image.tag | string | `"17.4.0"` |  |
+| postgresql.image.repository | string | `"ironbank/opensource/postgres/postgresql"` |  |
+| postgresql.image.tag | string | `"18.4"` |  |
 | postgresql.global.security.allowInsecureImages | bool | `true` | Allow registry1.dso.mil in lieu of the default bitnami registry |
 | postgresql.global.postgresql.auth.username | string | `"keycloak"` | PostgreSQL User to create |
 | postgresql.global.postgresql.auth.password | string | `"keycloak"` | PostgreSQL Password for the new user |
 | postgresql.global.postgresql.auth.database | string | `"keycloak"` | PostgreSQL Database to create |
 | postgresql.primary.networkPolicy.enabled | bool | `false` |  |
+| postgresql.primary.persistence.mountPath | string | `"/var/lib/postgresql"` |  |
+| postgresql.primary.extraVolumes[0].name | string | `"run-postgresql"` |  |
+| postgresql.primary.extraVolumes[0].emptyDir | object | `{}` |  |
+| postgresql.primary.extraVolumeMounts[0].name | string | `"run-postgresql"` |  |
+| postgresql.primary.extraVolumeMounts[0].mountPath | string | `"/run/postgresql"` |  |
+| postgresql.primary.extraEnvVars[0].name | string | `"POSTGRES_DB"` |  |
+| postgresql.primary.extraEnvVars[0].value | string | `"keycloak"` |  |
+| postgresql.postgresqlDataDir | string | `"/var/lib/postgresql/pgdata/data"` |  |
+| postgresql.volumePermissions.enabled | bool | `false` |  |
 
 ## Contributing
 

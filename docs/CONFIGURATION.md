@@ -221,10 +221,10 @@ networkPolicies:
 
 ## Databases
 
-This chart includes a postgres database via a dependency on the upstream bitnami
-postgres standalone chart. This bundled database is _not_ suitable for
-production environments and is only made available as a dependency for
-non-production and development environments.
+This chart includes a Postgres database via the upstream Bitnami PostgreSQL
+chart, configured to use the Big Bang/Iron Bank Postgres image. This bundled
+database is _not_ suitable for production environments and is only made
+available as a dependency for non-production and development environments.
 
 By default, this chart is configured for this development-like setup. When using
 this chart in production, you should configure an external database.

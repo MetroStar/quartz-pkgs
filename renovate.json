@@ -136,10 +136,23 @@
         "/^chart/values\\.yaml$/"
       ],
       "matchStrings": [
-        "repository:\\s+ironbank/bitnami/postgres\\s+tag:\\s+\"?(?<currentValue>[^\"\\s]+)"
+        "repository:\\s+ironbank/opensource/postgres/postgresql\\s+tag:\\s+\"?(?<currentValue>[^\"\\s]+)"
       ],
       "registryUrlTemplate": "https://registry1.dso.mil",
-      "depNameTemplate": "registry1.dso.mil/ironbank/bitnami/postgres",
+      "depNameTemplate": "registry1.dso.mil/ironbank/opensource/postgres/postgresql",
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "Update PostgreSQL image tag in plugin-development docker-compose",
+      "managerFilePatterns": [
+        "/^plugin-development/docker-compose\\.yaml$/"
+      ],
+      "matchStrings": [
+        "image:\\s+['\"]?registry1.dso.mil/ironbank/opensource/postgres/postgresql:(?<currentValue>[^'\"\\s]+)"
+      ],
+      "registryUrlTemplate": "https://registry1.dso.mil",
+      "depNameTemplate": "registry1.dso.mil/ironbank/opensource/postgres/postgresql",
       "datasourceTemplate": "docker"
     }
   ]

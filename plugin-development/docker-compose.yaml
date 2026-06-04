@@ -5,7 +5,7 @@ networks:
 services:
   postgresql:
     platform: linux/amd64
-    image: 'registry1.dso.mil/ironbank/bitnami/postgres:17.4.0'
+    image: 'registry1.dso.mil/ironbank/opensource/postgres/postgresql:18.4'
     networks:
       - keycloak-tier
     container_name: keycloak-db
@@ -13,9 +13,9 @@ services:
       - '5432:5432'
     environment:
       # create database on startup, if it does not already exist
-      - POSTGRESQL_USERNAME=keycloak
-      - POSTGRESQL_PASSWORD=keycloak
-      - POSTGRESQL_DATABASE=keycloak
+      - POSTGRES_USER=keycloak
+      - POSTGRES_PASSWORD=keycloak
+      - POSTGRES_DB=keycloak
 
   keycloak:
     platform: linux/amd64

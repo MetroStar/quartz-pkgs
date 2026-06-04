@@ -4,6 +4,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [7.2.0-bb.1] (2026-06-01)
+
+### Changed
+- Updated bundled Postgres image from `ironbank/bitnami/postgres:17.4.0` to `ironbank/opensource/postgres/postgresql:18.4` to match the bundled `postgresql` chart app version.
+
+### Upgrade Notices
+- BREAKING DATABASE CHANGE: The bundled internal PostgreSQL database has been updated from PG17 to PG18 and moved from the deprecated Bitnami image/layout to the Iron Bank `opensource/postgres/postgresql` image/layout. Platform One does not support the bundled internal PostgreSQL database for production deployments; this option should only be used for development or CI pipelines.
+
+- DO NOT UPGRADE WITHOUT A DATABASE BACKUP if you need to preserve data from the bundled database. Existing bundled database data is not automatically migrated or reused by the new image layout. To preserve data, export from the old bundled PG17 database with `pg_dump`/`pg_dumpall`, upgrade to this release, then restore into the new PG18 database with `pg_restore`/`psql`.
+
+- If you already upgraded without exporting, do not delete the PVC. The old Bitnami-layout PG17 data remains on the PVC, but the new PG18 image uses a different data directory. Roll back to the previous chart/image to access the old data and export it manually.
+
+Regular database backups and best practices should be followed.
+
 ## [7.2.0-bb.0] (2026-05-27)
 ### Changed
 - bb-common 0.14.2 -> 0.15.0

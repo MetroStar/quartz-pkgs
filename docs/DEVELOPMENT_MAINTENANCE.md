@@ -8,7 +8,8 @@ package.
 Big Bang's Keycloak implementation:
 
 - Wraps the upstream codecentric keycloakx chart
-- Bundles bitnami postgres as a dependency
+- Bundles the upstream Bitnami PostgreSQL chart with Big Bang/Iron Bank image
+  overrides
 - Includes the custom
   [p1-auth-plugin](https://repo1.dso.mil/big-bang/product/plugins/keycloak-p1-auth-plugin)
   for DoD-specific auth requirements

@@ -4,9 +4,9 @@ dependencies:
   version: 3.7.4
 - name: gluon
   repository: oci://registry1.dso.mil/bigbang
-  version: 1.0.1
+  version: 1.1.0
 - name: bb-common
   repository: oci://registry1.dso.mil/bigbang
-  version: 0.14.2
-digest: sha256:fc7597ca48570941880123d8693b7601a15e7be35a0f0ee97da265b81b899ed4
-generated: "2026-04-28T06:25:55.652369218Z"
+  version: 1.0.1
+digest: sha256:202577e7a8d9081288c11c5e7ffd8b21e384069735978ccec00a3274172f3798
+generated: "2026-06-05T06:32:41.55695431Z"

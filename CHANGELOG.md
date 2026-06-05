@@ -4,6 +4,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
 
+## [3.7.4-bb.1] (2026-06-05)
+### Changed
+- bb-common 0.14.2 -> 1.0.1
+- gluon 1.0.1 -> 1.1.0
+- registry1.dso.mil/ironbank/nirmata/policy-reporter/policy-reporter-ui 2.5.2 -> 2.5.3
+- registry1.dso.mil/ironbank/opensource/kubernetes/kubectl v1.34.7 -> v1.35.5
+- registry1.dso.mil/ironbank/opensource/kyverno/policy-reporter/kyverno-plugin 0.6.0 -> 0.6.1
+
 ## [3.7.4-bb.0] (2026-04-28)
 ### Changed
 - bb-common 0.14.1 -> 0.14.2

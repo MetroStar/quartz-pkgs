@@ -1,18 +1,18 @@
 dependencies:
 - name: argo-cd
   repository: https://argoproj.github.io/argo-helm
-  version: 9.5.11
+  version: 9.5.15
 - name: redis
   repository: oci://registry1.dso.mil/bigbang/maintained
   version: 25.3.12-bb.0
 - name: gluon
   repository: oci://registry1.dso.mil/bigbang
-  version: 1.0.1
+  version: 1.1.0
 - name: bb-common
   repository: oci://registry1.dso.mil/bigbang
   version: 0.15.0
 - name: argocd-apps
   repository: https://argoproj.github.io/argo-helm/
-  version: 2.0.4
-digest: sha256:41228ecb4231a1a015dc654fef32b00e7ea439cbaaf3325d3f8debf47e32f3c0
-generated: "2026-05-05T06:34:03.020317441Z"
+  version: 2.0.5
+digest: sha256:8c6b8f480ea51f0a3c2aed727f1c7ff8b14a96bd88bc49ee87475d7a64b33d0f
+generated: "2026-05-22T06:36:02.88914863Z"

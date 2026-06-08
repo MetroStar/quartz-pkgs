@@ -4,6 +4,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [9.5.15-bb.0] (2026-05-22)
+### Changed
+- argo-cd 9.5.11 -> 9.5.15
+- argocd-apps 2.0.4 -> 2.0.5
+- gluon 1.0.1 -> 1.1.0
+- registry1.dso.mil/ironbank/big-bang/argocd v3.3.9 -> v3.4.2
+- registry1.dso.mil/ironbank/bitnami/analytics/redis-exporter v1.83.0 -> v1.84.0
+- Updated Cypress login selector to target username input field after ArgoCD UI changes
+
 ## [9.5.11-bb.1] (2026-05-06)
 ### Changed
 - Removed obsolete Istio sidecar readiness and `/quitquitquit` shutdown logic from the upgrade job.

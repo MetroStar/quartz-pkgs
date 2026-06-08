@@ -50,7 +50,9 @@ const loadLoginSession = () => {
       );
     } else {
       cy.log("Logging in by typing in a username and password...");
-      cy.contains("Username").type(Cypress.env("user"), { delay: 250 });
+      cy.get('input[name="username"]').type(Cypress.env("user"), {
+        delay: 250,
+      });
       cy.get('input[type="password"]').type(Cypress.env("password"), {
         delay: 250,
       });

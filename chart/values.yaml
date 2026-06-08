@@ -67,7 +67,7 @@ bbtests:
       cypress_reporter_ns: kyverno-reporter
       cypress_policyreporter_ui: http://policy-reporter-ui.kyverno-reporter.svc.cluster.local:8080
   scripts:
-    image: registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.34.7
+    image: registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.35.5
     envs:
       KYVERNO_REPORTER_URL: 'http://policy-reporter.kyverno-reporter.svc:8080'
   volumes: []
@@ -95,7 +95,7 @@ upstream:
       registry: registry1.dso.mil
       repository: ironbank/nirmata/policy-reporter/policy-reporter-ui
       pullPolicy: IfNotPresent
-      tag: "2.5.2"
+      tag: "2.5.3"
     imagePullSecrets: 
       - name: private-registry
     podLabels:
@@ -113,7 +113,7 @@ upstream:
         registry: registry1.dso.mil
         repository: ironbank/opensource/kyverno/policy-reporter/kyverno-plugin
         pullPolicy: IfNotPresent
-        tag: "0.6.0"
+        tag: "0.6.1"
       imagePullSecrets:
         - name: private-registry
       podLabels:

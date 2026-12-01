@@ -176,6 +176,18 @@
     "clobber": false
   },
   {
+    "source": "quay.io/argoproj/argocli:v4.0.5",
+    "clobber": false
+  },
+  {
+    "source": "quay.io/argoproj/argoexec:v4.0.5",
+    "clobber": false
+  },
+  {
+    "source": "quay.io/argoproj/workflow-controller:v4.0.5",
+    "clobber": false
+  },
+  {
     "source": "quay.io/argoprojlabs/argocd-image-updater:v1.2.1",
     "clobber": false
   },
@@ -197,6 +209,10 @@
   },
   {
     "source": "registry.k8s.io/external-dns/external-dns:v0.21.0",
+    "clobber": false
+  },
+  {
+    "source": "registry.k8s.io/kubectl:v1.36.1",
     "clobber": false
   },
   {

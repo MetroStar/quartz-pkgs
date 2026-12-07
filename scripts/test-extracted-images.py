@@ -79,6 +79,9 @@ class ExtractedImageTests(unittest.TestCase):
             "docker.io/node:24.18.0-bookworm-slim",
             "docker.io/apache/kafka:4.1.2@sha256:5cc2a2fd93fa2687b44015eee04fb2c3edd9e526bd64bf8bec5ff1e268772e0e",
             "docker.io/maven:3.9.11-eclipse-temurin-21@sha256:6fdc855a6ed81d288ca7ca37ac6ff5e9308b612485c0801d70b25a858c83d237",
+            "docker.io/docker:28.5.2-dind",
+            "docker.io/prom/blackbox-exporter:v0.27.0",
+            "docker.io/velero/velero-plugin-for-aws:v1.13.1",
         }
         self.assertTrue(required.issubset(result.stdout.splitlines()))
         manifest = json.loads((ROOT / "src/ironbank/image-manifest.json").read_text())

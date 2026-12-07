@@ -19,8 +19,8 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 QUARTZ_VALUES_PATH="${QUARTZ_VALUES_PATH:-${SCRIPT_DIR}/../../quartz/chart/values.yaml}"
 BIGBANG_VERSION="${BIGBANG_VERSION:-}"
 OUTPUT_PATH="${OUTPUT_PATH:-${REPO_ROOT}/src/ironbank/image-manifest.json}"
-BB_OCI_REGISTRY="oci://registry1.dso.mil/bigbang"
-BB_GIT_REPO="https://repo1.dso.mil/big-bang/bigbang.git"
+BB_OCI_REGISTRY="${BB_OCI_REGISTRY:-oci://registry1.dso.mil/bigbang}"
+BB_GIT_REPO="${BB_GIT_REPO:-https://repo1.dso.mil/big-bang/bigbang.git}"
 
 # Parse CLI args
 while [[ $# -gt 0 ]]; do
@@ -74,15 +74,18 @@ echo "[1/5] Extracting Flux images from BigBang ${BIGBANG_VERSION}..." >&2
 BB_TMPDIR=$(mktemp -d)
 trap 'rm -rf "$BB_TMPDIR" "$IMAGES_FILE" 2>/dev/null' EXIT
 
-git clone --depth 1 --branch "$BIGBANG_VERSION" --quiet "$BB_GIT_REPO" "$BB_TMPDIR" 2>/dev/null || {
-  echo "  WARN: Could not clone BigBang repo, skipping Flux images" >&2
+git clone --depth 1 --branch "$BIGBANG_VERSION" --quiet -- "$BB_GIT_REPO" "$BB_TMPDIR" || {
+  echo "ERROR: could not read BigBang ${BIGBANG_VERSION}; manifest not updated" >&2
+  exit 1
 }
 
-if [[ -f "$BB_TMPDIR/base/flux/kustomization.yaml" ]]; then
-  # Extract newName:newTag pairs from the Flux kustomization
-  yq -r '.images[] | .newName + ":" + .newTag' "$BB_TMPDIR/base/flux/kustomization.yaml" 2>/dev/null >> "$IMAGES_FILE"
-  echo "  Found $(yq -r '.images | length' "$BB_TMPDIR/base/flux/kustomization.yaml" 2>/dev/null) Flux images" >&2
+if ! yq -e '.images | length > 0' "$BB_TMPDIR/base/flux/kustomization.yaml" >/dev/null; then
+  echo "ERROR: missing BigBang Flux image list; manifest not updated" >&2
+  exit 1
 fi
+
+yq -r '.images[] | .newName + ":" + .newTag' "$BB_TMPDIR/base/flux/kustomization.yaml" >> "$IMAGES_FILE"
+echo "  Found $(yq -r '.images | length' "$BB_TMPDIR/base/flux/kustomization.yaml") Flux images" >&2
 
 ###############################################################################
 # 2. BigBang package images (from OCI chart defaults)
@@ -100,7 +103,11 @@ if [[ -f "$BB_VALUES" ]]; then
     .chartName + " " + .tag
   ' "$BB_VALUES" 2>/dev/null | sort -u)
 
-  TOTAL=$(echo "$PACKAGES" | grep -c "." || echo 0)
+  if [[ -z "$PACKAGES" ]]; then
+    echo "ERROR: no BigBang chart versions discovered; manifest not updated" >&2
+    exit 1
+  fi
+  TOTAL=$(wc -l <<< "$PACKAGES")
   COUNT=0
 
   while IFS=' ' read -r chart_name chart_version; do
@@ -109,10 +116,9 @@ if [[ -f "$BB_VALUES" ]]; then
     echo -ne "  [$COUNT/$TOTAL] ${chart_name}:${chart_version}...\r" >&2
 
     # Pull chart values and extract image repository+tag pairs
-    VALUES_OUTPUT=$(helm show values "${BB_OCI_REGISTRY}/${chart_name}" --version "$chart_version" 2>/dev/null || echo "")
-    if [[ -z "$VALUES_OUTPUT" ]]; then
-      echo "  WARN: Could not pull values for ${chart_name}:${chart_version}" >&2
-      continue
+    if ! VALUES_OUTPUT=$(helm show values "${BB_OCI_REGISTRY}/${chart_name}" --version "$chart_version") || [[ -z "$VALUES_OUTPUT" ]]; then
+      echo "ERROR: could not read BigBang chart ${chart_name}:${chart_version}; manifest not updated" >&2
+      exit 1
     fi
 
     # Strategy: find all "repository:" lines and pair with nearby "tag:" lines
@@ -147,6 +153,9 @@ if [[ -f "$BB_VALUES" ]]; then
   done <<< "$PACKAGES"
   echo "" >&2
   echo "  Processed $COUNT BigBang packages" >&2
+else
+  echo "ERROR: missing BigBang chart/values.yaml; manifest not updated" >&2
+  exit 1
 fi
 
 ###############################################################################

@@ -373,6 +373,7 @@ KNOWN_OPERATOR_IMAGES=(
   # Baseline repositories can advance these pins before framework main merges.
   "ghcr.io/metrostar/quartz-pkgs/build-tools@sha256:a38bcf9595dc06241a9a2c480b0c27eb3fb8219c923cd9160c9a22a3b0e33894"
   "ghcr.io/metrostar/quartz-pkgs/quartz-evaluator:source-38e584e3fd6a-r4"
+  "ghcr.io/metrostar/quartz-pkgs/quartz-evaluator:source-38e584e3fd6a-r5"
   "registry1.dso.mil/ironbank/opensource/ollama/ollama:0.40.12"
   "docker.io/jenkins/inbound-agent:3355.v388858a_47b_33-22-jdk21"
   "ghcr.io/k8sgpt-ai/k8sgpt:v0.4.33"
@@ -416,6 +417,12 @@ KNOWN_OPERATOR_IMAGES=(
   "docker.io/node:24.18.0-bookworm-slim"
   "docker.io/apache/kafka:4.1.2@sha256:5cc2a2fd93fa2687b44015eee04fb2c3edd9e526bd64bf8bec5ff1e268772e0e"
   "docker.io/maven:3.9.11-eclipse-temurin-21@sha256:6fdc855a6ed81d288ca7ca37ac6ff5e9308b612485c0801d70b25a858c83d237"
+  # Baseline infrastructure chart images that framework main does not declare:
+  # the Testcontainers Jenkins agent, the operations probe, and the Velero AWS
+  # plugin. They are short Docker Hub names, so list them as written.
+  "docker.io/docker:28.5.2-dind"
+  "docker.io/prom/blackbox-exporter:v0.27.0"
+  "docker.io/velero/velero-plugin-for-aws:v1.13.1"
 )
 
 for img in "${KNOWN_OPERATOR_IMAGES[@]}"; do

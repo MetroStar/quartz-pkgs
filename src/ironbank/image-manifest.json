@@ -20,6 +20,10 @@
     "clobber": false
   },
   {
+    "source": "docker.io/docker:28.5.2-dind",
+    "clobber": false
+  },
+  {
     "source": "docker.io/dragonflyoss/client:v1.3.8",
     "clobber": false
   },
@@ -96,11 +100,19 @@
     "clobber": false
   },
   {
+    "source": "docker.io/prom/blackbox-exporter:v0.27.0",
+    "clobber": false
+  },
+  {
     "source": "docker.io/rancher/neuvector-compliance-config:1.0.17",
     "clobber": false
   },
   {
     "source": "docker.io/sonarsource/sonar-scanner-cli:12.4.0.4321_8.4.0@sha256:6e6eca4d552695a98fb7dab84f0c1bd0885ebbfe272654d1552e24bd7f452d51",
+    "clobber": false
+  },
+  {
+    "source": "docker.io/velero/velero-plugin-for-aws:v1.13.1",
     "clobber": false
   },
   {
@@ -173,6 +185,10 @@
   },
   {
     "source": "ghcr.io/metrostar/quartz-pkgs/quartz-evaluator:source-38e584e3fd6a-r4",
+    "clobber": false
+  },
+  {
+    "source": "ghcr.io/metrostar/quartz-pkgs/quartz-evaluator:source-38e584e3fd6a-r5",
     "clobber": false
   },
   {

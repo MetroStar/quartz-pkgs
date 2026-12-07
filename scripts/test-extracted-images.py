@@ -76,6 +76,7 @@ class ExtractedImageTests(unittest.TestCase):
             "ghcr.io/k8sgpt-ai/k8sgpt:v0.4.33",
             "quay.io/argoprojlabs/argocd-image-updater:v1.2.1",
             "docker.io/sonarsource/sonar-scanner-cli:12.4.0.4321_8.4.0@sha256:6e6eca4d552695a98fb7dab84f0c1bd0885ebbfe272654d1552e24bd7f452d51",
+            "docker.io/owasp/dependency-check:13.0.0@sha256:0e8f69ad5b00d62000937f4e57189812343f6903d9c83ee712012d51542a020a",
             "docker.io/postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24",
             "docker.io/node:24.18.0-bookworm-slim",
             "docker.io/apache/kafka:4.1.2@sha256:5cc2a2fd93fa2687b44015eee04fb2c3edd9e526bd64bf8bec5ff1e268772e0e",

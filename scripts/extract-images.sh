@@ -407,6 +407,15 @@ KNOWN_OPERATOR_IMAGES=(
   "registry1.dso.mil/ironbank/opensource/kiali/kiali-operator:v2.27.0"
   "registry1.dso.mil/ironbank/opensource/kiali/kiali:v2.27.0"
   "cr.agentgateway.dev/controller:v1.2.1"
+  # Baseline application CI pod images. ImageSwap rewrites a short Docker Hub
+  # name such as postgres:17-alpine to <mirror>/postgres, not
+  # <mirror>/library/postgres, so list each one as its pipelines reference it.
+  # Digest-pinned sources are mirrored verbatim to keep the pin resolvable.
+  "docker.io/sonarsource/sonar-scanner-cli:12.4.0.4321_8.4.0@sha256:6e6eca4d552695a98fb7dab84f0c1bd0885ebbfe272654d1552e24bd7f452d51"
+  "docker.io/postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24"
+  "docker.io/node:24.18.0-bookworm-slim"
+  "docker.io/apache/kafka:4.1.2@sha256:5cc2a2fd93fa2687b44015eee04fb2c3edd9e526bd64bf8bec5ff1e268772e0e"
+  "docker.io/maven:3.9.11-eclipse-temurin-21@sha256:6fdc855a6ed81d288ca7ca37ac6ff5e9308b612485c0801d70b25a858c83d237"
 )
 
 for img in "${KNOWN_OPERATOR_IMAGES[@]}"; do

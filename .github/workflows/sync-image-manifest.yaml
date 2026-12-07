@@ -5,6 +5,7 @@ name: Sync image manifest
     - cron: '17 * * * *'
   pull_request:
     paths:
+      - .github/workflows/ironbank.yaml
       - .github/workflows/sync-image-manifest.yaml
       - scripts/test-manifest-sync.py
       - scripts/extract-images.sh

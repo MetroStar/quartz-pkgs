@@ -1,4 +1,7 @@
 from pathlib import Path
+import os
+import subprocess
+import tempfile
 import unittest
 
 import yaml
@@ -8,6 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = yaml.safe_load(
     (ROOT / ".github/workflows/sync-image-manifest.yaml").read_text()
 )
+MIRROR = yaml.safe_load((ROOT / ".github/workflows/ironbank.yaml").read_text())
+DIGEST = "sha256:" + "b" * 64
 
 
 class ManifestSyncTests(unittest.TestCase):
@@ -66,6 +71,46 @@ class ManifestSyncTests(unittest.TestCase):
             'gh workflow run ironbank.yaml --repo "$GITHUB_REPOSITORY" --ref main',
             steps["Start image mirroring"]["run"],
         )
+
+
+class MirrorSyncTests(unittest.TestCase):
+    def sync(self, source):
+        step = next(s for s in MIRROR["jobs"]["sync-image"]["steps"] if s["name"].startswith("Sync "))
+        script = step["run"].replace("${{ matrix.manifest }}", source).replace(
+            "${{ needs.generate-matrix.outputs.suffix }}", "20261207-1900"
+        )
+        with tempfile.TemporaryDirectory() as work:
+            calls = Path(work) / "calls"
+            calls.touch()
+            for tool in ("docker", "skopeo"):
+                stub = Path(work) / tool
+                stub.write_text(f'#!/bin/sh\necho "{tool} $*" >> "{calls}"\n')
+                stub.chmod(0o700)
+            env = {**os.environ, "PATH": f"{work}:{os.environ['PATH']}", "REGISTRY": "ghcr.io",
+                   "IMAGE_REPOSITORY": "MetroStar/quartz-pkgs",
+                   "MIRRORED_REGISTRIES": MIRROR["env"]["MIRRORED_REGISTRIES"]}
+            result = subprocess.run(["bash", "-e", "-c", script], env=env, capture_output=True, text=True)
+            return result.returncode, calls.read_text().splitlines()
+
+    def test_pinned_sources_keep_their_digest_in_the_mirror(self):
+        code, calls = self.sync(f"docker.io/postgres:17-alpine@{DIGEST}")
+        target = "docker://ghcr.io/metrostar/quartz-pkgs/postgres:17-alpine"
+        copy = f"skopeo copy --all --preserve-digests --retry-times 3 docker://docker.io/postgres@{DIGEST}"
+        self.assertEqual(code, 0)
+        self.assertEqual(calls, [
+            f"{copy} {target}",
+            f"{copy} {target}-20261207-1900",
+            f"skopeo inspect --raw docker://ghcr.io/metrostar/quartz-pkgs/postgres@{DIGEST}",
+        ])
+        code, calls = self.sync("docker.io/node:24.18.0-bookworm-slim")
+        self.assertEqual(code, 0)
+        self.assertEqual([call.split()[:2] for call in calls], [["docker", verb] for verb in
+                                                                 ("pull", "tag", "tag", "push", "push")])
+
+    def test_pinned_sources_need_a_tag_for_deploy_time_references(self):
+        code, calls = self.sync(f"docker.io/postgres@{DIGEST}")
+        self.assertNotEqual(code, 0)
+        self.assertEqual(calls, [])
 
 
 if __name__ == "__main__":

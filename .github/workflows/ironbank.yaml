@@ -115,11 +115,31 @@ jobs:
           fi
           suffix=${{ needs.generate-matrix.outputs.suffix }}
 
-          docker pull ${src_tag}
-          docker tag ${src_tag} ${new_tag}
-          # Keep the rewritten upstream tag for Quartz deploy-time references.
-          # The timestamped tag below is an immutable archival snapshot.
-          docker tag ${src_tag} ${new_tag}-${suffix}
-          docker push ${new_tag}
-          docker push ${new_tag}-${suffix}
+          if [[ "${src_tag}" == *@sha256:* ]]; then
+            # ImageSwap keeps the digest when it rewrites a pinned reference,
+            # so copy the pinned manifest or index verbatim with every
+            # platform. skopeo rejects a reference with both a tag and a
+            # digest, so read the source by digest and write the tag.
+            digest=${src_tag##*@}
+            source_name=${src_tag%@*}
+            target_name=${new_tag%@*}
+            if [[ "${source_name##*/}" != *:* ]]; then
+              echo "::error::${src_tag} must include a tag before its digest"
+              exit 1
+            fi
+            command -v skopeo > /dev/null || { sudo apt-get update -q && sudo apt-get install -y -q skopeo; }
+            for target in "${target_name}" "${target_name}-${suffix}"; do
+              skopeo copy --all --preserve-digests --retry-times 3 \
+                "docker://${source_name%:*}@${digest}" "docker://${target}"
+            done
+            skopeo inspect --raw "docker://${target_name%:*}@${digest}" > /dev/null
+          else
+            docker pull ${src_tag}
+            docker tag ${src_tag} ${new_tag}
+            # Keep the rewritten upstream tag for Quartz deploy-time references.
+            # The timestamped tag below is an immutable archival snapshot.
+            docker tag ${src_tag} ${new_tag}-${suffix}
+            docker push ${new_tag}
+            docker push ${new_tag}-${suffix}
+          fi
           

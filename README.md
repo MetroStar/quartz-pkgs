@@ -21,6 +21,15 @@ Extraction, push, and dispatch errors fail the run rather than being hidden.
 The existing optional Iron Bank registry credentials remain independent of
 GitHub dispatch authorization.
 
+Loss of the Big Bang Git source or a versioned Big Bang OCI chart stops
+extraction **before** replacing the last manifest. This does not remove images
+already published to GHCR. For a local refresh on approved egress, the extractor
+also accepts `BB_GIT_REPO` (the umbrella repository) and `BB_OCI_REGISTRY`
+(an `oci://host/prefix`). Authenticate Git and Helm separately to those mirrors;
+do not forward Iron Bank credentials. The mirror must contain the release's
+whole chart catalog, not just the packages enabled in one installation.
+The scheduled workflow remains pointed at Platform One.
+
 Run the workflow contract tests with:
 
 ```sh

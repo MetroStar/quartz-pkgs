@@ -15,6 +15,44 @@ COMMAND = 'echo "$CHART_VALUES" | awk -v appver="$APP_VERSION" ' + EXTRACTION
 
 
 class ExtractedImageTests(unittest.TestCase):
+    def test_bigbang_source_failures_preserve_previous_manifest(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            source = root / "upstream"
+            source.mkdir()
+            values = root / "values.yaml"
+            values.write_text("bigbang: {git: {tag: '1.0'}}\n")
+            output = root / "manifest.json"
+            previous = '[{"source":"example.org/kept:1","clobber":true}]\n'
+            output.write_text(previous)
+            env = {**os.environ, "PATH": f"{root}:{os.environ['PATH']}",
+                   "BB_GIT_REPO": source.as_uri(), "BB_OCI_REGISTRY": "oci://mirror.invalid/charts"}
+            cmd = ["bash", ROOT / "scripts/extract-images.sh", "--quartz-values", values, "--output", output]
+
+            def fails_with(message):
+                result = subprocess.run(cmd, env=env, capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(message, result.stderr)
+                self.assertEqual(output.read_text(), previous)
+
+            fails_with("could not read BigBang 1.0")
+            subprocess.run(["git", "init", "-q", source], check=True)
+            for path, data in {"chart/values.yaml": "pkg: {helmRepo: {chartName: demo, tag: v1}}\n",
+                               "base/flux/kustomization.yaml": "images: [{newName: demo, newTag: v1}]\n"}.items():
+                target = source / path
+                target.parent.mkdir(parents=True)
+                target.write_text(data)
+            subprocess.run(["git", "-C", source, "add", "."], check=True)
+            subprocess.run(["git", "-C", source, "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                            "commit", "-qm", "test fixture"], check=True)
+            subprocess.run(["git", "-C", source, "tag", "1.0"], check=True)
+            helm = root / "helm"
+            helm.write_text('#!/bin/sh\nprintf "%s\\n" "$*" >&2\nexit 1\n')
+            helm.chmod(0o700)
+            fails_with("show values oci://mirror.invalid/charts/demo --version v1")
+            helm.write_text("#!/bin/sh\nexit 0\n")
+            fails_with("could not read BigBang chart demo:v1")
+
     def test_baseline_upgrade_images_survive_framework_main_extraction(self):
         auxiliary = "KNOWN_OPERATOR_IMAGES=(" + SOURCE.split(
             "KNOWN_OPERATOR_IMAGES=(", 1

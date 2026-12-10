@@ -424,6 +424,12 @@ KNOWN_OPERATOR_IMAGES=(
   "docker.io/docker:28.5.2-dind"
   "docker.io/prom/blackbox-exporter:v0.27.0"
   "docker.io/velero/velero-plugin-for-aws:v1.13.1"
+  # The baseline pins Agent Gateway 1.7.0 for Bedrock reasoning responses. The
+  # chart sets the controller image; the controller launches the ai-gateway
+  # proxy from cr.agentgateway.dev/agentgateway at its own version, which
+  # ImageSwap rewrites in the labelled agentgateway namespace.
+  "cr.agentgateway.dev/controller:v1.7.0"
+  "cr.agentgateway.dev/agentgateway:v1.7.0"
 )
 
 for img in "${KNOWN_OPERATOR_IMAGES[@]}"; do

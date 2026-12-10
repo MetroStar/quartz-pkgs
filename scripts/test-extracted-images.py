@@ -84,6 +84,8 @@ class ExtractedImageTests(unittest.TestCase):
             "docker.io/docker:28.5.2-dind",
             "docker.io/prom/blackbox-exporter:v0.27.0",
             "docker.io/velero/velero-plugin-for-aws:v1.13.1",
+            "cr.agentgateway.dev/controller:v1.7.0",
+            "cr.agentgateway.dev/agentgateway:v1.7.0",
         }
         self.assertTrue(required.issubset(result.stdout.splitlines()))
         manifest = json.loads((ROOT / "src/ironbank/image-manifest.json").read_text())

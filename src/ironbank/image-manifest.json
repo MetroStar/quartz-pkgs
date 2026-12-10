@@ -1,6 +1,14 @@
 [
   {
+    "source": "cr.agentgateway.dev/agentgateway:v1.7.0",
+    "clobber": false
+  },
+  {
     "source": "cr.agentgateway.dev/controller:v1.2.1",
+    "clobber": false
+  },
+  {
+    "source": "cr.agentgateway.dev/controller:v1.7.0",
     "clobber": false
   },
   {

@@ -430,6 +430,10 @@ KNOWN_OPERATOR_IMAGES=(
   # ImageSwap rewrites in the labelled agentgateway namespace.
   "cr.agentgateway.dev/controller:v1.7.0"
   "cr.agentgateway.dev/agentgateway:v1.7.0"
+  # The baseline overrides the Big Bang keycloak package (7.2.0-bb.1, Keycloak
+  # 26.6.2) to the Iron Bank 26.7.2 build for its security fixes. Big Bang
+  # still declares 26.6.2, so list the override until Big Bang ships 26.7.2.
+  "registry1.dso.mil/ironbank/opensource/keycloak/keycloak:26.7.2"
 )
 
 for img in "${KNOWN_OPERATOR_IMAGES[@]}"; do

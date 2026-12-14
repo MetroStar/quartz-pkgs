@@ -616,6 +616,10 @@
     "clobber": false
   },
   {
+    "source": "registry1.dso.mil/ironbank/opensource/keycloak/keycloak:26.7.2",
+    "clobber": false
+  },
+  {
     "source": "registry1.dso.mil/ironbank/opensource/kiali/kiali-operator:v2.27.0",
     "clobber": false
   },

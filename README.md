@@ -66,7 +66,7 @@ hardened runtime in [src/quartz-evaluator](src/quartz-evaluator).
 
 - Scanner source: `MetroStar/epyon` branch `demo/quartz-evaluator`, pinned to
   `38e584e3fd6a89ab0ad9e4106ff6cc22a7bbb1fb`.
-- Image: `ghcr.io/metrostar/quartz-pkgs/quartz-evaluator:source-38e584e3fd6a-r5`.
+- Image: `ghcr.io/metrostar/quartz-pkgs/quartz-evaluator:source-38e584e3fd6a-r6`.
   Increment the runtime revision for packaging changes; never overwrite a
   published source/revision tag. Publish and verify it before deploying Quartz.
 - Native AMD64 and ARM64 runtime jobs execute the published image without
@@ -86,8 +86,9 @@ hardened runtime in [src/quartz-evaluator](src/quartz-evaluator).
 - The runtime clears the base image's interactive Python entrypoint so the API
   and Jenkins commands run as UID 1000. SonarQube Scanner for NPM is pinned to
   5.0.2 and invoked through its `sonar-scanner-npm` executable. Its locked npm
-  dependency tree overrides `node-forge` to upstream release 1.4.3, outside
-  the affected range of CVE-2026-85393.
+  dependency tree overrides `node-forge` to upstream release 1.4.4 and
+  `semver` to 7.8.6, outside the affected ranges of CVE-2026-85393,
+  GHSA-w73w-hhm4-q25p and GHSA-rfgr-cjwv-66j6.
 
 Verify every native-toolchain patch against a checkout of the pinned source:
 
@@ -120,6 +121,19 @@ inventory JSON. API discovery stays enabled; it remains a static inventory,
 not a claim that runtime API penetration tests have run.
 
 ### EOL database provider
+
+Runtime revision `source-38e584e3fd6a-r6` keeps secret values out of scan
+logs and reports. SonarQube analysis logs only whether `SONAR_TOKEN` is set and
+its length, not its prefix. TruffleHog's `Raw` and `RawV2` fields are removed
+from results before any consumer reads them; the findings summary keeps
+`redacted_secret`. If TruffleHog output cannot be parsed for redaction, the
+results are discarded and the TruffleHog layer fails rather than archiving
+unredacted values. Rotate any credential an earlier revision may have exposed.
+This revision also updates the locked overrides to `node-forge` 1.4.4 and
+`semver` 7.8.6 after the publication check identified GHSA-w73w-hhm4-q25p and
+GHSA-rfgr-cjwv-66j6.
+Upstream `generate-interactive-dashboard.sh` still selects `.Raw`, but it fails
+shell parsing before that point and no scan path invokes it.
 
 Runtime revision `source-38e584e3fd6a-r5` adds `EPYON_SKIP_ENRICHMENT=true`
 for bounded CI profiles. It skips only the optional post-scan NVD/CISA KEV

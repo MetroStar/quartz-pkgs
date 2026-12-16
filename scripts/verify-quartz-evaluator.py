@@ -49,6 +49,7 @@ def main() -> None:
             module.EvaluatorRuntimeTests("test_native_api_discovery_preserves_numeric_counts"),
             module.EvaluatorRuntimeTests("test_actual_image_structured_stig_contract"),
             module.EvaluatorRuntimeTests("test_optional_enrichment_skip_is_explicit_and_preserves_findings"),
+            module.EvaluatorRuntimeTests("test_secret_values_stay_out_of_logs_and_reports"),
         ])
         if not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful():
             raise SystemExit("Native API discovery fixture failed against patched scanner source")

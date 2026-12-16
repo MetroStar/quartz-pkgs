@@ -133,6 +133,65 @@ class EvaluatorRuntimeTests(unittest.TestCase):
                 self.assertEqual(len((scan / "calls").read_text().splitlines()), 2)
                 self.assertFalse((scan / "nvd-enrichment-status.json").exists())
 
+    def test_secret_values_stay_out_of_logs_and_reports(self):
+        token = "squ_" + "Ab1Cd2Ef3Gh4" * 3
+        sonar = (SCRIPTS / "run-sonar-analysis.sh").read_text()
+        self.assertNotIn("SONAR_TOKEN:0:", sonar)
+        display = [line for line in sonar.splitlines() if line.startswith("TOKEN_DISPLAY=")]
+        self.assertEqual(len(display), 1)
+        result = subprocess.run(["bash", "-euc", display[0] + '\nprintf "%s" "$TOKEN_DISPLAY"'],
+                                env=dict(os.environ, SONAR_TOKEN=token), capture_output=True, text=True, timeout=10)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, f"[set, {len(token)} chars]")
+        self.assertNotRegex((SCRIPTS / "generate-scan-findings-summary.sh").read_text(), r"\.Raw\b|raw_secret")
+        self.assertEqual((SCRIPTS / "generate-scan-findings-summary.sh").read_text().count("redacted_secret: .Redacted,"), 2)
+
+        source = (SCRIPTS / "run-trufflehog-scan.sh").read_text()
+        start = "    # Quartz: remove raw secret values"
+        self.assertEqual(source.count(start), 1)
+        snippet = start + source.split(start, 1)[1].split('\n    if [ -f "$output_file" ]; then', 1)[0]
+        harness = "redact() {\n" + snippet + "\n}\nredact"
+        finding = {
+            "DetectorName": "SonarQube", "Verified": False, "Raw": token, "RawV2": token + "-v2",
+            "Redacted": "squ_****", "ExtraData": {"nested": {"Raw": token, "kept": True}},
+            "SourceMetadata": {"Data": {"Filesystem": {"file": "/workspace/app.env", "line": 3}}},
+        }
+        cases = {
+            "findings": ("\n".join(json.dumps(dict(finding, Verified=bool(i))) for i in range(2)) + "\n", 0),
+            "no-tool": ("[]\n", 0),
+            "no-findings": ("", 0),
+            "truncated": (json.dumps(finding)[:-20], 1),
+        }
+        for name, (body, status) in cases.items():
+            with self.subTest(case=name):
+                output = self.root / f"trufflehog-{name}.json"
+                output.write_text(body)
+                log = self.root / f"trufflehog-{name}.log"
+                result = subprocess.run(
+                    ["bash", "-c", harness], capture_output=True, text=True, timeout=10,
+                    env=dict(os.environ, output_file=str(output), SCAN_LOG=str(log), scan_type="filesystem"),
+                )
+                self.assertEqual(result.returncode, status, result.stderr)
+                self.assertFalse(Path(str(output) + ".redacted").exists())
+                if status:
+                    self.assertFalse(output.exists())
+                    self.assertIn("could not be redacted", result.stderr)
+                    continue
+                redacted = output.read_text()
+                self.assertNotIn(token, redacted)
+                if name == "findings":
+                    rows = [json.loads(line) for line in redacted.splitlines()]
+                    self.assertEqual([row["Verified"] for row in rows], [False, True])
+                    for row in rows:
+                        self.assertEqual(row["Redacted"], "squ_****")
+                        self.assertEqual(row["ExtraData"], {"nested": {"kept": True}})
+                        self.assertEqual(row["SourceMetadata"], finding["SourceMetadata"])
+                        self.assertNotIn("Raw", row)
+                        self.assertNotIn("RawV2", row)
+                    self.assertEqual(redacted.count('"DetectorName"'), 2)
+                else:
+                    self.assertEqual(redacted, body)
+
     def test_native_api_discovery_preserves_numeric_counts(self):
         cases = {
             "python-openapi": ({

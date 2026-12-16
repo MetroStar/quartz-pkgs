@@ -822,6 +822,59 @@ for script, report in (
 path.write_text(source)
 PY
 
+# Never print or persist secret values. CI consoles mask only exact bound values, and scan
+# reports are archived as written, so drop the token prefix and TruffleHog's Raw/RawV2 fields
+# (reports keep its Redacted field). Unredactable TruffleHog output fails the layer.
+RUN python3 - <<'PY'
+from pathlib import Path
+
+def replace(path: str, old: str, new: str) -> None:
+    file_path = Path(path)
+    text = file_path.read_text()
+    if text.count(old) != 1:
+        raise SystemExit(f"expected exactly one snippet in {path}, found {text.count(old)}")
+    file_path.write_text(text.replace(old, new))
+
+replace(
+    "/app/scripts/shell/run-sonar-analysis.sh",
+    'TOKEN_DISPLAY="${SONAR_TOKEN:0:8}...(${#SONAR_TOKEN} chars total)"',
+    'TOKEN_DISPLAY="[set, ${#SONAR_TOKEN} chars]"',
+)
+summary = "/app/scripts/shell/generate-scan-findings-summary.sh"
+replace(
+    summary,
+    "                            raw_secret: .Raw,\n                            redacted_secret: .Redacted,\n",
+    "                            redacted_secret: .Redacted,\n",
+)
+replace(
+    summary,
+    "                            raw_secret: .Raw,\n                            verified: .Verified,\n",
+    "                            redacted_secret: .Redacted,\n                            verified: .Verified,\n",
+)
+replace(
+    "/app/scripts/shell/run-trufflehog-scan.sh",
+    """    if [ -f "$output_file" ]; then
+        local count=$(grep -c '"DetectorName"' "$output_file" 2>/dev/null || echo "0")
+""",
+    """    # Quartz: remove raw secret values before anything reads or archives the results.
+    if [ -s "$output_file" ]; then
+        if jq -c 'walk(if type == "object" then del(.Raw, .RawV2) else . end)' "$output_file" \\
+            > "$output_file.redacted" 2>>"$SCAN_LOG"; then
+            mv "$output_file.redacted" "$output_file"
+        else
+            rm -f "$output_file" "$output_file.redacted"
+            echo "❌ ${scan_type} results could not be redacted and were discarded" >&2
+            echo "${scan_type} scan: redaction failed" >> "$SCAN_LOG"
+            exit 1
+        fi
+    fi
+
+    if [ -f "$output_file" ]; then
+        local count=$(grep -c '"DetectorName"' "$output_file" 2>/dev/null || echo "0")
+""",
+)
+PY
+
 RUN chown -R 1000:1000 /app && \
     (getent group 1000 >/dev/null || echo 'quartz-evaluator:x:1000:' >> /etc/group) && \
     (getent passwd 1000 >/dev/null || echo 'quartz-evaluator:x:1000:1000:Quartz Evaluator:/tmp:/sbin/nologin' >> /etc/passwd) && \

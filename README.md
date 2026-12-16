@@ -86,8 +86,9 @@ hardened runtime in [src/quartz-evaluator](src/quartz-evaluator).
 - The runtime clears the base image's interactive Python entrypoint so the API
   and Jenkins commands run as UID 1000. SonarQube Scanner for NPM is pinned to
   5.0.2 and invoked through its `sonar-scanner-npm` executable. Its locked npm
-  dependency tree overrides `node-forge` to upstream release 1.4.3, outside
-  the affected range of CVE-2026-85393.
+  dependency tree overrides `node-forge` to upstream release 1.4.4 and
+  `semver` to 7.8.6, outside the affected ranges of CVE-2026-85393,
+  GHSA-w73w-hhm4-q25p and GHSA-rfgr-cjwv-66j6.
 
 Verify every native-toolchain patch against a checkout of the pinned source:
 
@@ -128,6 +129,9 @@ from results before any consumer reads them; the findings summary keeps
 `redacted_secret`. If TruffleHog output cannot be parsed for redaction, the
 results are discarded and the TruffleHog layer fails rather than archiving
 unredacted values. Rotate any credential an earlier revision may have exposed.
+This revision also updates the locked overrides to `node-forge` 1.4.4 and
+`semver` 7.8.6 after the publication check identified GHSA-w73w-hhm4-q25p and
+GHSA-rfgr-cjwv-66j6.
 Upstream `generate-interactive-dashboard.sh` still selects `.Raw`, but it fails
 shell parsing before that point and no scan path invokes it.
 
